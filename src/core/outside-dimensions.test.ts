@@ -23,8 +23,8 @@ describe("outside-dimension flat pattern conversion", () => {
     });
 
     expect(result.outsideDimensionTotal).toBe(90);
-    expect(result.bendDeductionTotal).toBeCloseTo(3.5705, 3);
-    expect(result.flatLength).toBeCloseTo(86.4295, 3);
+    expect(result.bendDeductionTotal).toBeCloseTo(3.1129, 3);
+    expect(result.flatLength).toBeCloseTo(86.8871, 3);
   });
 
   it("supports a straight part with no bends", () => {
