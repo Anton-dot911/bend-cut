@@ -37,7 +37,7 @@ Bend-Cut is an engineering PWA for sheet-metal bend calculations and flat-patter
 
 ### Local storage
 
-Process profiles are stored in IndexedDB on the current browser/device. There is no cloud sync or automatic backup. Browser data can be lost; use a separate backup mechanism when one becomes available.
+Process profiles are stored in IndexedDB on the current browser/device. There is no cloud sync. Export profiles to a JSON file and store it outside browser storage; browser data can be lost.
 
 ## Calculation conventions
 
