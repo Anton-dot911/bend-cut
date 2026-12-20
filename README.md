@@ -1,6 +1,6 @@
 # Bend-Cut
 
-Bend-Cut is an engineering PWA in development for sheet-metal bending calculations and flat-pattern preparation. The initial product is deliberately narrower than a full CAD system: establish a reliable, traceable calculation workflow first, then expand.
+Bend-Cut is an engineering PWA for sheet-metal bend calculations and flat-pattern preparation. The initial product focuses on a reliable, traceable calculation workflow rather than full CAD functionality.
 
 ## Engineering principles
 
@@ -19,18 +19,23 @@ Bend-Cut is an engineering PWA in development for sheet-metal bending calculatio
 - Multi-bend flat pattern from tangent-to-tangent straight segments.
 - Flat pattern conversion from outside leg dimensions measured to theoretical sharp intersections.
 - Effective K-factor calculation from measured test-bend data.
-- Explicit sheet-metal process profiles, including material, thickness, tooling identifiers, forming method, inside radius, K-factor, parameter source, status, and optional calibration record.
+- Explicit process profiles with material, thickness, tooling, forming method, inside radius, K-factor, parameter source, status, and optional calibration record.
+
+### User interface
+
+- Single-bend BA calculator with manual parameters.
+- Process-profile list, create, edit, delete, and explicit selection.
+- Selected profile loads thickness, inside radius, and K-factor into the calculator.
+- Multi-bend flat-pattern calculator with two explicit dimension conventions:
+  - tangent-to-tangent straight segment lengths;
+  - outside leg dimensions to theoretical sharp intersections.
+- Intermediate BA/BD values and total developed length.
+- Simple sequence schematic for the linear chain.
+- Responsive layout for mobile screens.
 
 ### Local storage
 
-- IndexedDB repository for process profiles.
-- Operations: list, exact-ID get, save/upsert, delete.
-- Profile validation before persistence.
-- Data is local to the current browser/device. There is no cloud sync or backup.
-
-### Current user interface
-
-The current React UI is still a basic single-bend BA calculator with manually entered thickness, inside radius, angle, and K-factor. The calculation core and profile storage exist, but process-profile management and flat-pattern workflows have not yet been connected to the UI.
+Process profiles are stored in IndexedDB on the current browser/device. There is no cloud sync or automatic backup. Browser data can be lost; use a separate backup mechanism when one becomes available.
 
 ## Calculation conventions
 
@@ -40,8 +45,9 @@ The current React UI is still a basic single-bend BA calculator with manually en
 - Symmetric bend deduction: `BD = 2 × OSSB - BA`.
 - Tangent-segment flat length: sum of straight tangent-to-tangent segments plus bend allowances.
 - Outside-dimension flat length: sum of outside leg dimensions minus bend deductions.
+- For either linear-chain convention, the number of straight segments/legs must equal the number of bends plus one.
 
-Dimensions and angles must follow the convention documented for the corresponding calculation function. Do not mix tangent-to-tangent dimensions with outside dimensions to theoretical sharp intersections.
+Do not mix tangent-to-tangent dimensions with outside dimensions to theoretical sharp intersections.
 
 ## Technology
 
@@ -60,7 +66,7 @@ npm test
 npm run build
 ```
 
-The commands above describe the project scripts; they are not a claim that tests or build have been run on the current repository state.
+These are the project scripts, not a claim that tests or build have passed on the current revision. Check CI and execute locally before manufacturing use.
 
 ## Project documents
 
@@ -75,4 +81,4 @@ The commands above describe the project scripts; they are not a claim that tests
 
 ## Important production limitation
 
-A mathematically valid result is not automatically a validated manufacturing result. Actual bend allowance depends on material and grade, thickness, tooling, die opening, forming method, and machine/process behavior. Validate process parameters with representative test bends and retain the calibration context. Do not use provisional assumptions as confirmed production settings.
+A mathematically valid result is not automatically a validated manufacturing result. Actual bend allowance depends on material and grade, thickness, punch and die geometry, die opening, forming method, machine, and process conditions. Validate process parameters with representative test bends and retain the calibration context. The current flat-pattern UI supports a one-dimensional chain only; it does not calculate reliefs, trim allowances, springback compensation, collisions, bend sequencing constraints, or manufacturing tolerances. Do not use provisional assumptions as confirmed production settings.
