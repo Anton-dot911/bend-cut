@@ -2,7 +2,7 @@
 
 ## Purpose
 
-A process profile stores bend parameters for a specific material, thickness, tooling and forming method. This PR adds only a TypeScript data model, validation and explicit selection helper. It does not add persistence or UI.
+A process profile stores bend parameters for a specific material, thickness, tooling and forming method. The model is used by the local IndexedDB repository and process-profile UI.
 
 ## Stored information
 
