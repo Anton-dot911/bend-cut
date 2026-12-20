@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { calculateBendAllowance } from "./core/bend";
 import type { SheetMetalProcessProfile, FormingMethod, ParameterSource, ProfileStatus } from "./core/process-profile";
 import { createIndexedDbProcessProfileRepository } from "./storage/process-profile-repository";
+import FlatPatternCalculator from "./components/FlatPatternCalculator";
 
 type ProfileDraft = {
   name: string; materialName: string; grade: string; thickness: string;
@@ -122,9 +123,7 @@ export default function App() {
           <div className="profile-actions"><button className="secondary-button" onClick={() => chooseProfile(profile.id)}>{selectedId === profile.id ? "Обрано" : "Застосувати"}</button><button className="text-button" onClick={() => startEdit(profile)}>Редагувати</button><button className="text-button danger" onClick={() => void deleteProfile(profile)}>Видалити</button></div>
         </article>)}</div>}
       {selectedId && <div className="active-profile">Активний профіль: <strong>{profiles.find(p => p.id === selectedId)?.name ?? "не знайдено"}</strong>. Значення товщини, радіуса та K-factor завантажено в калькулятор.</div>}
-      {editingId !== null || (!editingId && draft !== emptyDraft) ? null : null}
-      {(editingId !== null || formError || draft.name !== "" || draft.materialName !== "") && null}
-      {(editingId !== null || formError || draft.name !== "" || draft.materialName !== "") && <form className="profile-form" onSubmit={saveProfile}>
+      {formOpen && <form className="profile-form" onSubmit={saveProfile}>
         <div className="section-heading"><h3>{editingId ? "Редагування профілю" : "Новий профіль"}</h3><button type="button" className="text-button" onClick={() => { setEditingId(null); setDraft({ ...emptyDraft }); setFormError(""); setFormOpen(false); }}>Закрити</button></div>
         <div className="form-grid">
           <TextField label="Назва профілю" value={draft.name} onChange={v => updateDraft("name", v)} required/>
@@ -158,6 +157,7 @@ export default function App() {
         <p className="caption">Результат математичної моделі. Не є підтвердженим виробничим значенням без калібрування.</p>
       </div>
     </section>
+    <FlatPatternCalculator thickness={thickness} insideRadius={radius} kFactor={k}/>
     <footer>Дані профілів зберігаються локально на цьому пристрої. Хмарна синхронізація та резервне копіювання не реалізовані.</footer>
   </main>;
 }
