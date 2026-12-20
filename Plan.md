@@ -1,6 +1,6 @@
 # Bend-Cut — Implementation Plan
 
-**Planning baseline:** 2026-12-20.
+**Planning baseline:** 2026-12-21.
 
 ## Product direction
 
@@ -60,7 +60,7 @@ Build a dependable engineering calculator and traceable process-profile workflow
 
 ## Phase 5 — PWA and offline readiness
 
-**Status: initial implementation proposed in the current PR; target-device verification remains open.**
+**Status: initial implementation merged in PR #13; device verification remains open.**
 
 - Add a web app manifest and app icon.
 - Register a native service worker in production builds.

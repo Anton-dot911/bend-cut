@@ -1,6 +1,6 @@
 # Bend-Cut — Project State / Handoff
 
-**Last updated:** 2026-12-20  
+**Last updated:** 2026-12-21  
 **Repository:** `Anton-dot911/bend-cut`  
 **Default branch:** `main`
 
@@ -11,9 +11,10 @@
 - PR #10 — merged: multi-bend flat-pattern workflow and profile-form state fix.
 - PR #11 — merged: measured K-factor calibration workflow.
 - PR #12 — merged: versioned JSON process-profile export/import with validation and atomic batch persistence.
-- Current feature branch: `feat/pwa-offline-readiness` (PR pending).
+- PR #13 — merged: PWA manifest, app icon, production service-worker registration, and offline application-shell caching.
+- Current documentation branch: `docs/sync-pwa-merged-state` (PR pending).
 
-**Validation caveat:** no verified successful `npm test` or `npm run build` result is available for the current feature branch. Do not assume CI passed without checking PR checks.
+**Validation caveat:** no verified successful `npm test` or `npm run build` result is available for the current main revision. Do not assume CI passed without checking PR checks.
 
 ## 2. Implemented functionality
 
@@ -44,7 +45,7 @@
 - Existing records are not overwritten by import.
 - Data remains local to the browser/device; export the JSON file to a separate location for backup.
 
-## 3. PWA implementation on current feature branch
+## 3. PWA implementation on main
 
 - Added `public/manifest.webmanifest` with app name, display mode, theme and icon metadata.
 - Added SVG app icon at `public/icons/icon.svg`.
@@ -79,11 +80,13 @@
 
 ## 6. Next actions
 
-1. Review and merge the PWA implementation PR only after code review and available checks.
-2. Run `npm test` and `npm run build` in CI or a local environment.
-3. Verify installability and offline behavior on target mobile browsers.
-4. Independently validate representative bend and calibration calculations.
-5. Confirm the production hosting origin is root-based; adjust paths if deployment uses a subpath.
+1. Verify installability on the production HTTPS origin using the target mobile browser.
+2. Open the app online, reload once after service-worker registration, then test relaunch in airplane mode.
+3. Verify calculations and process-profile CRUD/export/import while offline.
+4. Test an app update and confirm the open session is not interrupted.
+5. Run `npm test` and `npm run build` in CI or a local environment.
+6. Independently validate representative bend and calibration calculations.
+7. Confirm the production hosting origin is root-based; adjust paths if deployment uses a subpath.
 
 ## 7. Workflow rules
 
