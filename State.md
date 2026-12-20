@@ -33,7 +33,7 @@ Relevant files:
 - `src/core/process-profile.ts`
 - `src/storage/process-profile-repository.ts`
 
-### UI on main after PR #10
+### UI on main after PR #11
 
 - Single-bend BA calculator.
 - Process-profile list/create/edit/delete.
@@ -54,7 +54,7 @@ Branch: `feat/flat-pattern-workflow-ui`.
 - Responsive styling.
 - Fixes a form visibility defect in the profile UI: the form is now controlled by the explicit `formOpen` state.
 
-The calibration feature branch adds a test-bend calibration panel, computes effective K-factor using the existing deterministic solver, and requires explicit confirmation before updating a selected non-validated profile. Validated profiles are protected from direct overwrite. It is being prepared for PR review and is not merged.
+The UI captures outside-leg dimensions, bend angles, measured blank length, and notes. It computes an effective K-factor with the deterministic solver and requires explicit confirmation before updating a selected non-validated profile. Validated profiles are protected from direct overwrite. Calibration is recorded against the selected profile.
 
 ## 3. Engineering conventions
 
