@@ -20,7 +20,7 @@ Bend-Cut is an engineering PWA for sheet-metal bend calculations and flat-patter
 - Flat pattern conversion from outside leg dimensions measured to theoretical sharp intersections.
 - Effective K-factor calculation from measured test-bend data.
 - UI workflow to calculate and explicitly apply a calibrated K-factor to a selected process profile.
-- Explicit process profiles with material, thickness, tooling, forming method, inside radius, K-factor, parameter source, status, and optional calibration record.
+- Explicit process profiles with material, thickness, tooling, forming method, inside radius, K-factor, parameter source, status, and optional calibration record.\n- Versioned JSON export/import with validation, duplicate-ID rejection, and atomic batch writes.
 
 ### User interface
 
@@ -33,7 +33,7 @@ Bend-Cut is an engineering PWA for sheet-metal bend calculations and flat-patter
 - Intermediate BA/BD values and total developed length.
 - Simple sequence schematic for the linear chain.
 - Responsive layout for mobile screens.
-- Calibration panel using outside-leg dimensions and measured test blank length, with explicit confirmation before profile update.
+- Calibration panel using outside-leg dimensions and measured test blank length, with explicit confirmation before profile update.\n- Process-profile JSON backup and restore controls; imports never overwrite existing IDs.
 
 ### Local storage
 
