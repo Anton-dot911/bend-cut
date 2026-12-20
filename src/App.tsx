@@ -3,6 +3,7 @@ import { calculateBendAllowance } from "./core/bend";
 import type { SheetMetalProcessProfile, FormingMethod, ParameterSource, ProfileStatus } from "./core/process-profile";
 import { createIndexedDbProcessProfileRepository } from "./storage/process-profile-repository";
 import FlatPatternCalculator from "./components/FlatPatternCalculator";
+import KFactorCalibrationPanel from "./components/KFactorCalibrationPanel";
 
 type ProfileDraft = {
   name: string; materialName: string; grade: string; thickness: string;
@@ -158,6 +159,7 @@ export default function App() {
       </div>
     </section>
     <FlatPatternCalculator thickness={thickness} insideRadius={radius} kFactor={k}/>
+    <KFactorCalibrationPanel profile={profiles.find(profile => profile.id === selectedId)} repository={repository} onSaved={async () => { await refreshProfiles(); const updated = profiles.find(profile => profile.id === selectedId); if (updated) { const latest = await repository?.get(updated.id); if (latest) { setThickness(latest.thickness); setRadius(latest.insideRadius); setK(latest.kFactor); } } }}/>
     <footer>Дані профілів зберігаються локально на цьому пристрої. Хмарна синхронізація та резервне копіювання не реалізовані.</footer>
   </main>;
 }

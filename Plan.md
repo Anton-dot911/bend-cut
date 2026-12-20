@@ -31,7 +31,7 @@ Build a dependable engineering calculator and traceable process-profile workflow
 
 ## Phase 2 — Flat-pattern workflow in the UI
 
-**Status: implementation proposed in the current PR; pending review and merge.**
+**Status: implemented in PR #10 (merged).**
 
 ### Scope
 
@@ -56,7 +56,7 @@ Build a dependable engineering calculator and traceable process-profile workflow
 
 Make measured test-bend calibration usable without treating a single result as universal.
 
-- Capture measured test-piece dimensions and measured flat length.
+- Capture measured test-piece outside-leg dimensions, bend angles, and measured flat length.\n- Show the selected profile context and require explicit confirmation before applying a result.\n- Protect profiles with validated status from direct overwrite.
 - Calculate effective K-factor using the existing deterministic calibration function.
 - Show the result as specific to the tested material, thickness, tooling, and forming method.
 - Require explicit user review before updating a process profile.
