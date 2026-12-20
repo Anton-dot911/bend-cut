@@ -1,7 +1,7 @@
 import {
   validateProcessProfile,
   type SheetMetalProcessProfile
-} from "./process-profile";
+} from "../core/process-profile";
 
 const DATABASE_NAME = "bend-cut";
 const DATABASE_VERSION = 1;

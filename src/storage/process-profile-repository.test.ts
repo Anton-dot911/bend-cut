@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateProcessProfile, type SheetMetalProcessProfile } from "./process-profile";
+import { validateProcessProfile, type SheetMetalProcessProfile } from "../core/process-profile";
 
 const sample: SheetMetalProcessProfile = {
   id: "steel-1.2",
