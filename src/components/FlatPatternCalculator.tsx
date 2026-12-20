@@ -34,10 +34,10 @@ export default function FlatPatternCalculator({ thickness, insideRadius, kFactor
       }
       if (mode === "tangent") {
         const result = calculateFlatPattern({ straightSegments: lengths, bends });
-        return { result, error: "", allowances: result.bendAllowances, deductions: [] as number[] };
+        return { result: { flatLength: result.flatLength, straightLengthTotal: result.straightLengthTotal, bendAllowanceTotal: result.bendAllowanceTotal, outsideDimensionTotal: 0, bendDeductionTotal: 0 }, error: "", allowances: result.bendAllowances, deductions: [] as number[] };
       }
       const result = calculateFlatPatternFromOutsideDimensions({ outsideLegDimensions: lengths, bends });
-      return { result, error: "", allowances: [] as number[], deductions: result.bendDeductions };
+      return { result: { flatLength: result.flatLength, straightLengthTotal: 0, bendAllowanceTotal: 0, outsideDimensionTotal: result.outsideDimensionTotal, bendDeductionTotal: result.bendDeductionTotal }, error: "", allowances: [] as number[], deductions: result.bendDeductions };
     } catch (error) {
       return { result: null, error: error instanceof Error ? error.message : "Не вдалося виконати розрахунок.", allowances: [] as number[], deductions: [] as number[] };
     }
