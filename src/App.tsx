@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
 import { calculateBendAllowance } from "./core/bend";
 import type { SheetMetalProcessProfile, FormingMethod, ParameterSource, ProfileStatus } from "./core/process-profile";
 import { createIndexedDbProcessProfileRepository } from "./storage/process-profile-repository";
 import FlatPatternCalculator from "./components/FlatPatternCalculator";
 import KFactorCalibrationPanel from "./components/KFactorCalibrationPanel";
+import { createProcessProfileExport, parseProcessProfileImport } from "./core/process-profile-transfer";
 
 type ProfileDraft = {
   name: string; materialName: string; grade: string; thickness: string;
@@ -48,7 +49,7 @@ export default function App() {
   const [formOpen, setFormOpen] = useState(false);
   const [draft, setDraft] = useState<ProfileDraft>(emptyDraft);
   const [formError, setFormError] = useState("");
-  const [saving, setSaving] = useState(false);
+  const [saving, setSaving] = useState(false);\n  const [transferError, setTransferError] = useState("");\n  const [transferring, setTransferring] = useState(false);
 
   const repository = useMemo(() => {
     try { return createIndexedDbProcessProfileRepository(); }
@@ -79,7 +80,7 @@ export default function App() {
   function startEdit(profile: SheetMetalProcessProfile) {
     setEditingId(profile.id); setDraft(toDraft(profile)); setFormError(""); setFormOpen(true);
   }
-  async function saveProfile(event: FormEvent<HTMLFormElement>) {
+  function exportProfiles() {\n    try {\n      const data = createProcessProfileExport(profiles);\n      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });\n      const url = URL.createObjectURL(blob);\n      const anchor = document.createElement("a");\n      anchor.href = url;\n      anchor.download = `bend-cut-profiles-${new Date().toISOString().slice(0, 10)}.json`;\n      anchor.click();\n      URL.revokeObjectURL(url);\n      setTransferError("");\n    } catch (error) { setTransferError(error instanceof Error ? error.message : "Не вдалося експортувати профілі"); }\n  }\n  async function importProfiles(event: ChangeEvent<HTMLInputElement>) {\n    const file = event.target.files?.[0];\n    event.target.value = "";\n    if (!file || !repository) return;\n    setTransferring(true); setTransferError("");\n    try {\n      const imported = parseProcessProfileImport(await file.text());\n      if (imported.profiles.length === 0) throw new Error("Файл не містить профілів для імпорту");\n      const existingIds = new Set(profiles.map(profile => profile.id));\n      const duplicates = imported.profiles.filter(profile => existingIds.has(profile.id));\n      if (duplicates.length) throw new Error(`Імпорт скасовано: ID вже існують (${duplicates.map(profile => profile.id).join(", ")}). Експорт/імпорт не перезаписує наявні профілі.`);\n      if (!globalThis.confirm(`Імпортувати ${imported.profiles.length} профілів з файлу «${file.name}»? Наявні профілі не будуть змінені.`)) return;\n      await repository.saveMany(imported.profiles);\n      await refreshProfiles();\n    } catch (error) { setTransferError(error instanceof Error ? error.message : "Не вдалося імпортувати профілі"); }\n    finally { setTransferring(false); }\n  }\n\n  async function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!repository) return;
     setSaving(true); setFormError("");
@@ -88,7 +89,7 @@ export default function App() {
       material: { name: draft.materialName.trim(), ...(draft.grade.trim() ? { grade: draft.grade.trim() } : {}) },
       thickness: Number(draft.thickness), tooling: { punchId: draft.punchId.trim(), dieId: draft.dieId.trim() },
       formingMethod: draft.formingMethod, insideRadius: Number(draft.insideRadius), kFactor: Number(draft.kFactor),
-      parameterSource: draft.parameterSource, status: draft.status, ...(draft.notes.trim() ? { notes: draft.notes.trim() } : {})
+      parameterSource: draft.parameterSource, status: draft.status,\n      ...(editingId && profiles.find(item => item.id === editingId)?.calibration ? { calibration: profiles.find(item => item.id === editingId)?.calibration } : {}),\n      ...(draft.notes.trim() ? { notes: draft.notes.trim() } : {})
     };
     try {
       await repository.save(profile);
@@ -115,7 +116,7 @@ export default function App() {
     <section className="intro"><p className="eyebrow">РОЗРАХУНОК ЗГИНАННЯ</p><h1>Параметри згину</h1><p>Розрахунок припуску на згин за моделлю нейтрального шару.</p></section>
     <section className="profile-section card">
       <div className="section-heading"><div><p className="eyebrow">БАЗА ТЕХНОЛОГІЧНИХ ДАНИХ</p><h2>Профілі процесу</h2></div><button className="primary-button" onClick={startCreate}>＋ Новий профіль</button></div>
-      <p className="section-help">Профіль зберігає параметри конкретного поєднання матеріалу, оснащення та способу згинання.</p>
+      <p className="section-help">Профіль зберігає параметри конкретного поєднання матеріалу, оснащення та способу згинання.</p>\n      <div className="profile-transfer"><button className="secondary-button" onClick={exportProfiles} disabled={profiles.length === 0}>Експортувати JSON</button><label className="secondary-button import-button">Імпортувати JSON<input type="file" accept="application/json,.json" onChange={event => void importProfiles(event)} disabled={transferring}/></label><span>{transferring ? "Обробка файлу…" : "Імпорт не перезаписує наявні профілі."}</span></div>\n      {transferError && <div className="alert error-box">{transferError}</div>}
       {storageError && <div className="alert error-box"><strong>Помилка локального сховища</strong><br/>{storageError}. Дані не перемикаються автоматично на тимчасове сховище.</div>}
       {loading ? <p className="muted">Завантаження профілів…</p> : profiles.length === 0 ? <div className="empty-state"><strong>Профілів ще немає</strong><span>Створіть профіль, щоб повторно використовувати перевірені параметри процесу.</span></div> :
         <div className="profile-list">{profiles.map(profile => <article className={selectedId === profile.id ? "profile-item selected" : "profile-item"} key={profile.id}>

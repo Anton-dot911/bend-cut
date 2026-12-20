@@ -11,6 +11,7 @@ export interface ProcessProfileRepository {
   list(): Promise<SheetMetalProcessProfile[]>;
   get(id: string): Promise<SheetMetalProcessProfile | undefined>;
   save(profile: SheetMetalProcessProfile): Promise<void>;
+  saveMany(profiles: SheetMetalProcessProfile[]): Promise<void>;
   delete(id: string): Promise<void>;
 }
 
@@ -88,6 +89,22 @@ export function createIndexedDbProcessProfileRepository(options?: {
       const tx = db.transaction(STORE_NAME, "readwrite");
       const done = transactionDone(tx);
       tx.objectStore(STORE_NAME).put(structuredClone(profile));
+      await done;
+    },
+
+    async saveMany(profiles) {
+      const ids = new Set<string>();
+      for (const profile of profiles) {
+        const validation = validateProcessProfile(profile);
+        if (!validation.valid) throw new Error(`Cannot import invalid process profile: ${validation.errors.join("; ")}`);
+        if (ids.has(profile.id)) throw new Error(`Duplicate profile id "${profile.id}" in import batch`);
+        ids.add(profile.id);
+      }
+      const db = await database();
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      const done = transactionDone(tx);
+      const store = tx.objectStore(STORE_NAME);
+      for (const profile of profiles) store.add(structuredClone(profile));
       await done;
     },
 
