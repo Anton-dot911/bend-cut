@@ -7,7 +7,7 @@
 ## 1. Verified repository state
 
 - PR #7 — merged: local IndexedDB storage for process profiles.
-- PR #9 — merged: process-profile management UI.
+- PR #9 — merged: process-profile management UI.\n- PR #10 — merged: multi-bend flat-pattern workflow and profile-form state fix.
 - PR #9 merge commit: `b7a8c24f409c4d1f4b14de63d961fa1342b19cb6`.
 
 PR #9 added the process-profile UI, explicit profile selection, create/edit/delete, and connection to IndexedDB. It also corrected the model import paths. The profile data remains browser-local and is not synchronized or backed up.
@@ -33,16 +33,16 @@ Relevant files:
 - `src/core/process-profile.ts`
 - `src/storage/process-profile-repository.ts`
 
-### UI on main after PR #9
+### UI on main after PR #10
 
 - Single-bend BA calculator.
 - Process-profile list/create/edit/delete.
 - Explicit profile selection; selected profile loads thickness, inside radius, and K-factor.
-- Manual input mode remains available.
+- Manual input mode remains available.\n- Multi-bend flat-pattern UI with explicit tangent/outside dimension convention, dynamic legs/angles, intermediate BA/BD, and schematic.
 - IndexedDB storage error handling.
 - Profile source/status shown in the UI.
 
-### Current implementation in the open feature branch
+### Calibration workflow under implementation in the current feature branch
 
 Branch: `feat/flat-pattern-workflow-ui`.
 
@@ -54,7 +54,7 @@ Branch: `feat/flat-pattern-workflow-ui`.
 - Responsive styling.
 - Fixes a form visibility defect in the profile UI: the form is now controlled by the explicit `formOpen` state.
 
-The branch is being prepared for PR review. It is not merged.
+The calibration feature branch adds a test-bend calibration panel, computes effective K-factor using the existing deterministic solver, and requires explicit confirmation before updating a selected non-validated profile. Validated profiles are protected from direct overwrite. It is being prepared for PR review and is not merged.
 
 ## 3. Engineering conventions
 
