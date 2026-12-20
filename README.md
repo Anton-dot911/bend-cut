@@ -20,7 +20,8 @@ Bend-Cut is an engineering PWA for sheet-metal bend calculations and flat-patter
 - Flat pattern conversion from outside leg dimensions measured to theoretical sharp intersections.
 - Effective K-factor calculation from measured test-bend data.
 - UI workflow to calculate and explicitly apply a calibrated K-factor to a selected process profile.
-- Explicit process profiles with material, thickness, tooling, forming method, inside radius, K-factor, parameter source, status, and optional calibration record.\n- Versioned JSON export/import with validation, duplicate-ID rejection, and atomic batch writes.
+- Explicit process profiles with material, thickness, tooling, forming method, inside radius, K-factor, parameter source, status, and optional calibration record.
+- Versioned JSON export/import with validation, duplicate-ID rejection, and atomic batch writes.
 
 ### User interface
 
@@ -33,11 +34,25 @@ Bend-Cut is an engineering PWA for sheet-metal bend calculations and flat-patter
 - Intermediate BA/BD values and total developed length.
 - Simple sequence schematic for the linear chain.
 - Responsive layout for mobile screens.
-- Calibration panel using outside-leg dimensions and measured test blank length, with explicit confirmation before profile update.\n- Process-profile JSON backup and restore controls; imports never overwrite existing IDs.
+- Calibration panel using outside-leg dimensions and measured test blank length, with explicit confirmation before profile update.
+- Process-profile JSON backup and restore controls; imports never overwrite existing IDs.
 
-### Local storage
+### Local storage and backup
 
 Process profiles are stored in IndexedDB on the current browser/device. There is no cloud sync. Export profiles to a JSON file and store it outside browser storage; browser data can be lost.
+
+### PWA and offline behavior
+
+- The web app manifest describes the standalone app and its theme.
+- A service worker precaches the application entry point and icon, then caches Vite-built static assets on first use.
+- Navigation requests use network-first behavior with a cached application-shell fallback.
+- The service worker only handles same-origin GET requests. It does not cache API traffic, profile records, or IndexedDB contents.
+- The first successful online visit is required to populate the runtime asset cache. Reopen the app after that visit to use the cached shell offline.
+- A newly installed service worker follows the browser's normal update lifecycle; it does not forcibly replace a worker controlling an open tab.
+
+PWA installation requires a secure context (HTTPS, or localhost during development) and browser support. Install prompts and icon requirements vary by browser. Offline availability and installation have not yet been verified on target devices; do not treat this implementation as production-validated until that testing is completed.
+
+IndexedDB remains browser-local. Offline caching does not back up or synchronize process profiles. Browser storage can be cleared or evicted; keep exported JSON backups separately.
 
 ## Calculation conventions
 
@@ -58,6 +73,7 @@ Do not mix tangent-to-tangent dimensions with outside dimensions to theoretical 
 - SVG for 2D schematic visualization
 - Vitest for tests
 - IndexedDB for browser-local process-profile storage
+- Native Web App Manifest and Service Worker APIs
 
 ## Development
 
