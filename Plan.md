@@ -1,11 +1,10 @@
 # Bend-Cut — Implementation Plan
 
-**Purpose:** provide a practical, staged roadmap for a reliable sheet-metal bending and flat-pattern PWA.  
 **Planning baseline:** 2026-12-20.
 
 ## Product direction
 
-Start with a dependable engineering calculator and a traceable process-profile workflow. Do not attempt to become a general-purpose CAD system in the first iterations.
+Build a dependable engineering calculator and traceable process-profile workflow. Do not attempt to become a general-purpose CAD system in the first iterations.
 
 ## Guiding constraints
 
@@ -19,57 +18,43 @@ Start with a dependable engineering calculator and a traceable process-profile w
 
 ## Phase 1 — Process-profile workflow in the UI
 
-**Priority: next implementation step**
+**Status: implemented in PR #9 (merged).**
 
-Connect the existing IndexedDB process-profile repository to the React application.
+- Process-profile list, empty state, create/edit form, and delete confirmation.
+- Material/grade, thickness, tooling, forming method, radius, K-factor, source, and status are visible.
+- Explicit profile selection loads thickness, radius, and K-factor into the single-bend calculator.
+- Manual calculator mode remains available.
+- IndexedDB errors are surfaced; there is no silent volatile-storage fallback.
+- Profile records remain local to the browser/device.
 
-### Scope
-
-- Add a process-profile list screen or panel.
-- Support create and edit using the existing `SheetMetalProcessProfile` model.
-- Support deletion with an explicit confirmation step.
-- Show material/grade, thickness, tooling, forming method, inside radius, K-factor, parameter source, and profile status.
-- Allow the user to select a profile explicitly for the single-bend calculator.
-- On explicit selection, load the profile's thickness, inside radius, and K-factor into the calculator.
-- Keep manual input mode available when no profile is selected.
-- Make the active mode and selected profile unmistakable.
-- Surface IndexedDB unavailable/error states; do not silently switch to volatile in-memory storage.
-- Provide a usable empty state and mobile-friendly forms.
-
-### Validation
-
-- Unit-test any new pure mapping/validation logic.
-- Add IndexedDB integration tests using a suitable test implementation (for example, `fake-indexeddb`) or a reliable explicit mock.
-- Verify create, list, read, update/upsert, delete, invalid-profile rejection, and storage error handling.
-- Run `npm test` and `npm run build` in an available environment before reporting success.
+**Validation caveat:** the repository's integration coverage and actual browser behavior still require execution in CI and on target devices. Do not infer test/build success from code presence.
 
 ## Phase 2 — Flat-pattern workflow in the UI
 
-Connect existing calculation functions to a guided interface.
+**Status: implementation proposed in the current PR; pending review and merge.**
 
 ### Scope
 
-- Offer a clear choice of dimension convention:
+- Explicit choice of dimension convention:
   - tangent-to-tangent straight segments; or
   - outside leg dimensions to theoretical sharp intersections.
-- Collect bend data for each bend and corresponding segment/leg dimensions.
-- Use an explicitly selected process profile as the source of thickness, radius, and K-factor where applicable.
-- Show intermediate values (BA, OSSB, BD) and final flat length.
-- Visualize the bend sequence and dimension convention in a simple 2D SVG schematic.
-- Prevent mixing incompatible dimension conventions.
-- Show validation errors next to the relevant inputs.
+- Dynamic linear-chain inputs: one straight segment/leg more than the number of bends.
+- Individual bend angles with shared thickness, inside radius, and K-factor from the current calculator/profile inputs.
+- Intermediate BA or BD values and final flat length.
+- Simple SVG sequence schematic.
+- Validation errors from deterministic calculation functions.
+- Responsive mobile layout.
 
-### Validation
+### Remaining validation
 
-- Test UI-to-core mapping and topology validation.
-- Add representative multi-bend examples with independently checked expected results.
-- Clearly label assumptions and unsupported geometry.
+- Run `npm test` and `npm run build`.
+- Review the UI on a mobile browser.
+- Independently verify representative multi-bend examples.
+- Clearly communicate that the schematic is illustrative, not a scale drawing or collision check.
 
 ## Phase 3 — Calibration workflow
 
 Make measured test-bend calibration usable without treating a single result as universal.
-
-### Scope
 
 - Capture measured test-piece dimensions and measured flat length.
 - Calculate effective K-factor using the existing deterministic calibration function.
@@ -78,16 +63,11 @@ Make measured test-bend calibration usable without treating a single result as u
 - Preserve calibration date, sample count, and notes.
 - Do not automatically overwrite validated profiles or change existing production data.
 
-### Validation
-
-- Cover invalid measurements, zero denominator, K-factor bounds, and multiple-bend cases.
-- Explain limitations when one shared K-factor is assumed.
-
 ## Phase 4 — Data portability and resilience
 
 - Export and import process profiles in a documented JSON format.
 - Validate imported data before saving.
-- Provide a backup workflow and clear overwrite/duplicate handling.
+- Provide backup workflow and clear overwrite/duplicate handling.
 - Consider schema versioning and safe IndexedDB migrations.
 - Explain that local browser storage can be lost.
 
@@ -126,4 +106,4 @@ Only after the core workflow is stable:
 - Error and empty states are handled.
 - Engineering assumptions and limitations are visible.
 - Build and tests are actually run where possible; otherwise the limitation is stated.
-- Changes are proposed through a PR for user review. Never merge without the user's explicit approval.
+- Changes are proposed through a PR for user review. Never merge without explicit user approval.
