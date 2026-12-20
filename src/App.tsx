@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { calculateBendAllowance } from "./core/bend";
 import type { SheetMetalProcessProfile, FormingMethod, ParameterSource, ProfileStatus } from "./core/process-profile";
 import { createIndexedDbProcessProfileRepository } from "./storage/process-profile-repository";
@@ -43,6 +43,7 @@ export default function App() {
   const [storageError, setStorageError] = useState("");
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
   const [draft, setDraft] = useState<ProfileDraft>(emptyDraft);
   const [formError, setFormError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -72,11 +73,11 @@ export default function App() {
     if (!profile) return;
     setThickness(profile.thickness); setRadius(profile.insideRadius); setK(profile.kFactor);
   }
-  function startCreate() { setEditingId(null); setDraft(emptyDraft); setFormError(""); }
+  function startCreate() { setEditingId(null); setDraft({ ...emptyDraft }); setFormError(""); setFormOpen(true); }
   function startEdit(profile: SheetMetalProcessProfile) {
-    setEditingId(profile.id); setDraft(toDraft(profile)); setFormError("");
+    setEditingId(profile.id); setDraft(toDraft(profile)); setFormError(""); setFormOpen(true);
   }
-  async function saveProfile(event: React.FormEvent<HTMLFormElement>) {
+  async function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!repository) return;
     setSaving(true); setFormError("");
@@ -90,7 +91,7 @@ export default function App() {
     try {
       await repository.save(profile);
       await refreshProfiles();
-      setEditingId(null); setDraft(emptyDraft);
+      setEditingId(null); setDraft({ ...emptyDraft }); setFormOpen(false);
     } catch (error) {
       setFormError(error instanceof Error ? error.message : "Не вдалося зберегти профіль");
     } finally { setSaving(false); }
@@ -124,7 +125,7 @@ export default function App() {
       {editingId !== null || (!editingId && draft !== emptyDraft) ? null : null}
       {(editingId !== null || formError || draft.name !== "" || draft.materialName !== "") && null}
       {(editingId !== null || formError || draft.name !== "" || draft.materialName !== "") && <form className="profile-form" onSubmit={saveProfile}>
-        <div className="section-heading"><h3>{editingId ? "Редагування профілю" : "Новий профіль"}</h3><button type="button" className="text-button" onClick={() => { setEditingId(null); setDraft(emptyDraft); setFormError(""); }}>Закрити</button></div>
+        <div className="section-heading"><h3>{editingId ? "Редагування профілю" : "Новий профіль"}</h3><button type="button" className="text-button" onClick={() => { setEditingId(null); setDraft({ ...emptyDraft }); setFormError(""); setFormOpen(false); }}>Закрити</button></div>
         <div className="form-grid">
           <TextField label="Назва профілю" value={draft.name} onChange={v => updateDraft("name", v)} required/>
           <TextField label="Матеріал" value={draft.materialName} onChange={v => updateDraft("materialName", v)} required/>
