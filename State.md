@@ -16,7 +16,7 @@
 - PR #14 — merged: documentation synchronization after the PWA implementation.
 - PR #15 — merged: TypeScript syntax and Vite environment type fixes.
 - PR #16 — merged: build-specific service worker precaches production assets for offline launch.
-- PR #17 — merged: tooling reference model and separate IndexedDB repository for punches and dies.\n- PR #18 — merged: mobile-friendly local tooling catalog management UI.\n- PR #19 — proposed: profile-form selection from the punch/die catalog with manual ID fallback.
+- PR #17 — merged: tooling reference model and separate IndexedDB repository for punches and dies.\n- PR #18 — merged: mobile-friendly local tooling catalog management UI.\n- PR #19 — merged: profile-form selection from the punch/die catalog with manual ID fallback.\n- PR #20 — proposed: versioned JSON export/import for the tooling catalog with validation, duplicate-ID rejection, and atomic batch persistence.
 
 The user verified on iPhone that the installed PWA launches in airplane mode, calculations work, saved process profiles remain accessible, and new profiles can be created and saved offline. Service-worker update behavior and cross-browser/device coverage remain unverified.
 
