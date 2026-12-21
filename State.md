@@ -2,7 +2,8 @@
 
 **Last updated:** 2026-12-21  
 **Repository:** `Anton-dot911/bend-cut`  
-**Default branch:** `main`
+**Default branch:** `main`  
+**Production URL:** https://bend-cut.vercel.app/
 
 ## 1. Verified repository state
 
@@ -11,10 +12,12 @@
 - PR #10 — merged: multi-bend flat-pattern workflow and profile-form state fix.
 - PR #11 — merged: measured K-factor calibration workflow.
 - PR #12 — merged: versioned JSON process-profile export/import with validation and atomic batch persistence.
-- PR #13 — merged: PWA manifest, app icon, production service-worker registration, and offline application-shell caching.
-- Current documentation branch: `docs/sync-pwa-merged-state` (PR pending).
+- PR #13 — merged: PWA manifest, app icon, production service-worker registration, and initial offline app-shell caching.
+- PR #14 — merged: documentation synchronization after the PWA implementation.
+- PR #15 — merged: TypeScript syntax and Vite environment type fixes.
+- PR #16 — proposed: generate a build-specific service worker that precaches the production bundle for reliable offline launch.
 
-**Validation caveat:** no verified successful `npm test` or `npm run build` result is available for the current main revision. Do not assume CI passed without checking PR checks.
+PR #15's Vercel Preview deployment was reported as Ready. This confirms that preview deployment only; it is not evidence that offline behavior works on a physical device.
 
 ## 2. Implemented functionality
 
@@ -42,20 +45,29 @@
 - Process profiles are stored in browser IndexedDB.
 - Export envelope is versioned and includes calibration metadata.
 - Import validates records, rejects duplicate IDs and uses an atomic IndexedDB batch transaction.
-- Existing records are not overwritten by import.
 - Data remains local to the browser/device; export the JSON file to a separate location for backup.
 
-## 3. PWA implementation on main
+## 3. PWA and offline status
 
-- Added `public/manifest.webmanifest` with app name, display mode, theme and icon metadata.
-- Added SVG app icon at `public/icons/icon.svg`.
-- Added `public/sw.js`: precaches the app entry point and icon, caches Vite static assets when fetched, and provides a cached app-shell fallback for offline navigation.
-- Service worker registration is limited to production builds.
-- Service worker handles only same-origin GET requests. It does not cache IndexedDB records or API/private data.
-- No forced `skipWaiting()` or `clients.claim()`; browser-managed update lifecycle is retained.
-- Assumes deployment at the origin root (`/`); non-root hosting requires matching Vite base, manifest URLs, and service-worker scope.
+### Current main (before PR #16)
 
-**Not yet verified:** target-device installation, first-visit cache population, offline relaunch, calculations while offline, IndexedDB behavior offline, and service-worker update behavior.
+- Manifest and SVG app icon are present.
+- Service worker is registered in production.
+- The existing service worker precaches the app entry point and icon, then caches built assets only when fetched.
+- Offline navigation falls back to cached index.html.
+- This does not guarantee that every JavaScript/CSS bundle asset is available after a first visit.
+
+### PR #16 proposal
+
+- Vite build generates a service worker containing the actual production bundle asset list.
+- Service worker installation precaches JavaScript, CSS, fonts, bundled images, app entry point, manifest and icon.
+- Navigation uses network-first with cached app-shell fallback.
+- App assets use cache-first behavior; successful same-origin asset misses are cached.
+- Cache names are build-specific; older Bend-Cut precache caches are removed on activation.
+- Service worker scope is limited to same-origin GET requests. IndexedDB and API/private data are not cached.
+- Browser-managed update lifecycle is retained; no forced skipWaiting() or clients.claim().
+
+**Not yet verified:** successful PR #16 build, target-device installation, offline relaunch, calculations while offline, IndexedDB behavior offline, and service-worker update behavior. Do not claim offline readiness until physical-device testing passes.
 
 ## 4. Engineering conventions
 
@@ -80,13 +92,13 @@
 
 ## 6. Next actions
 
-1. Verify installability on the production HTTPS origin using the target mobile browser.
-2. Open the app online, reload once after service-worker registration, then test relaunch in airplane mode.
-3. Verify calculations and process-profile CRUD/export/import while offline.
-4. Test an app update and confirm the open session is not interrupted.
-5. Run `npm test` and `npm run build` in CI or a local environment.
-6. Independently validate representative bend and calibration calculations.
-7. Confirm the production hosting origin is root-based; adjust paths if deployment uses a subpath.
+1. Review and merge PR #16 only after its Preview build is successful.
+2. Open the production app online and allow the new service worker to install and complete precaching.
+3. Close and reopen the installed PWA once, then test relaunch in airplane mode.
+4. Verify calculations and process-profile CRUD/export/import while offline.
+5. Test an app update and confirm the open session is not interrupted.
+6. Run `npm test` and `npm run build` in CI or a local environment.
+7. Independently validate representative bend and calibration calculations.
 
 ## 7. Workflow rules
 
