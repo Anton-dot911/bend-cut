@@ -16,8 +16,9 @@
 - PR #14 — merged: documentation synchronization after the PWA implementation.
 - PR #15 — merged: TypeScript syntax and Vite environment type fixes.
 - PR #16 — merged: build-specific service worker precaches production assets for offline launch.
+- PR #17 — merged: tooling reference model and separate IndexedDB repository for punches and dies.
 
-PR #15's Vercel Preview deployment was reported as Ready. This confirms that preview deployment only; it is not evidence that offline behavior works on a physical device.
+The user verified on iPhone that the installed PWA launches in airplane mode, calculations work, saved process profiles remain accessible, and new profiles can be created and saved offline. Service-worker update behavior and cross-browser/device coverage remain unverified.
 
 ## 2. Implemented functionality
 
