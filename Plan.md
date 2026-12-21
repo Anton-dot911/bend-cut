@@ -72,7 +72,18 @@ Build a dependable engineering calculator and traceable process-profile workflow
 - Verify installation, offline launch, calculations, IndexedDB access, and update behavior on supported mobile browsers before claiming production readiness.
 - Document HTTPS and browser storage limitations.
 
-## Phase 6 — Manufacturing readiness and controlled expansion
+## Phase 6 — Reusable tooling catalog
+
+**Status: data model and local repository proposed in PR #17; UI integration remains next.**
+
+- Store reusable punch and die references separately from process profiles.
+- Use stable workshop identifiers; never infer geometry from an ID or tool name.
+- Allow optional descriptive geometry (punch nose radius, included angle, die opening width, die shoulder radius).
+- Keep tooling geometry informational in this increment; it does not alter bend calculations.
+- Store locally in a separate IndexedDB database to avoid changing existing process-profile data.
+- Next: add mobile-friendly catalog management UI and connect profile forms to registered tooling while preserving existing manually entered IDs.
+
+## Phase 7 — Manufacturing readiness and controlled expansion
 
 Only after the core workflow is stable:
 

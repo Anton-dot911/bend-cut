@@ -15,7 +15,7 @@
 - PR #13 — merged: PWA manifest, app icon, production service-worker registration, and initial offline app-shell caching.
 - PR #14 — merged: documentation synchronization after the PWA implementation.
 - PR #15 — merged: TypeScript syntax and Vite environment type fixes.
-- PR #16 — proposed: generate a build-specific service worker that precaches the production bundle for reliable offline launch.
+- PR #16 — merged: build-specific service worker precaches production assets for offline launch.
 
 PR #15's Vercel Preview deployment was reported as Ready. This confirms that preview deployment only; it is not evidence that offline behavior works on a physical device.
 
@@ -67,7 +67,7 @@ PR #15's Vercel Preview deployment was reported as Ready. This confirms that pre
 - Service worker scope is limited to same-origin GET requests. IndexedDB and API/private data are not cached.
 - Browser-managed update lifecycle is retained; no forced skipWaiting() or clients.claim().
 
-**Not yet verified:** successful PR #16 build, target-device installation, offline relaunch, calculations while offline, IndexedDB behavior offline, and service-worker update behavior. Do not claim offline readiness until physical-device testing passes.
+**Device verification completed by user on iPhone (2026-12-21):** installed PWA launches in airplane mode, calculations work, saved process profiles are accessible, and creating/saving a profile works offline. Service-worker update behavior and cross-browser/device coverage remain unverified.
 
 ## 4. Engineering conventions
 
@@ -90,17 +90,19 @@ PR #15's Vercel Preview deployment was reported as Ready. This confirms that pre
 - The current linear-chain model does not include reliefs, trimming, springback compensation, collisions, bend sequencing or manufacturing tolerances.
 - Offline application caching does not back up IndexedDB. Browser data can be cleared or evicted; keep JSON exports separately.
 
-## 6. Next actions
+## 6. Current development increment
 
-1. Review and merge PR #16 only after its Preview build is successful.
-2. Open the production app online and allow the new service worker to install and complete precaching.
-3. Close and reopen the installed PWA once, then test relaunch in airplane mode.
-4. Verify calculations and process-profile CRUD/export/import while offline.
-5. Test an app update and confirm the open session is not interrupted.
-6. Run `npm test` and `npm run build` in CI or a local environment.
-7. Independently validate representative bend and calibration calculations.
+PR #17 (open branch `feat/tooling-catalog-storage`) introduces a reusable tooling reference model and a separate IndexedDB repository for punches and dies. It validates stable IDs, kind, name, and optional geometry. Tooling geometry is descriptive only and is not used by calculation functions.
 
-## 7. Workflow rules
+## 7. Next actions
+
+1. Review PR #17 and confirm the model/repository boundaries.
+2. Add a mobile-friendly catalog UI and connect profile forms to registered tooling while preserving existing manually entered IDs.
+3. Verify process-profile JSON export/import remains unchanged.
+4. Run `npm test` and `npm run build` in CI or a local environment.
+5. Test service-worker update behavior on a target device.
+
+## 8. Workflow rules
 
 - Work incrementally; prefer the smallest reliable implementation.
 - User operates primarily from an iPhone, so keep review/approval instructions short.
