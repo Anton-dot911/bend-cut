@@ -6,6 +6,7 @@ import FlatPatternCalculator from "./components/FlatPatternCalculator";
 import KFactorCalibrationPanel from "./components/KFactorCalibrationPanel";
 import { createProcessProfileExport, parseProcessProfileImport } from "./core/process-profile-transfer";
 import ToolingCatalog from "./components/ToolingCatalog";
+import ToolingIdField from "./components/ToolingIdField";
 
 type ProfileDraft = {
   name: string; materialName: string; grade: string; thickness: string;
@@ -170,8 +171,8 @@ export default function App() {
           <TextField label="Матеріал" value={draft.materialName} onChange={v => updateDraft("materialName", v)} required/>
           <TextField label="Марка / grade" value={draft.grade} onChange={v => updateDraft("grade", v)}/>
           <NumberField label="Товщина, мм" value={draft.thickness} onChange={v => updateDraft("thickness", v)} step="0.01"/>
-          <TextField label="Ідентифікатор пуансона" value={draft.punchId} onChange={v => updateDraft("punchId", v)} required/>
-          <TextField label="Ідентифікатор матриці" value={draft.dieId} onChange={v => updateDraft("dieId", v)} required/>
+          <ToolingIdField kind="punch" label="Пуансон" value={draft.punchId} onChange={v => updateDraft("punchId", v)} required/>
+          <ToolingIdField kind="die" label="Матриця" value={draft.dieId} onChange={v => updateDraft("dieId", v)} required/>
           <SelectField label="Спосіб згинання" value={draft.formingMethod} onChange={v => updateDraft("formingMethod", v as FormingMethod)} options={methodLabels}/>
           <NumberField label="Внутрішній радіус, мм" value={draft.insideRadius} onChange={v => updateDraft("insideRadius", v)} step="0.01"/>
           <NumberField label="K-factor" value={draft.kFactor} onChange={v => updateDraft("kFactor", v)} step="0.01"/>
