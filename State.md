@@ -15,7 +15,7 @@
 - PR #13 — merged: PWA manifest, app icon, production service-worker registration, and initial offline app-shell caching.
 - PR #14 — merged: documentation synchronization after the PWA implementation.
 - PR #15 — merged: TypeScript syntax and Vite environment type fixes.
-- PR #16 — proposed: generate a build-specific service worker that precaches the production bundle for reliable offline launch.
+- PR #16 — merged: build-specific service worker precaches production assets for offline launch.
 
 PR #15's Vercel Preview deployment was reported as Ready. This confirms that preview deployment only; it is not evidence that offline behavior works on a physical device.
 
@@ -67,7 +67,7 @@ PR #15's Vercel Preview deployment was reported as Ready. This confirms that pre
 - Service worker scope is limited to same-origin GET requests. IndexedDB and API/private data are not cached.
 - Browser-managed update lifecycle is retained; no forced skipWaiting() or clients.claim().
 
-**Not yet verified:** successful PR #16 build, target-device installation, offline relaunch, calculations while offline, IndexedDB behavior offline, and service-worker update behavior. Do not claim offline readiness until physical-device testing passes.
+**Device verification completed by user on iPhone (2026-12-21):** installed PWA launches in airplane mode, calculations work, saved process profiles are accessible, and creating/saving a profile works offline. Service-worker update behavior and cross-browser/device coverage remain unverified.
 
 ## 4. Engineering conventions
 
@@ -100,7 +100,7 @@ PR #15's Vercel Preview deployment was reported as Ready. This confirms that pre
 6. Run `npm test` and `npm run build` in CI or a local environment.
 7. Independently validate representative bend and calibration calculations.
 
-## 7. Workflow rules
+## 8. Workflow rules
 
 - Work incrementally; prefer the smallest reliable implementation.
 - User operates primarily from an iPhone, so keep review/approval instructions short.
