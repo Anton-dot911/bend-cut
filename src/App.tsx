@@ -5,6 +5,7 @@ import { createIndexedDbProcessProfileRepository } from "./storage/process-profi
 import FlatPatternCalculator from "./components/FlatPatternCalculator";
 import KFactorCalibrationPanel from "./components/KFactorCalibrationPanel";
 import { createProcessProfileExport, parseProcessProfileImport } from "./core/process-profile-transfer";
+import ToolingCatalog from "./components/ToolingCatalog";
 
 type ProfileDraft = {
   name: string; materialName: string; grade: string; thickness: string;
@@ -182,6 +183,7 @@ export default function App() {
         <div className="form-footer"><span>Профіль буде збережено лише в IndexedDB цього браузера.</span><button className="primary-button" disabled={saving}>{saving ? "Збереження…" : "Зберегти профіль"}</button></div>
       </form>}
     </section>
+    <ToolingCatalog />
     <section className="workspace">
       <div className="card inputs"><div className="section-heading"><h2>Вхідні параметри</h2><span className={selectedId ? "mode-badge profile-mode" : "mode-badge"}>{selectedId ? "Профіль" : "Ручний режим"}</span></div>
         <Field label="Товщина листа" value={thickness} unit="мм" step="0.1" onChange={setThickness}/>
