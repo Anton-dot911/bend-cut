@@ -44,22 +44,24 @@ Process profiles are stored in IndexedDB on the current browser/device. There is
 ### PWA and offline behavior
 
 - The web app manifest describes the standalone app and its theme.
-- A service worker precaches the application entry point and icon, then caches Vite-built static assets on first use.
-- Navigation requests use network-first behavior with a cached application-shell fallback.
+- The production build generates a service worker with a precache manifest containing the built JavaScript, CSS, fonts, image assets, app entry point, manifest, and app icon.
+- The service worker precaches the complete application shell during installation. Installation does not complete until those resources are cached successfully.
+- Navigation requests use network-first behavior with a cached index.html fallback.
+- App assets use cache-first behavior; a same-origin asset missed by the precache is cached after a successful network response.
+- Cache names are build-specific. On activation, older Bend-Cut precache caches are removed.
 - The service worker only handles same-origin GET requests. It does not cache API traffic, profile records, or IndexedDB contents.
-- The first successful online visit is required to populate the runtime asset cache. Reopen the app after that visit to use the cached shell offline.
-- A newly installed service worker follows the browser's normal update lifecycle; it does not forcibly replace a worker controlling an open tab.
+- Service-worker updates retain the browser-managed lifecycle; the app does not force skipWaiting() or clients.claim().
 
-PWA installation requires a secure context (HTTPS, or localhost during development) and browser support. Install prompts and icon requirements vary by browser. Offline availability and installation have not yet been verified on target devices; do not treat this implementation as production-validated until that testing is completed.
+For a first offline launch, open the production app online and allow the service worker to install and finish precaching. Then close and reopen the installed app once before testing airplane mode. PWA installation requires HTTPS (or localhost during development) and browser support. Installation, offline launch, and update behavior still require verification on target devices; do not treat this implementation as production-validated until that testing is completed.
 
 IndexedDB remains browser-local. Offline caching does not back up or synchronize process profiles. Browser storage can be cleared or evicted; keep exported JSON backups separately.
 
 ## Calculation conventions
 
 - Bend angle is the material rotation angle through the bend, not the final included angle.
-- Bend allowance: `BA = angleRad × (insideRadius + K × thickness)`.
-- Outside setback: `OSSB = (insideRadius + thickness) × tan(angleRad / 2)`.
-- Symmetric bend deduction: `BD = 2 × OSSB - BA`.
+- Bend allowance: BA = angleRad × (insideRadius + K × thickness).
+- Outside setback: OSSB = (insideRadius + thickness) × tan(angleRad / 2).
+- Symmetric bend deduction: BD = 2 × OSSB - BA.
 - Tangent-segment flat length: sum of straight tangent-to-tangent segments plus bend allowances.
 - Outside-dimension flat length: sum of outside leg dimensions minus bend deductions.
 - For either linear-chain convention, the number of straight segments/legs must equal the number of bends plus one.
