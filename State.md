@@ -90,15 +90,17 @@ PR #15's Vercel Preview deployment was reported as Ready. This confirms that pre
 - The current linear-chain model does not include reliefs, trimming, springback compensation, collisions, bend sequencing or manufacturing tolerances.
 - Offline application caching does not back up IndexedDB. Browser data can be cleared or evicted; keep JSON exports separately.
 
-## 6. Next actions
+## 6. Current development increment
 
-1. Review and merge PR #16 only after its Preview build is successful.
-2. Open the production app online and allow the new service worker to install and complete precaching.
-3. Close and reopen the installed PWA once, then test relaunch in airplane mode.
-4. Verify calculations and process-profile CRUD/export/import while offline.
-5. Test an app update and confirm the open session is not interrupted.
-6. Run `npm test` and `npm run build` in CI or a local environment.
-7. Independently validate representative bend and calibration calculations.
+PR #17 (open branch `feat/tooling-catalog-storage`) introduces a reusable tooling reference model and a separate IndexedDB repository for punches and dies. It validates stable IDs, kind, name, and optional geometry. Tooling geometry is descriptive only and is not used by calculation functions.
+
+## 7. Next actions
+
+1. Review PR #17 and confirm the model/repository boundaries.
+2. Add a mobile-friendly catalog UI and connect profile forms to registered tooling while preserving existing manually entered IDs.
+3. Verify process-profile JSON export/import remains unchanged.
+4. Run `npm test` and `npm run build` in CI or a local environment.
+5. Test service-worker update behavior on a target device.
 
 ## 8. Workflow rules
 
