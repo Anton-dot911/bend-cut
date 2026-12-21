@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
 import type { ToolingItem, ToolingKind } from "../core/tooling-item";
 import { createIndexedDbToolingRepository } from "../storage/tooling-repository";
+import { createToolingExport, parseToolingImport } from "../core/tooling-transfer";
 
 type Draft = {
   id: string; name: string; kind: ToolingKind; manufacturer: string; model: string;
@@ -23,7 +24,7 @@ export default function ToolingCatalog() {
   const [open, setOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft>(emptyDraft);
-  const [saving, setSaving] = useState(false);
+  const [saving, setSaving] = useState(false);\n  const [transferring, setTransferring] = useState(false);
 
   async function refresh() {
     if (!repository) { setError("IndexedDB недоступна в цьому браузері."); setLoading(false); return; }
@@ -73,7 +74,7 @@ export default function ToolingCatalog() {
     } catch (e) { setError(e instanceof Error ? e.message : "Не вдалося зберегти оснастку."); }
     finally { setSaving(false); }
   }
-  async function remove(item: ToolingItem) {
+  function exportCatalog() {\n    try {\n      const data = createToolingExport(items);\n      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });\n      const url = URL.createObjectURL(blob);\n      const anchor = document.createElement("a");\n      anchor.href = url; anchor.download = `bend-cut-tooling-${new Date().toISOString().slice(0, 10)}.json`;\n      anchor.click(); URL.revokeObjectURL(url); setError("");\n    } catch (e) { setError(e instanceof Error ? e.message : "Не вдалося експортувати каталог."); }\n  }\n  async function importCatalog(event: ChangeEvent<HTMLInputElement>) {\n    const file = event.target.files?.[0]; event.target.value = "";\n    if (!file || !repository) return;\n    setTransferring(true); setError("");\n    try {\n      const imported = parseToolingImport(await file.text());\n      if (imported.items.length === 0) throw new Error("Файл не містить записів оснастки.");\n      const existing = new Set(items.map(item => item.id));\n      const duplicates = imported.items.filter(item => existing.has(item.id));\n      if (duplicates.length) throw new Error(`Імпорт скасовано: ID вже існують (${duplicates.map(item => item.id).join(", ")}). Наявні записи не перезаписуються.`);\n      if (!globalThis.confirm(`Імпортувати ${imported.items.length} записів оснастки? Наявні записи не будуть змінені.`)) return;\n      await repository.saveMany(imported.items);\n      await refresh();\n    } catch (e) { setError(e instanceof Error ? e.message : "Не вдалося імпортувати каталог."); }\n    finally { setTransferring(false); }\n  }\n  async function remove(item: ToolingItem) {
     if (!repository || !globalThis.confirm(`Видалити ${item.kind === "punch" ? "пуансону" : "матрицю"} «${item.id} — ${item.name}»?`)) return;
     try { await repository.delete(item.id); await refresh(); }
     catch (e) { setError(e instanceof Error ? e.message : "Не вдалося видалити запис."); }
@@ -84,7 +85,7 @@ export default function ToolingCatalog() {
       <div><p className="eyebrow">БАЗА ОСНАСТКИ</p><h2>Пуансони та матриці</h2></div>
       <button className="primary-button" onClick={startCreate}>＋ Додати</button>
     </div>
-    <p className="section-help">Локальний довідник оснастки. Геометрія зберігається як довідкова інформація та поки не впливає на розрахунок.</p>
+    <p className="section-help">Локальний довідник оснастки. Геометрія зберігається як довідкова інформація та поки не впливає на розрахунок.</p>\n    <div className="profile-transfer"><button className="secondary-button" onClick={exportCatalog} disabled={items.length === 0}>Експортувати JSON</button><label className="secondary-button import-button">Імпортувати JSON<input type="file" accept="application/json,.json" onChange={event => void importCatalog(event)} disabled={transferring}/></label><span>{transferring ? "Обробка файлу…" : "Імпорт не перезаписує наявні записи."}</span></div>
     {error && <div className="alert error-box">{error}</div>}
     {loading ? <p className="muted">Завантаження оснастки…</p> : items.length === 0 ?
       <div className="empty-state"><strong>Каталог порожній</strong><span>Додайте пуансон або матрицю з фактичним ідентифікатором виробника чи вашої майстерні.</span></div> :
