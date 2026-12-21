@@ -60,13 +60,14 @@ Build a dependable engineering calculator and traceable process-profile workflow
 
 ## Phase 5 — PWA and offline readiness
 
-**Status: initial implementation merged in PR #13; device verification remains open.**
+**Status: initial PWA in PR #13 (merged); offline precache hardening proposed in PR #16; device verification remains open.**
 
 - Add a web app manifest and app icon.
 - Register a native service worker in production builds.
-- Precache the application entry point; cache built static assets on first successful fetch.
-- Use network-first navigation with cached app-shell fallback.
-- Keep cache scope to same-origin GET requests for the app shell and static assets; never cache IndexedDB or API/private data.
+- Generate a build-specific precache manifest from Vite's actual production bundle so JavaScript, CSS, fonts, and bundled image assets are available offline from first install.
+- Precache the app entry point, manifest, and icon during service-worker installation.
+- Use network-first navigation with a cached app-shell fallback and cache-first handling for app assets.
+- Keep cache scope to same-origin GET requests; never cache IndexedDB or API/private data.
 - Preserve browser-managed service-worker update lifecycle; do not force-reload an open application.
 - Verify installation, offline launch, calculations, IndexedDB access, and update behavior on supported mobile browsers before claiming production readiness.
 - Document HTTPS and browser storage limitations.
