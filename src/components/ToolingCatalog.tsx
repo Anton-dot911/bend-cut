@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "
 import type { ToolingItem, ToolingKind } from "../core/tooling-item";
 import { createIndexedDbToolingRepository } from "../storage/tooling-repository";
 import { createToolingExport, parseToolingImport } from "../core/tooling-transfer";
+import { TOOLING_CATALOG_UPDATED_EVENT } from "../core/tooling-reference";
 
 type Draft = {
   id: string; name: string; kind: ToolingKind; manufacturer: string; model: string;
@@ -71,7 +72,7 @@ export default function ToolingCatalog() {
     try {
       if (!editingId && await repository.get(item.id)) throw new Error("Такий ідентифікатор уже існує.");
       await repository.save(item);
-      await refresh(); setOpen(false); setEditingId(null); setDraft({ ...emptyDraft });
+      await refresh(); window.dispatchEvent(new Event(TOOLING_CATALOG_UPDATED_EVENT)); setOpen(false); setEditingId(null); setDraft({ ...emptyDraft });
     } catch (e) { setError(e instanceof Error ? e.message : "Не вдалося зберегти оснастку."); }
     finally { setSaving(false); }
   }
@@ -98,12 +99,13 @@ export default function ToolingCatalog() {
       if (!globalThis.confirm(`Імпортувати ${imported.items.length} записів оснастки? Наявні записи не будуть змінені.`)) return;
       await repository.saveMany(imported.items);
       await refresh();
+      window.dispatchEvent(new Event(TOOLING_CATALOG_UPDATED_EVENT));
     } catch (e) { setError(e instanceof Error ? e.message : "Не вдалося імпортувати каталог."); }
     finally { setTransferring(false); }
   }
   async function remove(item: ToolingItem) {
     if (!repository || !globalThis.confirm(`Видалити ${item.kind === "punch" ? "пуансону" : "матрицю"} «${item.id} — ${item.name}»?`)) return;
-    try { await repository.delete(item.id); await refresh(); }
+    try { await repository.delete(item.id); await refresh(); window.dispatchEvent(new Event(TOOLING_CATALOG_UPDATED_EVENT)); }
     catch (e) { setError(e instanceof Error ? e.message : "Не вдалося видалити запис."); }
   }
 
