@@ -1,85 +1,124 @@
 # Bend-Cut
 
-Bend-Cut is an engineering PWA for sheet-metal bend calculations and flat-pattern preparation. The initial product focuses on a reliable, traceable calculation workflow rather than full CAD functionality.
+**Bend-Cut** is a mobile-first engineering assistant for sheet-metal bend calculations and the creation of accurate flat-pattern drawings.
 
-## Engineering principles
+Its primary purpose is to let the user perform useful engineering work on an iPhone or tablet, save the work locally, and continue it later on a desktop workstation. The central workflow is:
 
-- **Deterministic calculations are the numerical source of truth.** AI, if introduced later, may assist with explanations or workflow but must not invent or silently change engineering values.
-- Keep user inputs, calculated values, reference values, assumptions, and empirically calibrated values distinguishable.
-- Never present a universal K-factor or inside bend radius as production truth.
-- Make calculation conventions, units, assumptions, and limitations explicit.
-- Prefer small, testable increments over broad feature expansion.
+`Input parameters → Engineering calculations → Flat-pattern geometry → Drawing → DXF → AutoCAD / CAM`
+
+Bend-Cut is not intended to become a general-purpose CAD replacement. Its focus is the calculation and preparation of sheet-metal flat patterns and their associated drawings.
+
+## Product priorities
+
+1. Calculate the parameters required to develop sheet-metal parts.
+2. Generate accurate, consistent flat-pattern geometry from those calculations.
+3. Create finished drawings of the flat pattern, including dimensions and bend information.
+4. Export DXF files suitable for review and further preparation in AutoCAD/CAM.
+5. Keep the workflow usable on mobile devices and available offline.
 
 ## Current capabilities
 
 ### Calculation core
 
-- Single-bend geometry and bend allowance (BA).
+- Single-bend bend allowance (BA).
 - Outside setback (OSSB) and bend deduction (BD).
-- Multi-bend flat pattern from tangent-to-tangent straight segments.
-- Flat pattern conversion from outside leg dimensions measured to theoretical sharp intersections.
+- Multi-bend flat-pattern length from tangent-to-tangent straight segments.
+- Flat-pattern length from outside leg dimensions measured to theoretical sharp intersections.
 - Effective K-factor calculation from measured test-bend data.
-- UI workflow to calculate and explicitly apply a calibrated K-factor to a selected process profile.
-- Explicit process profiles with material, thickness, tooling, forming method, inside radius, K-factor, parameter source, status, and optional calibration record.
-- Versioned JSON export/import with validation, duplicate-ID rejection, and atomic batch writes.
+- Explicit calculation conventions, input validation, and documented limitations.
 
-### User interface
+### Process profiles
 
-- Single-bend BA calculator with manual parameters.
-- Process-profile list, create, edit, delete, and explicit selection.
-- Selected profile loads thickness, inside radius, and K-factor into the calculator.
-- Multi-bend flat-pattern calculator with two explicit dimension conventions:
-  - tangent-to-tangent straight segment lengths;
-  - outside leg dimensions to theoretical sharp intersections.
-- Intermediate BA/BD values and total developed length.
-- Simple sequence schematic for the linear chain.
-- Responsive layout for mobile screens.
-- Calibration panel using outside-leg dimensions and measured test blank length, with explicit confirmation before profile update.
-- Process-profile JSON backup and restore controls; imports never overwrite existing IDs.
+- Create, edit, select, and delete local process profiles.
+- Store material/grade, thickness, tooling references, forming method, inside radius, K-factor, parameter source, status, and optional calibration record.
+- Load thickness, inside radius, and K-factor only after explicit profile selection.
+- Apply a calibrated K-factor only after explicit user confirmation.
+- Preserve manual calculator mode.
 
-### Reusable tooling catalog
+### Tooling catalog
 
-A separate local catalog stores punch and die references. Each item uses a stable workshop ID and may include descriptive geometry such as punch nose radius, included angle, die opening width, and shoulder radius. These values are reference metadata only in this increment; they do not change calculation results. The catalog supports local create, edit, list and delete operations. Process-profile forms now offer catalog selection by tooling type, with manual ID entry retained as a fallback. The tooling catalog also supports versioned JSON export/import; imports validate the full file, reject duplicate IDs, and use one atomic IndexedDB transaction without overwriting existing records. Process profiles show whether each tooling ID resolves to the expected catalog item; missing and wrong-kind references remain visible without being rewritten.
+- Separate local catalogs for punches and dies.
+- Store stable workshop identifiers and optional descriptive geometry.
+- Select catalog items in process profiles while retaining manual ID entry.
+- Detect missing and wrong-kind references without rewriting stored IDs.
+- Versioned JSON export/import with validation and duplicate-ID protection.
 
-### Local storage and backup
+**Important:** tooling geometry is currently descriptive only. It does not affect calculation results.
 
-Process profiles are stored in IndexedDB on the current browser/device. There is no cloud sync. Export profiles to a JSON file and store it outside browser storage; browser data can be lost.
+### Mobile and offline operation
 
-### PWA and offline behavior
+- React/Vite PWA designed for mobile screens.
+- Browser-local persistence through IndexedDB.
+- Service-worker precaching of production application assets.
+- User-verified iPhone scenario: installed PWA launches in airplane mode, calculations work, existing profiles remain accessible, and new profiles can be created and saved offline.
 
-- The web app manifest describes the standalone app and its theme.
-- The production build generates a service worker with a precache manifest containing the built JavaScript, CSS, fonts, image assets, app entry point, manifest, and app icon.
-- The service worker precaches the complete application shell during installation. Installation does not complete until those resources are cached successfully.
-- Navigation requests use network-first behavior with a cached index.html fallback.
-- App assets use cache-first behavior; a same-origin asset missed by the precache is cached after a successful network response.
-- Cache names are build-specific. On activation, older Bend-Cut precache caches are removed.
-- The service worker only handles same-origin GET requests. It does not cache API traffic, profile records, or IndexedDB contents.
-- Service-worker updates retain the browser-managed lifecycle; the app does not force skipWaiting() or clients.claim().
+The offline test confirms that scenario only. Cross-browser/device behavior and service-worker update behavior still require broader verification.
 
-For a first offline launch, open the production app online and allow the service worker to install and finish precaching. Then close and reopen the installed app once before testing airplane mode. PWA installation requires HTTPS (or localhost during development) and browser support. Installation, offline launch, and update behavior still require verification on target devices; do not treat this implementation as production-validated until that testing is completed.
+### Local backup
 
-IndexedDB remains browser-local. Offline caching does not back up or synchronize process profiles. Browser storage can be cleared or evicted; keep exported JSON backups separately.
+Process profiles and tooling records can be exported/imported as versioned JSON files. Data is not synchronized to the cloud. Browser-local data can be cleared or evicted, so exported files should be stored separately.
+
+## Not implemented yet
+
+The following are planned, not current capabilities:
+
+- A dedicated geometry engine that converts calculation results into exact 2D entities and coordinates.
+- Automatic generation of a complete flat-pattern drawing.
+- A mobile 2D drawing editor for reviewing and adjusting geometry.
+- Drawing dimensions, bend lines, bend direction annotations, and drawing metadata.
+- DXF export.
+- DXF geometry validation for cutting workflows.
+- A finished/bent-part drawing generated from the same canonical part model.
+
+Do not describe the current schematic as a production drawing. The current multi-bend view is illustrative and the calculation core returns developed lengths; it does not yet generate a complete manufacturing drawing.
+
+## Target drawing outputs
+
+The intended outputs are generated from one canonical geometry model so that calculations, drawings, and cutting contours remain consistent:
+
+| Output | Purpose |
+|---|---|
+| Finished Part drawing | Drawing/reference of the formed part |
+| Bending Drawing | Flat pattern with bend lines, directions, dimensions, and notes |
+| Cutting Profile | Validated cutting contours only, without dimensions or bend annotations |
+
+Initial DXF layer names may include `CUT_OUTER`, `CUT_INNER`, `BEND_UP`, `BEND_DOWN`, `CENTER`, `DIMENSIONS`, `TEXT`, and `CONSTRUCTION`. Final layer semantics and supported DXF version must be specified and tested before implementation is considered complete.
+
+DXF contains drawing geometry; it is not machine-specific CNC G-code. CAM software remains responsible for toolpaths, kerf compensation, lead-ins, nesting, and machine-specific output.
+
+## Engineering principles
+
+- **Deterministic calculations are the numerical source of truth.** AI must not invent or silently change engineering values.
+- Keep user inputs, calculated values, reference values, assumptions, and empirically calibrated values distinguishable.
+- Never present a universal K-factor or inside bend radius as production truth.
+- Material grade, thickness, tooling, die opening, forming method, machine, and process conditions affect actual bend behavior.
+- Do not mix tangent-to-tangent dimensions with outside dimensions to theoretical sharp intersections.
+- One canonical geometry model should drive all drawing views and exports.
+- Keep geometry data independent from screen rendering and DXF serialization. SVG may be used for display, but SVG strings must not become the canonical geometry source.
+- A cutting DXF must contain only validated cutting geometry unless the user explicitly selects another output purpose.
+- Do not silently alter stored IDs, geometry, process settings, or user data.
+- Prefer small, testable increments and explicit PR review.
 
 ## Calculation conventions
 
 - Bend angle is the material rotation angle through the bend, not the final included angle.
-- Bend allowance: BA = angleRad × (insideRadius + K × thickness).
-- Outside setback: OSSB = (insideRadius + thickness) × tan(angleRad / 2).
-- Symmetric bend deduction: BD = 2 × OSSB - BA.
+- Bend allowance: `BA = angleRad × (insideRadius + K × thickness)`.
+- Outside setback: `OSSB = (insideRadius + thickness) × tan(angleRad / 2)`.
+- Symmetric bend deduction: `BD = 2 × OSSB - BA`.
 - Tangent-segment flat length: sum of straight tangent-to-tangent segments plus bend allowances.
 - Outside-dimension flat length: sum of outside leg dimensions minus bend deductions.
 - For either linear-chain convention, the number of straight segments/legs must equal the number of bends plus one.
 
-Do not mix tangent-to-tangent dimensions with outside dimensions to theoretical sharp intersections.
+A mathematically valid result is not automatically a validated manufacturing result. The current linear-chain model does not include bend reliefs, trim allowances, springback compensation, collisions, bend sequencing constraints, or manufacturing tolerances.
 
 ## Technology
 
 - React 18 + TypeScript
 - Vite
-- SVG for 2D schematic visualization
-- Vitest for tests
-- IndexedDB for browser-local process-profile storage
-- Native Web App Manifest and Service Worker APIs
+- SVG for current schematic visualization
+- Vitest
+- IndexedDB for browser-local process-profile and tooling storage
+- Web App Manifest and Service Worker APIs
 
 ## Development
 
@@ -90,19 +129,15 @@ npm test
 npm run build
 ```
 
-These are the project scripts, not a claim that tests or build have passed on the current revision. Check CI and execute locally before manufacturing use.
+These are project scripts, not a claim that tests or build have passed on the current revision. Verify CI and execute the relevant checks before manufacturing use.
 
 ## Project documents
 
-- [Plan](./Plan.md) — implementation roadmap and priorities.
-- [State](./State.md) — verified project state and handoff notes.
+- [Plan](./Plan.md) — product roadmap and implementation priorities.
+- [State](./State.md) — verified repository state and handoff for the next development session.
 - [Calculation model](./docs/bend-calculation-model.md)
 - [Flat-pattern model](./docs/flat-pattern-model.md)
 - [Outside-dimension model](./docs/outside-dimension-model.md)
 - [K-factor calibration](./docs/k-factor-calibration.md)
 - [Process profiles](./docs/process-profiles.md)
 - [Local process-profile storage](./docs/process-profile-storage.md)
-
-## Important production limitation
-
-A mathematically valid result is not automatically a validated manufacturing result. Actual bend allowance depends on material and grade, thickness, punch and die geometry, die opening, forming method, machine, and process conditions. Validate process parameters with representative test bends and retain the calibration context. The current flat-pattern UI supports a one-dimensional chain only; it does not calculate reliefs, trim allowances, springback compensation, collisions, bend sequencing constraints, or manufacturing tolerances. Do not use provisional assumptions as confirmed production settings.
