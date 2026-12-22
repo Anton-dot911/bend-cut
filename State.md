@@ -125,20 +125,14 @@ The design intentionally limits V1 to an open developed path for the current tan
 
 ### First implementation increment
 
-Define:
+1. Add framework-independent geometry types for points, line segments, developed paths, bend stations, provenance, and validation results.
+2. Implement finite-coordinate, positive-length, ID uniqueness, path continuity, and topology validation.
+3. Implement deterministic tangent-chain coordinate generation with explicit signed bend directions.
+4. Add reference tests from `docs/geometry-model.md`.
+5. Keep the module independent of React, SVG, and DXF.
+6. Do not create cutting contours or full-width bend lines until width and end conditions are modeled.
 
-- Coordinate system and units (initially millimetres).
-- Framework-independent canonical geometry types.
-- Point, line segment, arc, circle, and polyline support as needed for the first flat-pattern use case.
-- Closed/open contour semantics.
-- Separate semantic entities for cutting contours and bend lines.
-- Stable entity IDs and deterministic serialization.
-- Mapping from the existing multi-bend calculation results to geometric coordinates.
-- Provenance linking geometry to source inputs, dimension convention, process profile, and calculation revision.
-- Staleness behavior when source parameters change.
-- Validation rules and test reference cases.
-
-After review of the model, implement the smallest useful geometry core with unit tests. Do not start a general-purpose CAD editor.
+The specification is the design baseline for implementation. Do not start a general-purpose CAD editor.
 
 ## 8. Subsequent roadmap
 
