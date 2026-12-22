@@ -74,7 +74,7 @@ Build a dependable engineering calculator and traceable process-profile workflow
 
 ## Phase 6 — Reusable tooling catalog
 
-**Status: PR #17–#19 merged (catalog model, UI, and profile integration); PR #20 adds versioned catalog backup/restore.**
+**Status: PR #17–#20 merged (catalog model, UI, profile integration, and versioned backup/restore).**
 
 - Store reusable punch and die references separately from process profiles.
 - Use stable workshop identifiers; never infer geometry from an ID or tool name.
@@ -84,6 +84,7 @@ Build a dependable engineering calculator and traceable process-profile workflow
 - Mobile-friendly catalog management UI is implemented in PR #18.
 - Profile forms offer kind-filtered catalog selection and retain manual ID entry; unknown/legacy IDs remain valid.
 - Export/import the tooling catalog using a versioned JSON format; validate all records and import atomically without overwriting existing IDs.
+- Detect missing or wrong-kind tooling references in process profiles. Preserve manual/legacy IDs and keep catalog metadata out of calculation inputs.
 
 ## Phase 7 — Manufacturing readiness and controlled expansion
 

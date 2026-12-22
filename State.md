@@ -1,6 +1,6 @@
 # Bend-Cut — Project State / Handoff
 
-**Last updated:** 2026-12-21  
+**Last updated:** 2026-12-22  
 **Repository:** `Anton-dot911/bend-cut`  
 **Default branch:** `main`  
 **Production URL:** https://bend-cut.vercel.app/
@@ -19,7 +19,7 @@
 - PR #17 — merged: tooling reference model and separate IndexedDB repository for punches and dies.
 - PR #18 — merged: mobile-friendly local tooling catalog management UI.
 - PR #19 — merged: profile-form selection from the punch/die catalog with manual ID fallback.
-- PR #20 — proposed: versioned JSON export/import for the tooling catalog with validation, duplicate-ID rejection, and atomic batch persistence.
+- PR #20 — merged: versioned JSON export/import for the tooling catalog with validation, duplicate-ID rejection, and atomic batch persistence.
 
 The user verified on iPhone that the installed PWA launches in airplane mode, calculations work, saved process profiles remain accessible, and new profiles can be created and saved offline. Service-worker update behavior and cross-browser/device coverage remain unverified.
 
@@ -96,23 +96,22 @@ The user verified on iPhone that the installed PWA launches in airplane mode, ca
 
 ## 6. Current development increment
 
-**PR #20 — open, not merged:** versioned JSON export/import for the separate punch/die tooling catalog.
+**PR #20 — merged:** versioned JSON export/import for the separate punch/die tooling catalog.
 
 - Export format: `bend-cut-tooling`, version 1.
 - Import validates the envelope and every item before writing.
 - Duplicate IDs inside the import file and IDs already in the catalog are rejected.
 - Batch persistence uses one IndexedDB readwrite transaction and `add()`, so existing records are not overwritten.
 - Tooling geometry remains descriptive and does not affect calculations.
-- The first Vercel Preview build failed because literal escaped newline sequences were written into `ToolingCatalog.tsx` and documentation files.
-- Those escaped sequences have been replaced with actual line breaks in `ToolingCatalog.tsx`, `Plan.md`, `README.md`, and `State.md`.
-- The corrected source was re-fetched from the PR branch and the affected functions now have valid line structure. A new Vercel build is still required to verify the fix.
+
+**Next increment:** profile-to-catalog reference integrity. Show known, missing, and wrong-kind punch/die references while preserving every stored profile ID and calculation behavior.
 
 ## 7. Next actions
 
-1. Wait for the new Vercel Preview deployment and confirm that `npm run build` succeeds.
-2. Review CI/test results. Do not merge while checks are failing or pending.
-3. After successful checks, user reviews and merges PR #20 manually.
-4. Next increment: make missing punch/die references visible in process profiles without changing legacy IDs or calculation behavior.
+1. Complete profile-to-catalog reference status display.
+2. Verify catalog changes refresh the status display without a page reload.
+3. Run `npm test` and `npm run build` in CI.
+4. Keep tooling geometry informational until a separately validated calculation model is approved.
 
 ## 8. Workflow rules
 

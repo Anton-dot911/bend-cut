@@ -7,6 +7,9 @@ import KFactorCalibrationPanel from "./components/KFactorCalibrationPanel";
 import { createProcessProfileExport, parseProcessProfileImport } from "./core/process-profile-transfer";
 import ToolingCatalog from "./components/ToolingCatalog";
 import ToolingIdField from "./components/ToolingIdField";
+import { resolveToolingReference, TOOLING_CATALOG_UPDATED_EVENT } from "./core/tooling-reference";
+import type { ToolingItem, ToolingKind } from "./core/tooling-item";
+import { createIndexedDbToolingRepository } from "./storage/tooling-repository";
 
 type ProfileDraft = {
   name: string; materialName: string; grade: string; thickness: string;
@@ -54,6 +57,8 @@ export default function App() {
   const [saving, setSaving] = useState(false);
   const [transferError, setTransferError] = useState("");
   const [transferring, setTransferring] = useState(false);
+  const [toolingItems, setToolingItems] = useState<ToolingItem[]>([]);
+  const [toolingCatalogState, setToolingCatalogState] = useState<"loading" | "ready" | "unavailable">("loading");
 
   const repository = useMemo(() => {
     try { return createIndexedDbProcessProfileRepository(); }
@@ -67,6 +72,22 @@ export default function App() {
     finally { setLoading(false); }
   }
   useEffect(() => { void refreshProfiles(); }, [repository]);
+
+  useEffect(() => {
+    let active = true;
+    const loadCatalog = async () => {
+      try {
+        const items = await createIndexedDbToolingRepository().list();
+        if (active) { setToolingItems(items); setToolingCatalogState("ready"); }
+      } catch {
+        if (active) { setToolingItems([]); setToolingCatalogState("unavailable"); }
+      }
+    };
+    const handleCatalogUpdate = () => { void loadCatalog(); };
+    void loadCatalog();
+    window.addEventListener(TOOLING_CATALOG_UPDATED_EVENT, handleCatalogUpdate);
+    return () => { active = false; window.removeEventListener(TOOLING_CATALOG_UPDATED_EVENT, handleCatalogUpdate); };
+  }, []);
 
   const result = useMemo(() => {
     try { return { value: calculateBendAllowance({ thickness, insideRadius: radius, angleDeg: angle, kFactor: k }).bendAllowance, error: "" }; }
@@ -159,7 +180,7 @@ export default function App() {
       {storageError && <div className="alert error-box"><strong>Помилка локального сховища</strong><br/>{storageError}. Дані не перемикаються автоматично на тимчасове сховище.</div>}
       {loading ? <p className="muted">Завантаження профілів…</p> : profiles.length === 0 ? <div className="empty-state"><strong>Профілів ще немає</strong><span>Створіть профіль, щоб повторно використовувати перевірені параметри процесу.</span></div> :
         <div className="profile-list">{profiles.map(profile => <article className={selectedId === profile.id ? "profile-item selected" : "profile-item"} key={profile.id}>
-          <div className="profile-main"><strong>{profile.name}</strong><span>{profile.material.name}{profile.material.grade ? ` · ${profile.material.grade}` : ""} · ${profile.thickness} мм</span><small>{methodLabels[profile.formingMethod]} · Пуансон: {profile.tooling.punchId} · Матриця: {profile.tooling.dieId}</small></div>
+          <div className="profile-main"><strong>{profile.name}</strong><span>{profile.material.name}{profile.material.grade ? ` · ${profile.material.grade}` : ""} · ${profile.thickness} мм</span><small>{methodLabels[profile.formingMethod]}</small><ToolingReferenceStatus label="Пуансон" id={profile.tooling.punchId} kind="punch" catalog={toolingItems} catalogState={toolingCatalogState}/><ToolingReferenceStatus label="Матриця" id={profile.tooling.dieId} kind="die" catalog={toolingItems} catalogState={toolingCatalogState}/></div>
           <div className="profile-tags"><span>{sourceLabels[profile.parameterSource]}</span><span className={`tag-${profile.status}`}>{statusLabels[profile.status]}</span></div>
           <div className="profile-actions"><button className="secondary-button" onClick={() => chooseProfile(profile.id)}>{selectedId === profile.id ? "Обрано" : "Застосувати"}</button><button className="text-button" onClick={() => startEdit(profile)}>Редагувати</button><button className="text-button danger" onClick={() => void deleteProfile(profile)}>Видалити</button></div>
         </article>)}</div>}
@@ -203,6 +224,20 @@ export default function App() {
     <KFactorCalibrationPanel profile={profiles.find(profile => profile.id === selectedId)} repository={repository} onSaved={async () => { await refreshProfiles(); const updated = profiles.find(profile => profile.id === selectedId); if (updated) { const latest = await repository?.get(updated.id); if (latest) { setThickness(latest.thickness); setRadius(latest.insideRadius); setK(latest.kFactor); } } }}/>
     <footer>Дані профілів зберігаються локально на цьому пристрої. Хмарна синхронізація та резервне копіювання не реалізовані.</footer>
   </main>;
+}
+
+function ToolingReferenceStatus({ label, id, kind, catalog, catalogState }: {
+  label: string; id: string; kind: ToolingKind; catalog: ToolingItem[];
+  catalogState: "loading" | "ready" | "unavailable";
+}) {
+  if (catalogState === "loading") return <small className="muted">{label}: перевірка каталогу…</small>;
+  if (catalogState === "unavailable") return <small className="muted">{label}: каталог недоступний; ID «{id || "не задано"}» не перевірено.</small>;
+  const resolution = resolveToolingReference(id, kind, catalog);
+  if (resolution.status === "empty") return <small className="tooling-reference-warning">{label}: ID не задано.</small>;
+  if (resolution.status === "missing") return <small className="tooling-reference-warning">{label}: «{id}» не знайдено в каталозі. Ручне або старе значення збережено.</small>;
+  if (resolution.status === "wrong-kind") return <small className="tooling-reference-warning">{label}: «{id}» є в каталозі як {resolution.item.kind === "punch" ? "пуансон" : "матриця"}, але очікується інший тип.</small>;
+  const item = resolution.item;
+  return <small className="tooling-reference-ok">{label}: {id} — {item.name}{item.manufacturer ? " · " + item.manufacturer : ""}{item.model ? " · " + item.model : ""}</small>;
 }
 
 function Field({ label, value, unit, step, onChange }: { label: string; value: number; unit: string; step: string; onChange: (v: number) => void }) {
