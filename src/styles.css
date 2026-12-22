@@ -14,3 +14,6 @@
 .tooling-item span,.tooling-item small{font-size:11px;color:#64748b}
 .tooling-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
 @media(max-width:600px){.tooling-item{align-items:flex-start;flex-direction:column}.tooling-actions{width:100%;justify-content:flex-end}}
+
+.tooling-reference-warning{color:#b45309!important;font-weight:600}
+.tooling-reference-ok{color:#64748b}
