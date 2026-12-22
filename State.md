@@ -20,11 +20,12 @@ Bend-Cut is not intended to become a general-purpose CAD system. Keep the focus 
 
 ## 2. Repository state verified on 2026-12-22
 
-- PRs #1–#21 are merged into `main`.
-- No open PRs were found during the handoff check.
-- The latest merged feature is PR #21: show missing/wrong-kind tooling references in process profiles.
-- Current implementation documents were fetched from `main` before preparing this handoff.
-- This documentation update is being prepared on a separate feature branch and must be reviewed/merged by the repository owner.
+- PRs #1–#22 are merged into `main`.
+- No open PRs were found before this documentation increment.
+- Latest merged change: PR #22, product direction and project handoff documentation.
+- `main` HEAD at verification: `1aebda68882b0a5dca3b75dd89a5f998162afc0c`.
+- Current implementation documents and source tree were fetched from `main` before this increment.
+- Geometry-model documentation is being proposed separately in PR #23; it is not part of `main` until merged.
 
 ## 3. Implemented functionality
 
@@ -109,11 +110,20 @@ The current multi-bend SVG schematic is illustrative. The calculator computes de
 
 ## 7. Next development priority
 
-**Start Phase 7 in Plan.md: design and implement the Geometry Engine.**
+**Phase 7 — Geometry Engine.** The V1 domain design is documented in `docs/geometry-model.md` on the feature branch proposed as PR #23. The engine itself is still not implemented.
 
-The next work should begin with a focused technical design, not a broad editor implementation.
+The design intentionally limits V1 to an open developed path for the current tangent-to-tangent linear-chain model. It does not create a cutting contour or complete manufacturing drawing.
 
-### First increment: geometry model specification
+### V1 design decisions
+
+- X right, Y up; millimetres only.
+- Positive turns are counter-clockwise; negative turns are clockwise.
+- Explicit left/right bend direction is required; angle magnitude alone does not define direction.
+- V1 path is open. No sheet width means no fabricated full-width bend lines or closed cutting perimeter.
+- BA is already included in developed length; do not draw the formed bend arc in the flat developed path.
+- Geometry records source inputs/profile fingerprint and becomes stale when those change.
+
+### First implementation increment
 
 Define:
 
