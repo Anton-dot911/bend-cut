@@ -7,19 +7,23 @@ export default function ToolingIdField({ kind, label, value, onChange, required 
 }) {
   const [items, setItems] = useState<ToolingItem[]>([]);
   const [loadError, setLoadError] = useState("");
+  const [loading, setLoading] = useState(true);
   useEffect(() => {
     let active = true;
     try {
       const repository = createIndexedDbToolingRepository();
       void repository.list(kind).then(records => { if (active) setItems(records); })
-        .catch(error => { if (active) setLoadError(error instanceof Error ? error.message : "Не вдалося завантажити каталог"); });
+        .catch(error => { if (active) setLoadError(error instanceof Error ? error.message : "Не вдалося завантажити каталог"); })
+        .finally(() => { if (active) setLoading(false); });
     } catch (error) {
       setLoadError(error instanceof Error ? error.message : "Каталог оснастки недоступний");
+      setLoading(false);
     }
     return () => { active = false; };
   }, [kind]);
 
-  const selectedIsKnown = items.some(item => item.id === value);
+  const selectedItem = items.find(item => item.id === value);
+  const selectedIsKnown = !!selectedItem;
   return <div className="form-field">
     <label htmlFor={`tooling-${kind}`}><span>{label} — ідентифікатор</span></label>
     {items.length > 0 && <select id={`tooling-${kind}`} value={selectedIsKnown ? value : ""} onChange={event => onChange(event.target.value)}>
@@ -27,7 +31,8 @@ export default function ToolingIdField({ kind, label, value, onChange, required 
       {items.map(item => <option key={item.id} value={item.id}>{item.id} — {item.name}</option>)}
     </select>}
     <input aria-label={`${label}: ручний ідентифікатор`} value={value} onChange={event => onChange(event.target.value)} required={required} placeholder="Введіть ID вручну або виберіть вище"/>
-    {value && !selectedIsKnown && items.length > 0 && <small className="muted">Цей ID не знайдений у каталозі; він буде збережений як ручне значення.</small>}
+    {selectedItem && <small className="tooling-reference-ok">З каталогу: {selectedItem.name}{selectedItem.manufacturer ? " · " + selectedItem.manufacturer : ""}{selectedItem.model ? " · " + selectedItem.model : ""}</small>}
+    {value && !loading && !selectedIsKnown && !loadError && <small className="tooling-reference-warning">ID не знайдено серед {kind === "punch" ? "пуансона" : "матриць"} каталогу; ручне або старе значення буде збережено.</small>}
     {loadError && <small className="muted">Каталог недоступний — можна ввести ID вручну.</small>}
   </div>;
 }
