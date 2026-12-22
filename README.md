@@ -37,7 +37,11 @@ Bend-Cut is an engineering PWA for sheet-metal bend calculations and flat-patter
 - Calibration panel using outside-leg dimensions and measured test blank length, with explicit confirmation before profile update.
 - Process-profile JSON backup and restore controls; imports never overwrite existing IDs.
 
-### Reusable tooling catalog\n\nThe next increment introduces a separate local catalog for punch and die references. Each item uses a stable workshop ID and may include descriptive geometry such as punch nose radius, included angle, die opening width, and shoulder radius. These values are reference metadata only in this increment; they do not change calculation results. The catalog supports local create, edit, list and delete operations. Process-profile forms now offer catalog selection by tooling type, with manual ID entry retained as a fallback.\n\n### Local storage and backup
+### Reusable tooling catalog
+
+The next increment introduces a separate local catalog for punch and die references. Each item uses a stable workshop ID and may include descriptive geometry such as punch nose radius, included angle, die opening width, and shoulder radius. These values are reference metadata only in this increment; they do not change calculation results. The catalog supports local create, edit, list and delete operations. Process-profile forms now offer catalog selection by tooling type, with manual ID entry retained as a fallback. The tooling catalog also supports versioned JSON export/import; imports validate the full file, reject duplicate IDs, and use one atomic IndexedDB transaction without overwriting existing records.
+
+### Local storage and backup
 
 Process profiles are stored in IndexedDB on the current browser/device. There is no cloud sync. Export profiles to a JSON file and store it outside browser storage; browser data can be lost.
 

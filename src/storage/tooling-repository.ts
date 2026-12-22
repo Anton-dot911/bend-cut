@@ -8,6 +8,7 @@ export interface ToolingRepository {
   list(kind?: ToolingItem["kind"]): Promise<ToolingItem[]>;
   get(id: string): Promise<ToolingItem | undefined>;
   save(item: ToolingItem): Promise<void>;
+  saveMany(items: ToolingItem[]): Promise<void>;
   delete(id: string): Promise<void>;
 }
 
@@ -76,6 +77,21 @@ export function createIndexedDbToolingRepository(options?: {
       const tx = db.transaction(STORE_NAME, "readwrite");
       const done = transactionDone(tx);
       tx.objectStore(STORE_NAME).put(structuredClone(item));
+      await done;
+    },
+    async saveMany(items) {
+      const ids = new Set<string>();
+      for (const item of items) {
+        const validation = validateToolingItem(item);
+        if (!validation.valid) throw new Error(`Cannot import invalid tooling item: ${validation.errors.join("; ")}`);
+        if (ids.has(item.id)) throw new Error(`Duplicate tooling ID "${item.id}" in batch`);
+        ids.add(item.id);
+      }
+      const db = await database();
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      const done = transactionDone(tx);
+      const store = tx.objectStore(STORE_NAME);
+      for (const item of items) store.add(structuredClone(item));
       await done;
     },
     async delete(id) {
