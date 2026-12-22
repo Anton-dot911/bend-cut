@@ -1,113 +1,206 @@
-# Bend-Cut — Implementation Plan
+# Bend-Cut — Product and Implementation Plan
 
-**Planning baseline:** 2026-12-21.
+**Planning baseline:** 2026-12-22  
+**Repository:** `Anton-dot911/bend-cut`
 
-## Product direction
+## 1. Product direction
 
-Build a dependable engineering calculator and traceable process-profile workflow. Do not attempt to become a general-purpose CAD system in the first iterations.
+Bend-Cut is a mobile engineering assistant whose primary job is to calculate the parameters required for sheet-metal flat patterns and create finished flat-pattern drawings.
 
-## Guiding constraints
+The main user scenario is mobile-first: create or calculate a part on an iPhone/tablet while travelling, save it locally, and continue the work later on a desktop computer in AutoCAD or CAM software.
 
-1. Calculation logic remains deterministic, independently testable, and separate from React.
-2. Never silently infer production parameters.
-3. Profile selection must be explicit and visible to the user.
-4. A profile's status and parameter source must remain visible: draft/provisional/validated and manual/reference/calibrated.
-5. Local data must not be described as synchronized or backed up.
-6. Every feature should have clear input conventions, validation, error states, and tests.
-7. Do not claim build/test success unless the commands have actually been run and passed.
+Bend-Cut is not a general-purpose CAD system. Prioritize a reliable workflow:
 
-## Phase 1 — Process-profile workflow in the UI
+`Part inputs → Calculation → Canonical geometry → Drawing → DXF → AutoCAD / CAM`
 
-**Status: implemented in PR #9 (merged).**
+## 2. Product and engineering constraints
 
-- Process-profile list, create/edit form, delete confirmation and explicit selection.
-- Material/grade, thickness, tooling, forming method, radius, K-factor, source and status.
-- IndexedDB persistence; no silent volatile-storage fallback.
+1. Deterministic calculation logic remains the numerical source of truth and is independently testable.
+2. Never infer or silently insert production parameters.
+3. Clearly distinguish input, calculated, reference, assumed, and calibrated values.
+4. Preserve explicit dimension conventions and units.
+5. Generate every drawing/export from one canonical geometry model.
+6. Keep geometry independent of UI rendering and DXF serialization.
+7. Keep cutting geometry separate from bend lines, dimensions, text, and construction geometry.
+8. Preserve existing local records, stable IDs, and process-profile behavior.
+9. Offline/local storage must not be described as cloud synchronization or backup.
+10. Deliver small, reviewable increments through PRs. The repository owner reviews and merges manually.
+
+## 3. Implemented phases
+
+### Phase 1 — Calculation foundation
+
+**Status: implemented in PRs #1–#5 (merged).**
+
+- Single-bend BA, OSSB, and BD.
+- Multi-bend flat-pattern length from tangent-to-tangent segments.
+- Flat-pattern length from outside leg dimensions to theoretical sharp intersections.
+- Input validation and documented calculation conventions.
+- Effective K-factor calibration from measured test-bend data.
+
+### Phase 2 — Process-profile workflow
+
+**Status: implemented in PRs #6–#9 (merged).**
+
+- Typed process-profile model and validation.
+- Local IndexedDB persistence.
+- Mobile UI for list, create, edit, delete, and explicit selection.
+- Material/grade, thickness, tooling references, forming method, radius, K-factor, parameter source, status, and calibration metadata.
 - Manual calculator mode remains available.
 
-## Phase 2 — Flat-pattern workflow in the UI
+### Phase 3 — Flat-pattern calculation UI
 
 **Status: implemented in PR #10 (merged).**
 
 - Explicit tangent-to-tangent or outside-dimension convention.
-- Dynamic linear-chain inputs: one straight segment/leg more than the number of bends.
-- Individual bend angles with shared thickness, radius and K-factor.
-- Intermediate BA/BD values, final flat length and illustrative SVG schematic.
-- Responsive layout.
+- Dynamic linear-chain inputs: one more straight segment/leg than bends.
+- Per-bend angles and shared thickness, inside radius, and K-factor.
+- Intermediate BA/BD values and final developed length.
+- Illustrative sequence schematic and responsive layout.
 
-## Phase 3 — Calibration workflow
+### Phase 4 — Calibration workflow
 
 **Status: implemented in PR #11 (merged).**
 
-- Capture outside-leg dimensions, bend angles and measured flat length.
-- Calculate effective K-factor with the deterministic calibration function.
-- Show selected profile context and require explicit confirmation before applying.
-- Protect profiles with validated status from direct overwrite.
-- Preserve calibration date, sample count and notes.
-- Calibration is process-specific; a single test is not proof of repeatability or production accuracy.
+- Capture outside-leg dimensions, bend angles, measured flat length, and notes.
+- Calculate effective K-factor deterministically.
+- Show process-profile context and require explicit confirmation before applying.
+- Protect profiles marked validated from direct overwrite.
+- Preserve calibration metadata.
 
-## Phase 4 — Data portability and resilience
+### Phase 5 — Data portability
 
-**Status: implemented in PR #12 (merged).**
+**Status: implemented in PR #12 (merged) for process profiles.**
 
-- Versioned JSON export/import for process profiles.
-- Validate the complete import before persistence.
-- Reject duplicate IDs; never silently overwrite existing profiles.
-- Use one IndexedDB transaction for atomic batch import.
-- Preserve calibration metadata and profile provenance.
-- Make export the user-controlled backup path outside browser storage.
-- Future: safe IndexedDB schema migrations when the data model requires them.
+- Versioned JSON export/import.
+- Validate complete import before persistence.
+- Reject malformed records, unsupported versions, and duplicate IDs.
+- Atomic IndexedDB batch import; existing records are not silently overwritten.
 
-## Phase 5 — PWA and offline readiness
+### Phase 6 — PWA and offline readiness
 
-**Status: initial PWA in PR #13 (merged); offline precache hardening proposed in PR #16; device verification remains open.**
+**Status: implemented in PRs #13–#16 (merged); iPhone scenario tested by user.**
 
-- Add a web app manifest and app icon.
-- Register a native service worker in production builds.
-- Generate a build-specific precache manifest from Vite's actual production bundle so JavaScript, CSS, fonts, and bundled image assets are available offline from first install.
-- Precache the app entry point, manifest, and icon during service-worker installation.
-- Use network-first navigation with a cached app-shell fallback and cache-first handling for app assets.
-- Keep cache scope to same-origin GET requests; never cache IndexedDB or API/private data.
-- Preserve browser-managed service-worker update lifecycle; do not force-reload an open application.
-- Verify installation, offline launch, calculations, IndexedDB access, and update behavior on supported mobile browsers before claiming production readiness.
-- Document HTTPS and browser storage limitations.
+- PWA manifest, app icon, and production service worker.
+- Build-specific precaching of production assets.
+- Offline app-shell fallback.
+- User verified offline launch, calculations, profile access, and profile creation/save on iPhone.
 
-## Phase 6 — Reusable tooling catalog
+Still unverified: service-worker update behavior and broader browser/device coverage.
 
-**Status: PR #17–#20 merged (catalog model, UI, profile integration, and versioned backup/restore).**
+### Phase 7 — Tooling catalog
 
-- Store reusable punch and die references separately from process profiles.
-- Use stable workshop identifiers; never infer geometry from an ID or tool name.
-- Allow optional descriptive geometry (punch nose radius, included angle, die opening width, die shoulder radius).
-- Keep tooling geometry informational in this increment; it does not alter bend calculations.
-- Store locally in a separate IndexedDB database to avoid changing existing process-profile data.
-- Mobile-friendly catalog management UI is implemented in PR #18.
-- Profile forms offer kind-filtered catalog selection and retain manual ID entry; unknown/legacy IDs remain valid.
-- Export/import the tooling catalog using a versioned JSON format; validate all records and import atomically without overwriting existing IDs.
-- Detect missing or wrong-kind tooling references in process profiles. Preserve manual/legacy IDs and keep catalog metadata out of calculation inputs.
+**Status: implemented in PRs #17–#21 (merged).**
 
-## Phase 7 — Manufacturing readiness and controlled expansion
+- Separate local IndexedDB catalog for punches and dies.
+- Mobile catalog management.
+- Optional descriptive tooling geometry.
+- Process-profile integration with catalog selection and manual ID fallback.
+- Versioned JSON backup/restore.
+- Detection of missing and wrong-kind profile references.
 
-Only after the core workflow is stable:
+Tooling geometry remains informational; it does not change calculation outputs.
 
-- Add tolerances and manufacturing notes with explicit models.
-- Evaluate bend reliefs, asymmetric geometry, springback, bend sequence constraints and collision checks as separate features.
-- Add drawing/export formats only with defined geometry and dimension semantics.
-- Consider additional material-processing operations through modular boundaries.
+## 4. Next implementation phase — Geometry Engine
 
-## Out of scope for the initial release
+**Status: not implemented. This is the next priority.**
 
-- Full CAD replacement.
-- Automatic discovery of real production K-factor/radius.
+Before writing the geometry engine, define and document its domain model and supported scope.
+
+The first increment should establish:
+
+- A framework-independent 2D geometry model.
+- Explicit units, initially millimetres.
+- Stable entity identity and deterministic serialization.
+- Supported primitives: points, line segments, arcs, circles, and polylines as justified by the initial flat-pattern use case.
+- Closed/open contour semantics.
+- Bend-line entities and bend metadata kept distinct from cutting contours.
+- Validation rules for finite coordinates, zero-length segments, continuity, duplicate geometry, and contour closure.
+- A clear mapping from calculation results and bend sequence to geometric coordinates.
+- Unit tests with known reference geometries.
+
+Do not begin with a general-purpose CAD feature set. The first target is accurate 2D flat-pattern geometry for the currently supported linear-chain bend model.
+
+### Geometry model design decisions to settle
+
+1. Coordinate convention and orientation.
+2. Whether bend lines are represented as separate semantic entities or as metadata attached to geometry (prefer separate semantic entities).
+3. How each bend's calculated BA/BD and tangent points map to the developed contour.
+4. How the model records provenance: source inputs, calculation convention, process-profile reference/version, and calculation result.
+5. How geometry revisions become stale when source calculation parameters change.
+6. Which geometric operations are required in V1 and which are explicitly deferred.
+
+The Geometry Engine must not claim to solve reliefs, arbitrary sheet-metal topology, springback, collisions, bend sequencing, or manufacturing tolerances unless separately modeled and validated.
+
+## 5. Following phases
+
+### Phase 8 — Automatic flat-pattern drawing
+
+After Geometry Engine is stable:
+
+- Generate a 2D flat-pattern drawing from the canonical geometry.
+- Display cutting perimeter and internal cutouts separately from bend lines.
+- Show bend direction/angle and relevant process notes.
+- Add dimensions and annotations with explicit units and placement rules.
+- Keep drawing annotations separate from cutting geometry.
+- Make it possible to review the result on an iPhone.
+
+### Phase 9 — Mobile drawing editor
+
+Implement only the editing capabilities required for the Bend-Cut workflow:
+
+- Touch-friendly pan and zoom.
+- Selection and inspection of entities.
+- Numeric editing of coordinates, lengths, angles, and radii.
+- Add/edit/delete supported geometry.
+- Undo/redo.
+- Local save and reopen through IndexedDB.
+- Clear distinction between calculated geometry and user-edited geometry.
+- Warn when source calculation parameters change and a derived drawing may need regeneration.
+
+Do not attempt to reproduce a full desktop CAD interface.
+
+### Phase 10 — DXF export
+
+- Select and document the initial DXF version based on AutoCAD compatibility testing.
+- Export at 1:1 scale in millimetres.
+- Define stable layer names and entity semantics.
+- Provide separate exports:
+  - finished-part/reference drawing;
+  - bending drawing;
+  - cutting profile.
+- Cutting profile export must include only validated cutting contours by default.
+- Validate DXF syntax, units, coordinates, closure, and entity types.
+- Test files in the user's target AutoCAD environment.
+
+DXF is geometry exchange, not CNC G-code. CAM remains responsible for toolpaths, kerf compensation, lead-ins, nesting, and machine-specific output.
+
+### Phase 11 — Finished-part drawing and broader geometry
+
+Only after flat-pattern geometry and DXF are reliable:
+
+- Generate a finished/bent-part 2D drawing from the same part definition.
+- Explore additional supported part topologies and geometric features.
+- Consider 3D visualization/assembly as a separate future roadmap item, not part of the current scope.
+
+## 6. Explicitly out of scope for the near term
+
+- General-purpose CAD replacement.
+- Full 3D modeling or assembly design.
+- CNC G-code generation.
+- Automatic discovery of production K-factor or inside radius.
 - AI-generated numerical engineering parameters.
 - Cloud synchronization and multi-user collaboration.
 - Automatic modification of process profiles based on unreviewed measurements.
+- Complex sheet-metal features without a validated calculation/geometry model.
 
-## Definition of done
+## 7. Definition of done
 
-- Scope is small and documented.
-- Calculation behavior is deterministic; inputs and units are validated.
-- Relevant tests, error and empty states are handled.
-- Engineering assumptions and limitations are visible.
-- Build and tests are actually run where possible; otherwise the limitation is stated.
-- Changes are proposed through a PR for user review. Never merge without explicit user approval.
+- Scope and assumptions are documented.
+- Geometry/calculation behavior is deterministic and independently testable.
+- Units and dimension conventions are explicit.
+- Existing profile and tooling data remain compatible.
+- Empty, invalid, and error states are handled.
+- Relevant tests and build are run where possible; otherwise validation limitations are stated.
+- DXF output is tested in AutoCAD before being described as compatible or manufacturing-ready.
+- Changes are proposed through a PR. Never merge without explicit user approval.

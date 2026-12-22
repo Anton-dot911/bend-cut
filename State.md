@@ -5,120 +5,158 @@
 **Default branch:** `main`  
 **Production URL:** https://bend-cut.vercel.app/
 
-## 1. Verified repository state
+## 1. Product purpose — authoritative direction
 
-- PR #7 — merged: local IndexedDB storage for process profiles.
-- PR #9 — merged: process-profile management UI.
-- PR #10 — merged: multi-bend flat-pattern workflow and profile-form state fix.
-- PR #11 — merged: measured K-factor calibration workflow.
-- PR #12 — merged: versioned JSON process-profile export/import with validation and atomic batch persistence.
-- PR #13 — merged: PWA manifest, app icon, production service-worker registration, and initial offline app-shell caching.
-- PR #14 — merged: documentation synchronization after the PWA implementation.
-- PR #15 — merged: TypeScript syntax and Vite environment type fixes.
-- PR #16 — merged: build-specific service worker precaches production assets for offline launch.
-- PR #17 — merged: tooling reference model and separate IndexedDB repository for punches and dies.
-- PR #18 — merged: mobile-friendly local tooling catalog management UI.
-- PR #19 — merged: profile-form selection from the punch/die catalog with manual ID fallback.
-- PR #20 — merged: versioned JSON export/import for the tooling catalog with validation, duplicate-ID rejection, and atomic batch persistence.
+Bend-Cut is a mobile engineering assistant. Its primary purpose is:
 
-The user verified on iPhone that the installed PWA launches in airplane mode, calculations work, saved process profiles remain accessible, and new profiles can be created and saved offline. Service-worker update behavior and cross-browser/device coverage remain unverified.
+1. Calculate the parameters needed to develop sheet-metal parts.
+2. Generate accurate flat-pattern geometry from those calculated values.
+3. Create finished flat-pattern drawings with dimensions and bend information.
+4. Export drawings as DXF for continuation in AutoCAD and CAM workflows.
 
-## 2. Implemented functionality
+The main scenario is to work on an iPhone/tablet while travelling, save the work locally, and continue it later at home or in the office.
+
+Bend-Cut is not intended to become a general-purpose CAD system. Keep the focus on calculation, flat-pattern geometry, drawing generation, and DXF export.
+
+## 2. Repository state verified on 2026-12-22
+
+- PRs #1–#21 are merged into `main`.
+- No open PRs were found during the handoff check.
+- The latest merged feature is PR #21: show missing/wrong-kind tooling references in process profiles.
+- Current implementation documents were fetched from `main` before preparing this handoff.
+- This documentation update is being prepared on a separate feature branch and must be reviewed/merged by the repository owner.
+
+## 3. Implemented functionality
 
 ### Calculation core
 
-- Single-bend BA, OSSB and BD.
-- Multi-bend flat pattern from tangent-to-tangent straight segments.
-- Flat pattern from outside leg dimensions to theoretical sharp intersections.
-- Effective K-factor calibration from measured test-bend data.
-- Process-profile model, validation and versioned transfer format.
+- Single-bend bend allowance (BA).
+- Outside setback (OSSB).
+- Symmetric bend deduction (BD).
+- Multi-bend flat-pattern length from tangent-to-tangent straight segments.
+- Multi-bend flat-pattern length from outside leg dimensions to theoretical sharp intersections.
+- Effective K-factor calculation from measured test-bend data.
+- Explicit dimension conventions, validation, and documented limitations.
 
-### UI on main
+### Application UI
 
-- Single-bend BA calculator.
+- Mobile-responsive single-bend calculator.
 - Process-profile list/create/edit/delete and explicit selection.
-- Selected profile loads thickness, inside radius and K-factor.
-- Manual input mode remains available.
-- Multi-bend flat-pattern UI with explicit dimension convention, dynamic legs/angles, intermediate BA/BD and schematic.
-- Calibration panel: outside dimensions, bend angles, measured blank length and notes; explicit confirmation before applying the calculated K-factor.
-- Validated profiles are protected from direct calibration overwrite.
-- JSON export/import controls for process profiles; imports reject duplicate IDs and do not overwrite existing records.
+- Manual calculator mode.
+- Selected profile loads thickness, inside radius, and K-factor.
+- Multi-bend flat-pattern calculation UI.
+- Intermediate BA/BD values, final developed length, and illustrative sequence schematic.
+- K-factor calibration UI with explicit confirmation before profile update.
+- Process-profile JSON export/import.
 
-### Local storage
+### Process profiles and tooling
 
-- Process profiles are stored in browser IndexedDB.
-- Export envelope is versioned and includes calibration metadata.
-- Import validates records, rejects duplicate IDs and uses an atomic IndexedDB batch transaction.
-- Data remains local to the browser/device; export the JSON file to a separate location for backup.
+- Process profiles stored locally in IndexedDB.
+- Separate local IndexedDB catalog for punches and dies.
+- Mobile tooling catalog management.
+- Tooling selection in process-profile forms, with manual ID fallback.
+- Versioned JSON export/import for process profiles and tooling.
+- Detection of missing and wrong-kind tooling references.
+- Existing IDs are preserved; catalog geometry remains descriptive and does not affect calculations.
 
-## 3. PWA and offline status
+### PWA and offline
 
-### Current main (before PR #16)
+- PWA manifest, icon, and production service worker.
+- Build-specific precache of production assets.
+- User tested the installed PWA on iPhone: it launches in airplane mode, calculations work, saved profiles are accessible, and new profiles can be created and saved offline.
+- Service-worker update behavior and cross-browser/device coverage remain unverified.
 
-- Manifest and SVG app icon are present.
-- Service worker is registered in production.
-- The existing service worker precaches the app entry point and icon, then caches built assets only when fetched.
-- Offline navigation falls back to cached index.html.
-- This does not guarantee that every JavaScript/CSS bundle asset is available after a first visit.
+## 4. What is not implemented
 
-### PR #16 proposal
+Do not treat any of the following as existing functionality:
 
-- Vite build generates a service worker containing the actual production bundle asset list.
-- Service worker installation precaches JavaScript, CSS, fonts, bundled images, app entry point, manifest and icon.
-- Navigation uses network-first with cached app-shell fallback.
-- App assets use cache-first behavior; successful same-origin asset misses are cached.
-- Cache names are build-specific; older Bend-Cut precache caches are removed on activation.
-- Service worker scope is limited to same-origin GET requests. IndexedDB and API/private data are not cached.
-- Browser-managed update lifecycle is retained; no forced skipWaiting() or clients.claim().
+- Canonical 2D geometry engine.
+- Exact coordinate construction of a complete flat pattern.
+- Automatic production-ready flat-pattern drawing.
+- Mobile drawing editor.
+- Numeric geometry editing.
+- Drawing dimensions and bend annotations.
+- DXF import/export.
+- Cutting-contour validation.
+- Finished/bent-part drawing.
+- 3D modeling or assembly.
 
-**Device verification completed by user on iPhone (2026-12-21):** installed PWA launches in airplane mode, calculations work, saved process profiles are accessible, and creating/saving a profile works offline. Service-worker update behavior and cross-browser/device coverage remain unverified.
+The current multi-bend SVG schematic is illustrative. The calculator computes developed lengths; it does not yet create a complete geometric drawing.
 
-## 4. Engineering conventions
+## 5. Engineering conventions and limitations
 
-- `angleDeg` is the material rotation angle through the bend, not the final included angle.
+- Bend angle is the material rotation angle through the bend, not the final included angle.
 - `BA = angleRad × (insideRadius + K × thickness)`.
 - `OSSB = (insideRadius + thickness) × tan(angleRad / 2)`.
 - Symmetric `BD = 2 × OSSB - BA`.
-- Tangent-to-tangent flat pattern: sum of straight tangent segments + sum of BA.
-- Outside-dimension flat pattern: sum of outside leg dimensions to theoretical sharp intersections − sum of BD.
-- Number of straight segments/legs = number of bends + 1.
-- Do not mix dimension conventions.
-
-## 5. Manufacturing and storage caveats
-
-- Actual bend behavior depends on material/grade, thickness, punch and die geometry, die opening, forming method, machine and process conditions.
-- K-factor and inside radius are not universal constants.
-- A calibrated effective K-factor applies to the tested process context; it must not be generalized automatically.
-- Profile status is a user-managed declaration, not an automatically verified quality score.
+- Tangent-to-tangent flat length = sum of straight tangent segments + sum of BA.
+- Outside-dimension flat length = sum of outside leg dimensions to theoretical sharp intersections − sum of BD.
+- Number of straight segments/legs = number of bends + one.
+- Never mix the two dimension conventions.
+- Actual bend behavior depends on material/grade, thickness, tooling, die opening, forming method, machine, and process conditions.
+- A calibrated effective K-factor applies to the tested process context; it is not a universal material constant.
+- The current linear-chain model does not include reliefs, trim allowances, springback compensation, collisions, bend sequencing, or manufacturing tolerances.
 - A mathematically valid calculation is not proof of production accuracy.
-- The current linear-chain model does not include reliefs, trimming, springback compensation, collisions, bend sequencing or manufacturing tolerances.
-- Offline application caching does not back up IndexedDB. Browser data can be cleared or evicted; keep JSON exports separately.
 
-## 6. Current development increment
+## 6. Storage and data safety
 
-**PR #20 — merged:** versioned JSON export/import for the separate punch/die tooling catalog.
+- Process profiles and tooling catalog are stored locally in the current browser/device.
+- There is no cloud synchronization.
+- PWA asset caching does not back up IndexedDB.
+- Browser storage may be cleared or evicted.
+- Keep exported JSON backups outside browser storage.
+- Do not silently rewrite profile IDs, tooling references, geometry, or process settings.
 
-- Export format: `bend-cut-tooling`, version 1.
-- Import validates the envelope and every item before writing.
-- Duplicate IDs inside the import file and IDs already in the catalog are rejected.
-- Batch persistence uses one IndexedDB readwrite transaction and `add()`, so existing records are not overwritten.
-- Tooling geometry remains descriptive and does not affect calculations.
+## 7. Next development priority
 
-**Next increment:** profile-to-catalog reference integrity. Show known, missing, and wrong-kind punch/die references while preserving every stored profile ID and calculation behavior.
+**Start Phase 7 in Plan.md: design and implement the Geometry Engine.**
 
-## 7. Next actions
+The next work should begin with a focused technical design, not a broad editor implementation.
 
-1. Complete profile-to-catalog reference status display.
-2. Verify catalog changes refresh the status display without a page reload.
-3. Run `npm test` and `npm run build` in CI.
-4. Keep tooling geometry informational until a separately validated calculation model is approved.
+### First increment: geometry model specification
 
-## 8. Workflow rules
+Define:
 
-- Work incrementally; prefer the smallest reliable implementation.
-- User operates primarily from an iPhone, so keep review/approval instructions short.
-- Create a feature branch and PR for each coherent increment.
-- User reviews and merges PRs manually.
-- **Do not merge a PR without explicit user approval.**
-- Do not claim tests/build/CI passed unless verified.
-- Do not set up automated monitoring or recurring notifications unless requested.
+- Coordinate system and units (initially millimetres).
+- Framework-independent canonical geometry types.
+- Point, line segment, arc, circle, and polyline support as needed for the first flat-pattern use case.
+- Closed/open contour semantics.
+- Separate semantic entities for cutting contours and bend lines.
+- Stable entity IDs and deterministic serialization.
+- Mapping from the existing multi-bend calculation results to geometric coordinates.
+- Provenance linking geometry to source inputs, dimension convention, process profile, and calculation revision.
+- Staleness behavior when source parameters change.
+- Validation rules and test reference cases.
+
+After review of the model, implement the smallest useful geometry core with unit tests. Do not start a general-purpose CAD editor.
+
+## 8. Subsequent roadmap
+
+1. Geometry Engine and deterministic coordinate generation.
+2. Automatic flat-pattern drawing.
+3. Mobile editor for reviewing and adjusting the drawing.
+4. DXF export with explicit layers and millimetre units.
+5. AutoCAD compatibility and geometry validation.
+6. Finished-part drawing and broader geometry only after the flat-pattern workflow is reliable.
+7. 3D visualization/assembly is a future possibility, not current scope.
+
+Intended DXF outputs:
+
+- Finished Part drawing.
+- Bending Drawing (flat pattern with bend lines and dimensions).
+- Cutting Profile (validated cutting contours only).
+
+DXF is not CNC G-code. CAM software handles toolpaths, kerf compensation, lead-ins, nesting, and machine-specific output.
+
+## 9. Working rules for the next chat
+
+- Continue from the actual `main` branch; re-check PR status before starting.
+- Read `README.md`, `Plan.md`, and this `State.md` first.
+- Keep changes small, coherent, and testable.
+- Preserve the deterministic calculation core and existing IndexedDB data formats.
+- Do not introduce AI-generated engineering numbers.
+- User primarily works from an iPhone; keep review and approval steps short.
+- Use a feature branch and PR for each coherent increment.
+- User reviews and merges PRs manually. **Never merge without explicit approval.**
+- Do not set up automated monitoring or recurring notifications unless explicitly requested.
+- Do not claim tests, builds, or deployment checks passed unless verified.
