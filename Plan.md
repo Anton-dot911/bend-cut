@@ -103,25 +103,26 @@ Tooling geometry remains informational; it does not change calculation outputs.
 
 ## 4. Next implementation phase — Geometry Engine
 
-**Status: not implemented. This is the next priority.**
+**Status: V1 design specification drafted in `docs/geometry-model.md`; engine implementation is not started.**
 
-Before writing the geometry engine, define and document its domain model and supported scope.
+The domain model and V1 scope are documented. The first implementation must follow that specification and remain limited to the existing tangent-to-tangent linear-chain calculator.
 
 The first increment should establish:
 
 - A framework-independent 2D geometry model.
 - Explicit units, initially millimetres.
 - Stable entity identity and deterministic serialization.
-- Supported primitives: points, line segments, arcs, circles, and polylines as justified by the initial flat-pattern use case.
+- V1 implementation: points, line segments, and semantic bend-station records only. Defer arcs, circles, and general polylines until a validated topology requires them.
 - Closed/open contour semantics.
 - Bend-line entities and bend metadata kept distinct from cutting contours.
 - Validation rules for finite coordinates, zero-length segments, continuity, duplicate geometry, and contour closure.
-- A clear mapping from calculation results and bend sequence to geometric coordinates.
+- Deterministic tangent-chain coordinate generation with explicit signed bend direction; do not infer left/right direction from bend angle.
+- Do not generate a closed cutting contour or full-width bend lines until sheet width and end conditions exist.
 - Unit tests with known reference geometries.
 
 Do not begin with a general-purpose CAD feature set. The first target is accurate 2D flat-pattern geometry for the currently supported linear-chain bend model.
 
-### Geometry model design decisions to settle
+### Geometry model decisions recorded in V1 specification
 
 1. Coordinate convention and orientation.
 2. Whether bend lines are represented as separate semantic entities or as metadata attached to geometry (prefer separate semantic entities).
