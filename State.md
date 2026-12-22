@@ -96,15 +96,23 @@ The user verified on iPhone that the installed PWA launches in airplane mode, ca
 
 ## 6. Current development increment
 
-PR #17 (open branch `feat/tooling-catalog-storage`) introduces a reusable tooling reference model and a separate IndexedDB repository for punches and dies. It validates stable IDs, kind, name, and optional geometry. Tooling geometry is descriptive only and is not used by calculation functions.
+**PR #20 — open, not merged:** versioned JSON export/import for the separate punch/die tooling catalog.
+
+- Export format: `bend-cut-tooling`, version 1.
+- Import validates the envelope and every item before writing.
+- Duplicate IDs inside the import file and IDs already in the catalog are rejected.
+- Batch persistence uses one IndexedDB readwrite transaction and `add()`, so existing records are not overwritten.
+- Tooling geometry remains descriptive and does not affect calculations.
+- The first Vercel Preview build failed because literal escaped newline sequences were written into `ToolingCatalog.tsx` and documentation files.
+- Those escaped sequences have been replaced with actual line breaks in `ToolingCatalog.tsx`, `Plan.md`, `README.md`, and `State.md`.
+- The corrected source was re-fetched from the PR branch and the affected functions now have valid line structure. A new Vercel build is still required to verify the fix.
 
 ## 7. Next actions
 
-1. Review PR #17 and confirm the model/repository boundaries.
-2. Add a mobile-friendly catalog UI and connect profile forms to registered tooling while preserving existing manually entered IDs.
-3. Verify process-profile JSON export/import remains unchanged.
-4. Run `npm test` and `npm run build` in CI or a local environment.
-5. Test service-worker update behavior on a target device.
+1. Wait for the new Vercel Preview deployment and confirm that `npm run build` succeeds.
+2. Review CI/test results. Do not merge while checks are failing or pending.
+3. After successful checks, user reviews and merges PR #20 manually.
+4. Next increment: make missing punch/die references visible in process profiles without changing legacy IDs or calculation behavior.
 
 ## 8. Workflow rules
 
