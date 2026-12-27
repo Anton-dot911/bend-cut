@@ -33,10 +33,12 @@ Bend-Cut is not intended to become a general-purpose CAD replacement. Its focus 
 - Deterministic collinear developed reference path built from straight tangent lengths and calculated bend allowances.
 - Explicit bend-allowance intervals and semantic bend stations.
 - Structural validation for coordinates, lengths, topology, continuity, and entity IDs.
+- Separate rectangular blank boundary and layered drawing-data model with `CUT_OUTER` and `BEND_ZONE` layers.
+- Bend zones map developed bend-allowance intervals across the declared blank width; they are not physical bend-axis lines or cutting entities.
 - Initial closed blank contour model for constant-width rectangular blanks with explicitly square ends; kept separate from the developed reference path.
 - The calculator integration displays this reference geometry for the tangent-to-tangent mode; outside-dimension coordinate mapping remains deferred.
 
-This is not a closed cutting contour or a production drawing. The rectangular blank model uses a declared width and square ends only; it does not yet generate full-width bend lines, reliefs, holes, or non-square edge treatments.
+The rectangular blank model provides a closed outer contour only for a declared width and square ends. The separate drawing-data model organizes that contour on `CUT_OUTER` and projects bend-allowance intervals onto `BEND_ZONE`. It does not yet generate physical bend-axis lines, reliefs, holes, dimensions, or non-square edge treatments; it is not a complete production drawing.
 
 ### Process profiles
 

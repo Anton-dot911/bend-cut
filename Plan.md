@@ -103,7 +103,7 @@ Tooling geometry remains informational; it does not change calculation outputs.
 
 ## 4. Next implementation phase — Geometry Engine
 
-**Status: Geometry Core V1 (PR #24) and calculator reference preview (PR #25) are merged. PR #26 adds the first explicit rectangular blank boundary model.**
+**Status: PRs #24–#26 are merged. PR #27 adds the first layered flat-pattern drawing-data model.**
 
 The developed flat pattern is a straight, collinear path along +X. Bend allowances occupy intervals on that path; bend angles/directions are semantic metadata and do not rotate the flat geometry.
 
@@ -113,11 +113,11 @@ The core now establishes:
 - Explicit units, initially millimetres.
 - Stable entity identity and deterministic serialization.
 - V1 implementation: points, line segments, and semantic bend-station records only. Defer arcs, circles, and general polylines until a validated topology requires them.
-- Closed/open contour semantics.
-- Bend-line entities and bend metadata kept distinct from cutting contours.
+- Closed/open contour semantics, including the rectangular blank model from PR #26.
+- Layered drawing data from PR #27 keeps outer cutting edges (`CUT_OUTER`) separate from bend-allowance regions (`BEND_ZONE`).
 - Validation rules for finite coordinates, zero-length segments, continuity, duplicate geometry, and contour closure.
 - Deterministic collinear developed-path generation from tangent lengths and calculated bend allowances; bend direction is metadata only.
-- Do not generate a closed cutting contour or full-width bend lines until sheet width and end conditions exist.
+- PR #26 supports a rectangular blank only for explicit width and square ends; PR #27 projects BA zones across that width. Neither defines a physical bend-axis line.
 - Unit tests with known reference geometries.
 
 Do not begin with a general-purpose CAD feature set. The first target is accurate 2D flat-pattern geometry for the currently supported linear-chain bend model.
@@ -129,7 +129,8 @@ Do not begin with a general-purpose CAD feature set. The first target is accurat
 3. Bend direction is up/down/unspecified metadata and never changes flat-path coordinates.
 4. The generator consumes calculated BA values from the existing calculation core.
 5. Source arrays are retained; profile fingerprint/stale-state tracking is a later increment.
-6. Closed cutting contours and width remain deferred.
+6. PR #26 adds a rectangular blank only for explicit width and square ends.
+7. PR #27 adds separate `CUT_OUTER` and `BEND_ZONE` layers. A BA-zone midpoint must not be assumed to be a production bend axis.
 
 The Geometry Engine must not claim to solve reliefs, arbitrary sheet-metal topology, springback, collisions, bend sequencing, or manufacturing tolerances unless separately modeled and validated.
 
@@ -141,7 +142,7 @@ The current integration preview is deliberately limited to the open collinear de
 
 - Define sheet width, end conditions, perimeter construction, and supported edge treatments.
 - Implement a separate closed rectangular cutting contour for constant-width blanks with square ends; keep unsupported edge treatments explicit and rejected.
-- Separate the cutting contour from bend zones and drawing annotations.
+- Keep the cutting contour, BA bend-zone regions, physical bend-axis lines, and drawing annotations as distinct entity types/layers.
 - Generate a complete 2D flat-pattern drawing from canonical geometry.
 - Display bend direction/angle and relevant process notes.
 - Add dimensions and annotations with explicit units and placement rules.
