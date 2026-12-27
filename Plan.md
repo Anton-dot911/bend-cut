@@ -103,7 +103,7 @@ Tooling geometry remains informational; it does not change calculation outputs.
 
 ## 4. Next implementation phase — Geometry Engine
 
-**Status: Geometry Core V1 (PR #24) and calculator reference preview (PR #25) are merged. PR #26 adds the first explicit rectangular blank boundary model.**
+**Status: PRs #24–#26 are merged. PR #27 adds the first layered flat-pattern drawing-data model.**
 
 The developed flat pattern is a straight, collinear path along +X. Bend allowances occupy intervals on that path; bend angles/directions are semantic metadata and do not rotate the flat geometry.
 
