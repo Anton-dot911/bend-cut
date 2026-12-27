@@ -108,7 +108,7 @@ The current multi-bend SVG schematic is illustrative. The calculator computes de
 
 ## 7. Next development priority
 
-**Phase 7 — Geometry Engine.** PR #23 is merged. The V1 specification is being corrected and the first framework-independent geometry core is being implemented in PR #24.
+**Phase 7 — Geometry Engine.** PR #23 is merged. The V1 specification was corrected and the first framework-independent geometry core is implemented in PR #24.
 
 V1 creates a straight, collinear developed reference path with semantic bend-allowance zones and bend stations. It does not create a cutting contour or complete manufacturing drawing.
 
@@ -120,7 +120,7 @@ V1 creates a straight, collinear developed reference path with semantic bend-all
 - Bend direction is up/down/unspecified metadata and does not rotate the flattened path.
 - V1 path is open. No sheet width means no fabricated full-width bend lines or closed cutting perimeter.
 - BA is already included in developed length; do not draw the formed bend arc in the flat developed path.
-- Geometry records source inputs/profile fingerprint and becomes stale when those change.
+- Geometry V1 retains its normalized calculation source arrays. Process-profile fingerprinting and stale-state evaluation are deferred.
 
 ### First implementation increment
 
@@ -132,6 +132,14 @@ V1 creates a straight, collinear developed reference path with semantic bend-all
 6. Do not create cutting contours or full-width bend lines until width and end conditions are modeled.
 
 The specification is the design baseline for implementation. Do not start a general-purpose CAD editor.
+
+### PR #24 implementation snapshot
+
+- Added pure TypeScript types, deterministic developed-path generation, and structural validation under `src/geometry/`.
+- Added Vitest cases for straight parts, one/multiple bends, metadata-only direction, invalid inputs, deterministic output, continuity, and duplicate IDs.
+- Existing bend calculation formulas and UI are unchanged.
+- Tests have not been executed in the current environment.
+- Vercel preview reported an error after PR creation; its detailed build log has not yet been retrieved. Do not merge until the deployment/check result is understood.
 
 ## 8. Subsequent roadmap
 
