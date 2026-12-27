@@ -206,3 +206,18 @@ Only after flat-pattern geometry and DXF are reliable:
 - Relevant tests and build are run where possible; otherwise validation limitations are stated.
 - DXF output is tested in AutoCAD before being described as compatible or manufacturing-ready.
 - Changes are proposed through a PR. Never merge without explicit user approval.
+
+
+### Geometry Engine V2 — general polygon contours (current PR)
+
+**Status: implementation proposed in PR; not yet merged.**
+
+- Add a framework-independent polygon-ring representation using ordered 2D vertices in millimetres; closing edge is implicit.
+- Model one outer material boundary and zero or more inner openings.
+- Validate finite coordinates, minimum vertex count, duplicate closing point, zero-length edges, non-zero area, self-intersections, unique IDs, strict hole containment, and hole-hole overlap/touch/containment.
+- Preserve coordinate values and winding; do not normalize or silently alter geometry.
+- Keep this model independent of the existing developed path, rectangular blank, bend zones, and bend axes.
+- Initial scope is straight polygon edges only; no arcs, multiple outer islands, bend associations, editor, or DXF.
+- Specification: `docs/contour-model.md`.
+
+Next increment after review: add geometry-to-drawing integration only after deciding how arbitrary contour geometry and bend/process metadata are associated. Do not infer bend axes from contour edges.
