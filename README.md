@@ -174,3 +174,6 @@ The contour model is independent of the rectangular blank and bend-layer drawing
 ### Part drawing validation update
 
 The canonical part drawing model also validates polygon topology in its cutting paths, records the source cutting-geometry ID, and copies source coordinate arrays to avoid shared mutable geometry. See [Part drawing model](./docs/part-drawing-model.md).
+
+
+Runtime geometry validators now guard malformed object/array structures and return validation errors for invalid polygon vertices, contour sets, cutting layers, and canonical drawing paths.
