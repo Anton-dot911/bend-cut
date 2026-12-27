@@ -159,4 +159,4 @@ These are project scripts, not a claim that tests or build have passed on the cu
 
 A framework-independent polygon contour model is now available in `src/geometry/contours.ts`. It represents one outer perimeter and zero or more inner openings using ordered 2D vertices in millimetres. Ring closure is implicit. Validation covers finite coordinates, zero-length edges, area, self-intersections, strict hole containment, hole overlap/touching, and unique IDs.
 
-This is a geometry foundation only. It is not yet integrated with the existing rectangular blank/`CUT_OUTER` drawing model and does not provide arcs, bend association, reliefs, an editor, or DXF export. See [Contour model](./docs/contour-model.md). Tests/build for this PR must be verified from CI before treating the increment as passed.
+The contour model is independent of the rectangular blank and bend-layer drawing model. Cutting geometry contains only outer/inner cutting paths; it is not a DXF file and does not yet include bend associations, arcs, reliefs, an editor, or manufacturing compensation. See [Contour model](./docs/contour-model.md) and [Cutting geometry](./docs/cutting-geometry.md).

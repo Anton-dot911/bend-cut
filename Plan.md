@@ -221,3 +221,21 @@ Only after flat-pattern geometry and DXF are reliable:
 - Specification: `docs/contour-model.md`.
 
 Next increment after review: add geometry-to-drawing integration only after deciding how arbitrary contour geometry and bend/process metadata are associated. Do not infer bend axes from contour edges.
+
+
+### Geometry Engine V2 — contour topology (PR #29 merged)
+
+- Polygon contours represent one outer perimeter and zero or more inner openings using ordered 2D vertices in mm.
+- Ring closure is implicit; coordinates and winding are preserved.
+- Validation covers finite coordinates, zero-length edges, area, self-intersections, unique IDs, strict inner containment, and hole overlap/touch/containment.
+- Straight edges only; no arcs, islands, bend associations, or DXF.
+
+### Geometry Engine V2 — cutting vector layers (PR #30 current branch)
+
+- Convert a validated contour set into a cutting-only model with one `CUT_OUTER` path and zero or more `CUT_INNER` paths.
+- Preserve exact source coordinates and retain source contour-set ID.
+- Keep bend zones/axes, dimensions, annotations, and construction geometry outside the cutting model.
+- Validate path roles, closure, finite coordinates, unique IDs, and exact source correspondence.
+- This is not yet integrated into `FlatPatternDrawing` and does not serialize DXF.
+
+Next: review topology/edge-case coverage, then design a canonical part drawing model that explicitly combines cutting contours with independently sourced bend features. Do not infer bend locations from perimeter vertices.
