@@ -118,6 +118,10 @@ export function validatePartDrawing(
     }
     ids.push(typeof path.id === "string" ? path.id : "");
     if (path.role !== role || path.closed !== true) errors.push(`${label} path has invalid role or closure`);
+    if (!Array.isArray(path.vertices)) {
+      errors.push(`${label}: vertices must be an array`);
+      return;
+    }
     const topology: PolygonContour = { id: path.id, role, vertices: path.vertices };
     const result = validatePolygonContour(topology);
     errors.push(...result.errors.map(error => `${label}: ${error}`));
