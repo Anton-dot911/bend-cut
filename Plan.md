@@ -248,3 +248,12 @@ Next: review topology/edge-case coverage, then design a canonical part drawing m
 - Bend axes require explicit line coordinates, direction, angle, and provenance. Never infer their positions from perimeter geometry.
 - Initial scope is a framework-independent data model and validation only. No editor, dimensions, bend-zone generation, DXF serialization, or tooling calibration.
 - Specification: `docs/part-drawing-model.md`.
+
+
+### PR #32 — canonical part drawing validation hardening (proposed)
+
+- Validate polygon topology of each cutting path even when source models are not supplied to the validator.
+- Record both source contour-set and source cutting-geometry IDs.
+- Deep-copy cutting coordinates during composition to avoid shared mutable arrays.
+- Return validation errors for malformed layer structures rather than throwing.
+- Add regression tests for self-intersections, source identity mismatch, mutation isolation, and malformed layers.

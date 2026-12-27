@@ -46,3 +46,44 @@ describe("canonical part drawing", () => {
     expect(() => buildPartDrawing(contours, altered, [])).toThrow(/failed validation/);
   });
 });
+
+
+describe("part drawing validation hardening", () => {
+  it("rejects self-intersecting cutting paths even without source models", () => {
+    const cutting = buildCuttingGeometry(contours);
+    const drawing = buildPartDrawing(contours, cutting, []);
+    drawing.layers.CUT_OUTER.vertices = [
+      { x: 0, y: 0 }, { x: 100, y: 60 }, { x: 100, y: 0 }, { x: 0, y: 60 }
+    ];
+    const result = validatePartDrawing(drawing);
+    expect(result.valid).toBe(false);
+    expect(result.errors.some(error => error.includes("self-intersect"))).toBe(true);
+  });
+
+  it("rejects a mismatched source cutting-geometry ID", () => {
+    const cutting = buildCuttingGeometry(contours);
+    const drawing = buildPartDrawing(contours, cutting, []);
+    drawing.sourceCuttingGeometryId = "different-cutting-source";
+    expect(validatePartDrawing(drawing, contours, cutting).valid).toBe(false);
+  });
+
+  it("copies cutting coordinates instead of sharing mutable source arrays", () => {
+    const cutting = buildCuttingGeometry(contours);
+    const drawing = buildPartDrawing(contours, cutting, []);
+    drawing.layers.CUT_OUTER.vertices[0].x = 999;
+    expect(cutting.layers.CUT_OUTER.vertices[0].x).toBe(0);
+  });
+
+  it("returns validation errors for malformed layer data instead of throwing", () => {
+    const result = validatePartDrawing({
+      schemaVersion: 1,
+      id: "broken",
+      unit: "mm",
+      sourceContourSetId: "source",
+      sourceCuttingGeometryId: "cutting",
+      layers: { CUT_OUTER: null, CUT_INNER: [], BEND_AXIS: [] }
+    } as never);
+    expect(result.valid).toBe(false);
+    expect(result.errors.length).toBeGreaterThan(0);
+  });
+});

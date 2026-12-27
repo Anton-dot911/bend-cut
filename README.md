@@ -169,3 +169,8 @@ The contour model is independent of the rectangular blank and bend-layer drawing
 - The canonical `PartDrawing` composition adds independently supplied `BEND_AXIS` features with explicit provenance.
 - Bend-axis coordinates are never inferred from perimeter edges or vertices.
 - This is a geometry data model only; it is not yet a drawing editor or DXF exporter. See [Part drawing model](./docs/part-drawing-model.md).
+
+
+### Part drawing validation update
+
+The canonical part drawing model also validates polygon topology in its cutting paths, records the source cutting-geometry ID, and copies source coordinate arrays to avoid shared mutable geometry. See [Part drawing model](./docs/part-drawing-model.md).
