@@ -103,11 +103,11 @@ Tooling geometry remains informational; it does not change calculation outputs.
 
 ## 4. Next implementation phase — Geometry Engine
 
-**Status: V1 geometry specification corrected; Geometry Engine Core is the current implementation increment.**
+**Status: V1 core implemented in PR #24; calculator integration and reference preview are the current increment (PR #25).**
 
 The developed flat pattern is a straight, collinear path along +X. Bend allowances occupy intervals on that path; bend angles/directions are semantic metadata and do not rotate the flat geometry.
 
-The first increment should establish:
+The core now establishes:
 
 - A framework-independent 2D geometry model.
 - Explicit units, initially millimetres.
@@ -135,13 +135,14 @@ The Geometry Engine must not claim to solve reliefs, arbitrary sheet-metal topol
 
 ## 5. Following phases
 
-### Phase 8 — Automatic flat-pattern drawing
+### Phase 8 — Complete flat-pattern drawing
 
-After Geometry Engine is stable:
+The current integration preview is deliberately limited to the open collinear developed reference path. This phase expands it into a drawing model only after the required part boundary data is defined:
 
-- Generate a 2D flat-pattern drawing from the canonical geometry.
-- Display cutting perimeter and internal cutouts separately from bend lines.
-- Show bend direction/angle and relevant process notes.
+- Define sheet width, end conditions, perimeter construction, and supported edge treatments.
+- Separate the cutting contour from bend zones and drawing annotations.
+- Generate a complete 2D flat-pattern drawing from canonical geometry.
+- Display bend direction/angle and relevant process notes.
 - Add dimensions and annotations with explicit units and placement rules.
 - Keep drawing annotations separate from cutting geometry.
 - Make it possible to review the result on an iPhone.

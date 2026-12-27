@@ -18,12 +18,13 @@ The main scenario is to work on an iPhone/tablet while travelling, save the work
 
 Bend-Cut is not intended to become a general-purpose CAD system. Keep the focus on calculation, flat-pattern geometry, drawing generation, and DXF export.
 
-## 2. Repository state verified on 2026-12-22
+## 2. Repository state verified on 2026-12-27
 
-- PRs #1–#23 are merged into `main`.
-- PR #23 added the initial geometry-model specification.
-- Current implementation increment is proposed separately as PR #24; changes are not part of `main` until merged.
-- `main` tree at the start of this increment: `85a1a1fce0710ee8f896f29d5780ff621b6bc23d`.
+- PRs #1–#24 are merged into `main`.
+- PR #23 added the canonical geometry-model specification.
+- PR #24 implemented the framework-independent Geometry Core V1.
+- PR #24 merge commit: `fca7d3615b90b4466dcefe44af9a7fe39140b9cc`.
+- Vercel status for the merge commit was verified as `success`.
 
 ## 3. Implemented functionality
 
@@ -69,8 +70,8 @@ Bend-Cut is not intended to become a general-purpose CAD system. Keep the focus 
 
 Do not treat any of the following as existing functionality:
 
-- Canonical 2D geometry engine.
-- Exact coordinate construction of a complete flat pattern.
+- Complete closed cutting geometry with sheet width, end conditions, holes, and reliefs.
+- Full-width bend lines and production drawing annotations.
 - Automatic production-ready flat-pattern drawing.
 - Mobile drawing editor.
 - Numeric geometry editing.
@@ -80,7 +81,7 @@ Do not treat any of the following as existing functionality:
 - Finished/bent-part drawing.
 - 3D modeling or assembly.
 
-The current multi-bend SVG schematic is illustrative. The calculator computes developed lengths; it does not yet create a complete geometric drawing.
+The tangent-mode calculator now feeds the canonical Geometry Core and can display an open developed reference path. The existing formed-profile SVG remains illustrative. Neither is a complete cutting drawing or manufacturing-ready geometry.
 
 ## 5. Engineering conventions and limitations
 
@@ -108,7 +109,7 @@ The current multi-bend SVG schematic is illustrative. The calculator computes de
 
 ## 7. Next development priority
 
-**Phase 7 — Geometry Engine.** PR #23 is merged. The V1 specification was corrected and the first framework-independent geometry core is implemented in PR #24.
+**Phase 8 — Complete flat-pattern drawing.** Geometry Core V1 is implemented in PR #24. The current increment (PR #25) integrates it into the tangent-to-tangent calculator and displays the open developed reference path.
 
 V1 creates a straight, collinear developed reference path with semantic bend-allowance zones and bend stations. It does not create a cutting contour or complete manufacturing drawing.
 
@@ -122,7 +123,7 @@ V1 creates a straight, collinear developed reference path with semantic bend-all
 - BA is already included in developed length; do not draw the formed bend arc in the flat developed path.
 - Geometry V1 retains its normalized calculation source arrays. Process-profile fingerprinting and stale-state evaluation are deferred.
 
-### First implementation increment
+### Geometry Core V1 implementation (PR #24 — merged)
 
 1. Add framework-independent geometry types for points, line segments, developed paths, bend stations, provenance, and validation results.
 2. Implement finite-coordinate, positive-length, ID uniqueness, path continuity, and topology validation.
@@ -137,15 +138,16 @@ The specification is the design baseline for implementation. Do not start a gene
 
 - Added pure TypeScript types, deterministic developed-path generation, and structural validation under `src/geometry/`.
 - Added Vitest cases for straight parts, one/multiple bends, metadata-only direction, invalid inputs, deterministic output, continuity, and duplicate IDs.
-- Existing bend calculation formulas and UI are unchanged.
-- Tests have not been executed in the current environment.
-- Vercel preview reported an error after PR creation; its detailed build log has not yet been retrieved. Do not merge until the deployment/check result is understood.
+- Existing bend calculation formulas and UI were unchanged in PR #24.
+- The TypeScript build error found in Vercel was fixed by explicitly typing `bendStations` as `BendStation[]`.
+- PR #24 merged; Vercel status for the merge commit is `success`.
+- Do not claim the full test suite passed unless separately verified.
 
 ## 8. Subsequent roadmap
 
-1. Geometry Engine and deterministic coordinate generation.
-2. Automatic flat-pattern drawing.
-3. Mobile editor for reviewing and adjusting the drawing.
+1. Complete flat-pattern drawing model with perimeter and sheet width.
+2. Bend lines, dimensions, and annotations kept separate from cutting geometry.
+3. Mobile editor for reviewing and adjusting supported drawing entities.
 4. DXF export with explicit layers and millimetre units.
 5. AutoCAD compatibility and geometry validation.
 6. Finished-part drawing and broader geometry only after the flat-pattern workflow is reliable.
