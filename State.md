@@ -1,6 +1,6 @@
 # Bend-Cut — Project State / Handoff
 
-**Last updated:** 2026-12-22  
+**Last updated:** 2026-12-27  
 **Repository:** `Anton-dot911/bend-cut`  
 **Default branch:** `main`  
 **Production URL:** https://bend-cut.vercel.app/
@@ -20,12 +20,10 @@ Bend-Cut is not intended to become a general-purpose CAD system. Keep the focus 
 
 ## 2. Repository state verified on 2026-12-22
 
-- PRs #1–#22 are merged into `main`.
-- No open PRs were found before this documentation increment.
-- Latest merged change: PR #22, product direction and project handoff documentation.
-- `main` HEAD at verification: `1aebda68882b0a5dca3b75dd89a5f998162afc0c`.
-- Current implementation documents and source tree were fetched from `main` before this increment.
-- Geometry-model documentation is being proposed separately in PR #23; it is not part of `main` until merged.
+- PRs #1–#23 are merged into `main`.
+- PR #23 added the initial geometry-model specification.
+- Current implementation increment is proposed separately as PR #24; changes are not part of `main` until merged.
+- `main` tree at the start of this increment: `85a1a1fce0710ee8f896f29d5780ff621b6bc23d`.
 
 ## 3. Implemented functionality
 
@@ -110,15 +108,16 @@ The current multi-bend SVG schematic is illustrative. The calculator computes de
 
 ## 7. Next development priority
 
-**Phase 7 — Geometry Engine.** The V1 domain design is documented in `docs/geometry-model.md` on the feature branch proposed as PR #23. The engine itself is still not implemented.
+**Phase 7 — Geometry Engine.** PR #23 is merged. The V1 specification is being corrected and the first framework-independent geometry core is being implemented in PR #24.
 
-The design intentionally limits V1 to an open developed path for the current tangent-to-tangent linear-chain model. It does not create a cutting contour or complete manufacturing drawing.
+V1 creates a straight, collinear developed reference path with semantic bend-allowance zones and bend stations. It does not create a cutting contour or complete manufacturing drawing.
 
 ### V1 design decisions
 
 - X right, Y up; millimetres only.
-- Positive turns are counter-clockwise; negative turns are clockwise.
-- Explicit left/right bend direction is required; angle magnitude alone does not define direction.
+- Developed coordinates lie on Y=0 from X=0 to total flat length.
+- Each bend allowance occupies an explicit interval; its midpoint is the semantic bend station.
+- Bend direction is up/down/unspecified metadata and does not rotate the flattened path.
 - V1 path is open. No sheet width means no fabricated full-width bend lines or closed cutting perimeter.
 - BA is already included in developed length; do not draw the formed bend arc in the flat developed path.
 - Geometry records source inputs/profile fingerprint and becomes stale when those change.
@@ -127,7 +126,7 @@ The design intentionally limits V1 to an open developed path for the current tan
 
 1. Add framework-independent geometry types for points, line segments, developed paths, bend stations, provenance, and validation results.
 2. Implement finite-coordinate, positive-length, ID uniqueness, path continuity, and topology validation.
-3. Implement deterministic tangent-chain coordinate generation with explicit signed bend directions.
+3. Implement deterministic collinear developed-path generation from straight lengths and already-calculated bend allowances.
 4. Add reference tests from `docs/geometry-model.md`.
 5. Keep the module independent of React, SVG, and DXF.
 6. Do not create cutting contours or full-width bend lines until width and end conditions are modeled.
