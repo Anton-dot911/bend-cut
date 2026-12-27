@@ -272,3 +272,25 @@ Checks have not yet been run in this environment. Do not mark tests/build/Vercel
 - Adds focused tests and `docs/part-drawing-model.md`.
 - No UI/editor, bend-zone generation, dimensions, annotations, DXF, or tooling calibration in this increment.
 - Verification must be performed on the PR head before merge.
+
+
+## 18. PR #31 — canonical part drawing model (merged)
+
+- PR #31 merged on 2026-12-27; merge commit: `127a83edc2c6929940048ce6c40c0fcf279309c1`.
+- Vercel combined status for the merge commit: `success`.
+- Added `src/geometry/part-drawing.ts`: canonical composition of cutting-only layers and explicitly supplied bend-axis features.
+- Bend-axis coordinates are explicit and include angle, direction, and provenance. They are not inferred from perimeter geometry.
+- Added focused tests and `docs/part-drawing-model.md`.
+- This remains a data model only: no drawing editor, bend-axis derivation, dimensioning, or DXF serializer.
+
+## 19. PR #32 — part drawing validation hardening (proposed)
+
+**Branch:** `fix/part-drawing-validation`  
+**Status:** implementation prepared; PR not yet created.
+
+- Cutting paths are checked for polygon topology even without source models.
+- Source cutting-geometry identity is retained and checked.
+- Cutting coordinates are deep-copied during composition.
+- Malformed layer structures return validation errors.
+- Added regression tests for self-intersections, source ID mismatch, mutation isolation, and malformed layers.
+- Checks must be inspected on the PR head before merge.
