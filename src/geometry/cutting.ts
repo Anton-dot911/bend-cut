@@ -68,61 +68,79 @@ export function buildCuttingGeometry(
   return result;
 }
 
-/** Validates cutting-layer semantics and, when supplied, exact source correspondence. */
+
+/** Validates cutting-layer semantics and exact source correspondence when supplied. */
 export function validateCuttingGeometry(
   geometry: CuttingGeometry,
   source?: PartContourSet
 ): CuttingGeometryValidationResult {
   const errors: string[] = [];
+  if (!geometry || typeof geometry !== "object" || Array.isArray(geometry)) {
+    return { valid: false, errors: ["Cutting geometry must be an object"] };
+  }
   if (geometry.schemaVersion !== 1) errors.push("Unsupported cutting geometry schema version");
   if (geometry.unit !== "mm") errors.push("Unsupported cutting geometry unit");
-  if (!geometry.id.trim() || !geometry.sourceContourSetId.trim()) {
+  if (typeof geometry.id !== "string" || !geometry.id.trim() ||
+      typeof geometry.sourceContourSetId !== "string" || !geometry.sourceContourSetId.trim()) {
     errors.push("Cutting geometry and source IDs are required");
   }
+  if (!geometry.layers || typeof geometry.layers !== "object" || Array.isArray(geometry.layers)) {
+    return { valid: false, errors: [...errors, "Cutting layers are required"] };
+  }
 
-  const outer = geometry.layers?.CUT_OUTER;
-  const inner = geometry.layers?.CUT_INNER ?? [];
-  if (!outer) {
+  const outer = geometry.layers.CUT_OUTER;
+  const inner = geometry.layers.CUT_INNER;
+  if (!outer || typeof outer !== "object" || Array.isArray(outer)) {
     errors.push("CUT_OUTER layer must contain exactly one outer path");
   } else {
-    if (outer.role !== "outer" || outer.closed !== true || !outer.id.trim()) {
+    if (outer.role !== "outer" || outer.closed !== true ||
+        typeof outer.id !== "string" || !outer.id.trim()) {
       errors.push("CUT_OUTER path has invalid role, closure, or ID");
     }
-    if (outer.vertices.length < 3 ||
-        outer.vertices.some((point) => !Number.isFinite(point.x) || !Number.isFinite(point.y))) {
-      errors.push("CUT_OUTER path must contain at least three finite vertices");
-    }
+    const result = validatePolygonContour({ id: outer.id, role: "outer", vertices: outer.vertices });
+    errors.push(...result.errors.map(error => `CUT_OUTER: ${error}`));
+  }
+  if (!Array.isArray(inner)) {
+    errors.push("CUT_INNER layer must be an array");
+  } else {
+    inner.forEach((path, index) => {
+      if (!path || typeof path !== "object" || Array.isArray(path)) {
+        errors.push(`CUT_INNER path ${index + 1} must be an object`);
+        return;
+      }
+      if (path.role !== "inner" || path.closed !== true ||
+          typeof path.id !== "string" || !path.id.trim()) {
+        errors.push(`CUT_INNER path ${index + 1} has invalid role, closure, or ID`);
+      }
+      const result = validatePolygonContour({ id: path.id, role: "inner", vertices: path.vertices });
+      errors.push(...result.errors.map(error => `CUT_INNER path ${index + 1}: ${error}`));
+    });
   }
 
   const ids = [geometry.id, geometry.sourceContourSetId];
-  if (outer) ids.push(outer.id);
-  inner.forEach((path, index) => {
-    ids.push(path.id);
-    if (path.role !== "inner" || path.closed !== true || !path.id.trim()) {
-      errors.push(`CUT_INNER path ${index + 1} has invalid role, closure, or ID`);
-    }
-    if (path.vertices.length < 3 ||
-        path.vertices.some((point) => !Number.isFinite(point.x) || !Number.isFinite(point.y))) {
-      errors.push(`CUT_INNER path ${index + 1} must contain at least three finite vertices`);
-    }
-  });
-  if (new Set(ids).size !== ids.length) errors.push("Cutting geometry entity IDs must be non-empty and unique");
+  if (outer && typeof outer.id === "string") ids.push(outer.id);
+  if (Array.isArray(inner)) {
+    for (const path of inner) if (path && typeof path.id === "string") ids.push(path.id);
+  }
+  if (ids.some(id => !id.trim()) || new Set(ids).size !== ids.length) {
+    errors.push("Cutting geometry entity IDs must be non-empty and unique");
+  }
 
   if (source) {
     const sourceValidation = validatePartContourSet(source);
     if (!sourceValidation.valid) errors.push("Supplied source contour set is invalid");
     if (geometry.sourceContourSetId !== source.id) errors.push("Cutting geometry source ID does not match");
-    const sourceOuter = source.contours.find((contour) => contour.role === "outer");
-    const sourceInner = source.contours.filter((contour) => contour.role === "inner");
-    if (sourceOuter && outer && !samePath(outer, sourceOuter)) {
-      errors.push("CUT_OUTER path does not match source outer contour");
+    if (sourceValidation.valid && outer && Array.isArray(inner)) {
+      const sourceOuter = source.contours.find(contour => contour.role === "outer");
+      const sourceInner = source.contours.filter(contour => contour.role === "inner");
+      if (sourceOuter && !samePath(outer, sourceOuter)) errors.push("CUT_OUTER path does not match source outer contour");
+      if (inner.length !== sourceInner.length) errors.push("CUT_INNER count does not match source inner contours");
+      inner.forEach((path, index) => {
+        if (sourceInner[index] && !samePath(path, sourceInner[index])) {
+          errors.push(`CUT_INNER path ${index + 1} does not match source inner contour`);
+        }
+      });
     }
-    if (inner.length !== sourceInner.length) errors.push("CUT_INNER count does not match source inner contours");
-    inner.forEach((path, index) => {
-      if (sourceInner[index] && !samePath(path, sourceInner[index])) {
-        errors.push(`CUT_INNER path ${index + 1} does not match source inner contour`);
-      }
-    });
   }
   return { valid: errors.length === 0, errors };
 }
