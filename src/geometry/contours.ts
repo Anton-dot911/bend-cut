@@ -97,15 +97,28 @@ function ringsIntersect(a: Point2D[], b: Point2D[]): boolean {
   return false;
 }
 
-/** Validates one simple polygon ring. Ring closure is implicit, not duplicated in vertices. */
+
+/** Validates one simple polygon ring. Malformed runtime values return errors, never throw. */
 export function validatePolygonContour(contour: PolygonContour): ContourValidationResult {
   const errors: string[] = [];
-  if (!contour.id.trim()) errors.push("Contour ID is required");
+  if (!contour || typeof contour !== "object" || Array.isArray(contour)) {
+    return { valid: false, errors: ["Contour must be an object"] };
+  }
+  if (typeof contour.id !== "string" || !contour.id.trim()) errors.push("Contour ID is required");
   if (contour.role !== "outer" && contour.role !== "inner") errors.push("Contour role is invalid");
-  const vertices = contour.vertices;
+  const vertices: unknown = contour.vertices;
+  if (!Array.isArray(vertices)) {
+    errors.push("Contour vertices must be an array");
+    return { valid: false, errors };
+  }
   if (vertices.length < 3) errors.push("Contour must contain at least three vertices");
-  if (vertices.some((p) => !Number.isFinite(p.x) || !Number.isFinite(p.y))) {
-    errors.push("Contour coordinates must be finite");
+  const validPoints = vertices.every((point): point is Point2D =>
+    !!point && typeof point === "object" && !Array.isArray(point) &&
+    typeof point.x === "number" && Number.isFinite(point.x) &&
+    typeof point.y === "number" && Number.isFinite(point.y)
+  );
+  if (!validPoints) {
+    errors.push("Contour coordinates must be finite numeric points");
     return { valid: false, errors };
   }
   if (vertices.length >= 2 && samePoint(vertices[0], vertices[vertices.length - 1])) {
@@ -116,7 +129,9 @@ export function validatePolygonContour(contour: PolygonContour): ContourValidati
       errors.push(`Contour edge ${i + 1} has zero length`);
     }
   }
-  if (Math.abs(signedArea(vertices)) <= EPSILON) errors.push("Contour area must be non-zero");
+  if (vertices.length >= 3 && Math.abs(signedArea(vertices)) <= EPSILON) {
+    errors.push("Contour area must be non-zero");
+  }
   if (vertices.length >= 3 && hasSelfIntersection(vertices)) {
     errors.push("Contour must not self-intersect");
   }
@@ -124,32 +139,42 @@ export function validatePolygonContour(contour: PolygonContour): ContourValidati
 }
 
 /**
- * Validates a single-part profile: exactly one outer ring and zero or more
- * strictly contained, non-touching, non-overlapping inner rings.
- * Coordinates are preserved as supplied; winding is not normalized.
+ * Validates a single-part profile. Malformed runtime structures are rejected
+ * before topology operations are attempted.
  */
 export function validatePartContourSet(part: PartContourSet): ContourValidationResult {
   const errors: string[] = [];
+  if (!part || typeof part !== "object" || Array.isArray(part)) {
+    return { valid: false, errors: ["Part contour set must be an object"] };
+  }
   if (part.schemaVersion !== 1) errors.push("Unsupported contour schema version");
   if (part.unit !== "mm") errors.push("Unsupported contour unit");
-  if (!part.id.trim()) errors.push("Part contour-set ID is required");
+  if (typeof part.id !== "string" || !part.id.trim()) errors.push("Part contour-set ID is required");
+  if (!Array.isArray(part.contours)) {
+    errors.push("Part contours must be an array");
+    return { valid: false, errors };
+  }
   if (part.contours.length === 0) errors.push("Part must contain one outer contour");
-  const ids = [part.id];
+
+  const ids = [typeof part.id === "string" ? part.id : ""];
   for (const contour of part.contours) {
-    ids.push(contour.id);
-    errors.push(...validatePolygonContour(contour).errors);
+    if (contour && typeof contour.id === "string") ids.push(contour.id);
+    const result = validatePolygonContour(contour);
+    errors.push(...result.errors);
   }
-  if (new Set(ids).size !== ids.length) errors.push("Contour entity IDs must be unique");
-  const outers = part.contours.filter((contour) => contour.role === "outer");
-  const inners = part.contours.filter((contour) => contour.role === "inner");
+  if (ids.some(id => !id.trim()) || new Set(ids).size !== ids.length) {
+    errors.push("Contour entity IDs must be non-empty and unique");
+  }
+  const structurallyValid = part.contours.every(contour => validatePolygonContour(contour).valid);
+  const outers = part.contours.filter(contour => contour && contour.role === "outer");
+  const inners = part.contours.filter(contour => contour && contour.role === "inner");
   if (outers.length !== 1) errors.push("Part must contain exactly one outer contour");
-  if (outers.length !== 1 || part.contours.some((c) => !validatePolygonContour(c).valid)) {
-    return { valid: errors.length === 0, errors };
-  }
+  if (outers.length !== 1 || !structurallyValid) return { valid: false, errors };
+
   const outer = outers[0];
   for (const [index, hole] of inners.entries()) {
     if (ringsIntersect(outer.vertices, hole.vertices) ||
-        hole.vertices.some((p) => pointLocation(p, outer.vertices) !== "inside")) {
+        hole.vertices.some(point => pointLocation(point, outer.vertices) !== "inside")) {
       errors.push(`Inner contour ${index + 1} must lie strictly inside the outer contour without touching it`);
     }
   }
