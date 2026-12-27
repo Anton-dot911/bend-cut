@@ -102,6 +102,12 @@ export function validateGeometryDocument(document: GeometryDocument): GeometryVa
     }
     if (station.angleDeg <= 0 || station.angleDeg > 180) errors.push(`Bend station ${index + 1} angle is invalid`);
     if (!["up", "down", "unspecified"].includes(station.direction)) errors.push(`Bend station ${index + 1} direction is invalid`);
+    const allowanceSegment = segments[index * 2 + 1];
+    if (!allowanceSegment ||
+        Math.abs(station.zoneStart - allowanceSegment.start.x) > GEOMETRY_TOLERANCE ||
+        Math.abs(station.zoneEnd - allowanceSegment.end.x) > GEOMETRY_TOLERANCE) {
+      errors.push(`Bend station ${index + 1} does not match its bend-allowance segment`);
+    }
     if (station.bendAllowance !== bendAllowances[index] || station.angleDeg !== bendAnglesDeg[index] ||
         station.direction !== bendDirections[index]) {
       errors.push(`Bend station ${index + 1} does not match source data`);
