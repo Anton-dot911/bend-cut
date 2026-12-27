@@ -227,3 +227,26 @@ Implemented on the feature branch:
 Important limitations: this is not connected to `FlatPatternBlank` or `CUT_OUTER`; it supports straight polygon edges only, one outer contour, and no arcs, bend associations, reliefs, drawing editor, or DXF. It validates polygon topology, not manufacturing feasibility. The supplied “Дно” reference has not been digitized or reconstructed.
 
 Checks have not yet been run in this environment. Do not mark tests/build/Vercel as successful until the PR head checks are inspected. User reviews and merges manually.
+
+
+## 14. PR #29 — Geometry Engine V2 polygon contours (merged)
+
+- PR #29 merged; merge commit: `59b7e28691af829506e4dbe3ceac577bf6770c47`.
+- Vercel status for the merge commit was checked: `success`.
+- Added `src/geometry/contours.ts` and focused tests in `src/geometry/contours.test.ts`.
+- Model: one outer polygon and zero or more inner polygons; straight edges; implicit closure; mm coordinates; winding and coordinates preserved.
+- Validates finite coordinates, edge degeneracy, non-zero area, self-intersections, unique IDs, strict hole containment, and hole-hole overlap/touch/containment.
+- Specification: `docs/contour-model.md`.
+
+## 15. PR #30 — cutting vector layers (current unmerged branch)
+
+**Branch:** `feat/contour-cutting-geometry-layers`  
+**Status:** implementation in progress; not merged.
+
+- Adds `src/geometry/cutting.ts` with `buildCuttingGeometry` and `validateCuttingGeometry`.
+- Creates one `CUT_OUTER` closed vector path and zero or more `CUT_INNER` closed paths from a validated `PartContourSet`.
+- Preserves exact coordinates and source contour-set ID; validates source correspondence.
+- Cutting model intentionally contains no bend axes/zones, dimensions, text, or annotations.
+- Adds focused tests and `docs/cutting-geometry.md`.
+- Not yet integrated into `FlatPatternDrawing`; no DXF serialization, arcs, relief generation, kerf compensation, or CNC toolpaths.
+- Tests/build and Vercel status for this branch must be checked before PR completion. User reviews and merges manually.
