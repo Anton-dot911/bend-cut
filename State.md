@@ -20,10 +20,11 @@ Bend-Cut is not intended to become a general-purpose CAD system. Keep the focus 
 
 ## 2. Repository state verified on 2026-12-27
 
-- PRs #1–#25 are merged into `main`.
+- PRs #1–#26 are merged into `main`.
 - PR #23 added the canonical geometry-model specification.
 - PR #24 implemented the framework-independent Geometry Core V1.
 - PR #25 integrated the developed reference path into the tangent-to-tangent calculator.
+- PR #26 added `FlatPatternBlank`, a validated rectangular outer contour with explicit width and square ends.
 - PR #24 merge commit: `fca7d3615b90b4466dcefe44af9a7fe39140b9cc`.
 - Vercel status for the merge commit was verified as `success`.
 
@@ -72,7 +73,7 @@ Bend-Cut is not intended to become a general-purpose CAD system. Keep the focus 
 Do not treat any of the following as existing functionality:
 
 - Complete closed cutting geometry with sheet width, end conditions, holes, and reliefs.
-- Full-width bend lines and production drawing annotations.
+- Physical bend-axis/marking lines and production drawing annotations; PR #27 models BA zones only.
 - Automatic production-ready flat-pattern drawing.
 - Mobile drawing editor.
 - Numeric geometry editing.
@@ -110,9 +111,9 @@ The tangent-mode calculator now feeds the canonical Geometry Core and can displa
 
 ## 7. Next development priority
 
-**Phase 8 — Complete flat-pattern drawing.** PR #25 is merged. PR #26 adds the first closed blank boundary model: a rectangular, constant-width blank with square ends.
+**Phase 8 — Complete flat-pattern drawing.** PRs #25 and #26 are merged. PR #26 adds a rectangular blank boundary; PR #27 adds a layered drawing-data model.
 
-V1 creates a straight, collinear developed reference path with semantic bend-allowance zones and bend stations. It does not create a cutting contour or complete manufacturing drawing.
+V1 creates a straight, collinear developed reference path, a rectangular blank contour, and a layered drawing-data model. It does not create a complete manufacturing drawing.
 
 ### V1 design decisions
 
@@ -146,8 +147,8 @@ The specification is the design baseline for implementation. Do not start a gene
 
 ## 8. Subsequent roadmap
 
-1. Complete flat-pattern drawing model with perimeter and sheet width.
-2. Bend lines, dimensions, and annotations kept separate from cutting geometry.
+1. Define and validate physical bend-axis/marking-line convention for the supported forming process.
+2. Add dimensions and annotations as independent drawing entities.
 3. Mobile editor for reviewing and adjusting supported drawing entities.
 4. DXF export with explicit layers and millimetre units.
 5. AutoCAD compatibility and geometry validation.
@@ -183,4 +184,13 @@ DXF is not CNC G-code. CAM software handles toolpaths, kerf compensation, lead-i
 - PR #26 (`feat/rectangular-blank-contour`) introduces `FlatPatternBlank` as a separate model, generated from a valid developed geometry and an explicit width.
 - V1 boundary is a four-edge rectangle with square ends. The contour is validated independently and is not mixed with bend metadata.
 - No holes, reliefs, corner treatments, trim allowances, or full-width bend lines are inferred.
-- PR #26 is not merged; verify Vercel/build checks before asking the user to merge.
+- PR #26 merged on 2026-12-27; merge commit `67efb686adff9a3bff69fd912b463b65f24ef9c8`; Vercel status `success`.
+
+## 11. PR #27 — layered drawing model (in progress)
+
+- Branch: `feat/flat-pattern-drawing-model`.
+- Adds `FlatPatternDrawing` in `src/geometry/drawing.ts`.
+- `CUT_OUTER` contains the four rectangular boundary edges copied from the validated blank.
+- `BEND_ZONE` contains each BA interval projected across the blank width, with bend angle/direction metadata. These regions are not physical bend-axis lines or cutting entities.
+- Validation checks layer semantics, source IDs, widths, entity IDs, bend-zone correspondence, and outer-edge correspondence.
+- Focused unit tests are added; CI/Vercel checks are pending.
