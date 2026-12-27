@@ -8,7 +8,7 @@
 
 The Geometry Engine converts calculation results into framework-independent 2D geometry. It is the source model for later SVG rendering, drawing annotations, and DXF serialization. It must not depend on React, SVG, canvas, browser APIs, or DXF libraries.
 
-V1 creates an **open developed reference path** and semantic bend stations. It does not create a closed sheet perimeter or cutting contour. Sheet width, contour offsets, end treatment, holes, and relief definitions are not yet part of the input model. Never label this reference path as a cutting profile or production drawing.
+V1 creates an **open developed reference path** and semantic bend stations. PR #26 adds a separate rectangular blank boundary for an explicitly supplied width and square ends. Neither model alone is a complete manufacturing drawing. Never label the open reference path as a cutting profile or production drawing.
 
 ## 2. Flat-pattern geometry convention
 
@@ -92,7 +92,7 @@ type GeometryDocument = {
 };
 ```
 
-These types define the initial domain contract. Do not add arcs, circles, generic polylines, or cutting contours speculatively.
+These types define the initial developed-path contract. The rectangular blank boundary is a separate extension in `blank.ts`; do not add arcs, circles, or generic polylines speculatively.
 
 ## 5. Generation algorithm
 
@@ -172,3 +172,16 @@ The first supported closed cutting boundary is a constant-width rectangle derive
 - The contour validator checks finite coordinates, positive edge lengths, closure/continuity, unique IDs, perimeter consistency, and correspondence to source length and width.
 - This model does not infer holes, slots, reliefs, corner radii, trim allowances, or non-square end treatments. It is a geometric V1 boundary, not yet a manufacturing-certified cutting profile.
 - Bend lines and annotations remain separate entities and are not generated in this increment.
+
+
+## 11. Layered flat-pattern drawing model — PR #27
+
+The first drawing-data model combines the validated rectangular blank with the developed geometry while preserving semantic separation:
+
+- `CUT_OUTER`: four boundary edges copied from the validated rectangular blank. These are the only cutting entities in this model.
+- `BEND_ZONE`: one region per bend allowance, with X bounds equal to `zoneStart`/`zoneEnd` and Y bounds from 0 to the declared blank width. Angle and direction remain metadata.
+- Bend-zone regions describe where BA is allocated in the developed length. They are not physical bend-axis/marking lines, not tool paths, and not cutting contours.
+- The midpoint of a BA interval remains a semantic station only. Do not use it as a manufacturing bend-line position without an explicitly validated convention for the selected forming process.
+- Dimensions, text, physical bend-axis lines, reliefs, holes, and other annotations are not yet represented.
+- The model is data-only and framework-independent; it does not render SVG or export DXF.
+- Validation checks the source geometry and blank, layer/entity IDs, source correspondence, bend-zone bounds/metadata, and copied outer edges.
