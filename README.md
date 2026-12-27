@@ -75,7 +75,7 @@ Process profiles and tooling records can be exported/imported as versioned JSON 
 
 The following are planned, not current capabilities:
 
-- General closed flat-pattern geometry with non-rectangular boundaries, holes, slots, reliefs, and edge treatments.
+- General closed flat-pattern geometry integrated into drawing/cutting layers, including non-rectangular boundaries, holes, slots, reliefs, and edge treatments.
 - Automatic generation of a complete flat-pattern drawing.
 - A mobile 2D drawing editor for reviewing and adjusting geometry.
 - Drawing dimensions, bend direction annotations, and complete production drawing metadata.
@@ -155,3 +155,8 @@ These are project scripts, not a claim that tests or build have passed on the cu
 - [K-factor calibration](./docs/k-factor-calibration.md)
 - [Process profiles](./docs/process-profiles.md)
 - [Local process-profile storage](./docs/process-profile-storage.md)
+# Geometry Engine V2 — polygon contours
+
+A framework-independent polygon contour model is now available in `src/geometry/contours.ts`. It represents one outer perimeter and zero or more inner openings using ordered 2D vertices in millimetres. Ring closure is implicit. Validation covers finite coordinates, zero-length edges, area, self-intersections, strict hole containment, hole overlap/touching, and unique IDs.
+
+This is a geometry foundation only. It is not yet integrated with the existing rectangular blank/`CUT_OUTER` drawing model and does not provide arcs, bend association, reliefs, an editor, or DXF export. See [Contour model](./docs/contour-model.md). Tests/build for this PR must be verified from CI before treating the increment as passed.
