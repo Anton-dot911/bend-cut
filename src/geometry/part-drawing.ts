@@ -163,12 +163,16 @@ export function validatePartDrawing(
     if (!validateCuttingGeometry(cutting, contours).valid) {
       errors.push("Supplied cutting geometry is invalid or does not match contours");
     }
-    if (outer?.id !== cutting.layers.CUT_OUTER.id ||
-        JSON.stringify(outer?.vertices) !== JSON.stringify(cutting.layers.CUT_OUTER.vertices) ||
-        inner.length !== cutting.layers.CUT_INNER.length ||
+    const sourceLayers = cutting && typeof cutting === "object" ? cutting.layers : undefined;
+    const sourceOuter = sourceLayers?.CUT_OUTER;
+    const sourceInner = sourceLayers?.CUT_INNER;
+    if (!sourceOuter || !Array.isArray(sourceInner) ||
+        outer?.id !== sourceOuter.id ||
+        JSON.stringify(outer?.vertices) !== JSON.stringify(sourceOuter.vertices) ||
+        inner.length !== sourceInner.length ||
         inner.some((path, index) =>
-          path.id !== cutting.layers.CUT_INNER[index]?.id ||
-          JSON.stringify(path.vertices) !== JSON.stringify(cutting.layers.CUT_INNER[index]?.vertices))) {
+          path?.id !== sourceInner[index]?.id ||
+          JSON.stringify(path?.vertices) !== JSON.stringify(sourceInner[index]?.vertices))) {
       errors.push("Drawing cutting layers do not match supplied cutting geometry");
     }
   }
