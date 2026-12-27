@@ -3,7 +3,7 @@ import { validateGeometryDocument } from "./validate";
 import type { GeometryDocument, BendDirection } from "./types";
 import type { FlatPatternBlank, ContourEdge } from "./blank";
 
-export type DrawingLayerName = "CUT_OUTER" | "BEND_ZONE";
+export type DrawingLayerName = "CUT_OUTER" | "BEND_ZONE" | "BEND_AXIS";
 
 export interface DrawingCutEdge extends ContourEdge {
   layer: "CUT_OUTER";
@@ -22,6 +22,20 @@ export interface DrawingBendZone {
   direction: BendDirection;
 }
 
+export interface DrawingBendAxis {
+  id: string;
+  layer: "BEND_AXIS";
+  kind: "bend-axis";
+  bendIndex: number;
+  /** X coordinate is the midpoint of the developed bend-allowance interval. */
+  x: number;
+  yStart: 0;
+  yEnd: number;
+  angleDeg: number;
+  direction: BendDirection;
+  positionConvention: "bend-zone-midpoint-assumption";
+}
+
 export interface FlatPatternDrawing {
   schemaVersion: 1;
   id: string;
@@ -32,6 +46,7 @@ export interface FlatPatternDrawing {
   layers: {
     CUT_OUTER: DrawingCutEdge[];
     BEND_ZONE: DrawingBendZone[];
+    BEND_AXIS: DrawingBendAxis[];
   };
 }
 
@@ -42,8 +57,9 @@ export interface DrawingValidationResult {
 
 /**
  * Creates a layered drawing-data model. Bend zones are represented as
- * developed intervals spanning the blank width; they are not bend-axis
- * lines, tooling marks, or cutting entities.
+ * developed intervals spanning the blank width. Under the explicit V1
+ * assumption, a separate BEND_AXIS line is placed at each interval midpoint.
+ * This is a drawing convention, not a machine/tooling-calibrated position.
  */
 export function buildFlatPatternDrawing(
   geometry: GeometryDocument,
@@ -76,6 +92,19 @@ export function buildFlatPatternDrawing(
     direction: bend.direction
   }));
 
+  const bendAxes = geometry.bendStations.map((bend): DrawingBendAxis => ({
+    id: `bend-axis-${bend.bendIndex + 1}`,
+    layer: "BEND_AXIS",
+    kind: "bend-axis",
+    bendIndex: bend.bendIndex,
+    x: bend.station,
+    yStart: 0,
+    yEnd: blank.width,
+    angleDeg: bend.angleDeg,
+    direction: bend.direction,
+    positionConvention: "bend-zone-midpoint-assumption"
+  }));
+
   const drawing: FlatPatternDrawing = {
     schemaVersion: 1,
     id: drawingId,
@@ -83,7 +112,7 @@ export function buildFlatPatternDrawing(
     sourceGeometryId: geometry.id,
     sourceBlankId: blank.id,
     width: blank.width,
-    layers: { CUT_OUTER: cutOuter, BEND_ZONE: bendZones }
+    layers: { CUT_OUTER: cutOuter, BEND_ZONE: bendZones, BEND_AXIS: bendAxes }
   };
   const validation = validateFlatPatternDrawing(drawing, geometry, blank);
   if (!validation.valid) {
@@ -107,8 +136,9 @@ export function validateFlatPatternDrawing(
 
   const cutEdges = drawing.layers?.CUT_OUTER ?? [];
   const bendZones = drawing.layers?.BEND_ZONE ?? [];
+  const bendAxes = drawing.layers?.BEND_AXIS ?? [];
   if (cutEdges.length !== 4) errors.push("CUT_OUTER layer must contain the four rectangular boundary edges");
-  const ids = [...cutEdges.map(edge => edge.id), ...bendZones.map(zone => zone.id)];
+  const ids = [...cutEdges.map(edge => edge.id), ...bendZones.map(zone => zone.id), ...bendAxes.map(axis => axis.id)];
   if (ids.some(id => !id.trim()) || new Set(ids).size !== ids.length) {
     errors.push("Drawing entity IDs must be non-empty and unique");
   }
@@ -128,11 +158,34 @@ export function validateFlatPatternDrawing(
     if (zone.bendIndex !== index) errors.push(`Bend zone ${index + 1} has invalid bend index`);
   });
 
+  bendAxes.forEach((axis, index) => {
+    if (axis.layer !== "BEND_AXIS" || axis.kind !== "bend-axis" ||
+        axis.positionConvention !== "bend-zone-midpoint-assumption") {
+      errors.push(`Bend axis ${index + 1} has invalid layer semantics or convention`);
+    }
+    if (![axis.x, axis.yEnd, axis.angleDeg].every(Number.isFinite) ||
+        axis.x < 0 || axis.yStart !== 0 || axis.yEnd !== drawing.width ||
+        axis.angleDeg <= 0 || axis.angleDeg > 180) {
+      errors.push(`Bend axis ${index + 1} has invalid coordinates or metadata`);
+    }
+    if (!["up", "down", "unspecified"].includes(axis.direction) || axis.bendIndex !== index) {
+      errors.push(`Bend axis ${index + 1} has invalid bend metadata`);
+    }
+  });
+
   if (geometry) {
     const result = validateGeometryDocument(geometry);
     if (!result.valid) errors.push("Supplied source geometry is invalid");
     if (drawing.sourceGeometryId !== geometry.id) errors.push("Drawing source geometry ID does not match");
     if (bendZones.length !== geometry.bendStations.length) errors.push("BEND_ZONE count does not match source bend stations");
+    if (bendAxes.length !== geometry.bendStations.length) errors.push("BEND_AXIS count does not match source bend stations");
+    bendAxes.forEach((axis, index) => {
+      const source = geometry.bendStations[index];
+      if (source && (axis.x !== source.station || axis.yEnd !== drawing.width ||
+          axis.angleDeg !== source.angleDeg || axis.direction !== source.direction)) {
+        errors.push(`Bend axis ${index + 1} does not match the assumed source bend station`);
+      }
+    });
     bendZones.forEach((zone, index) => {
       const source = geometry.bendStations[index];
       if (source && (zone.xStart !== source.zoneStart || zone.xEnd !== source.zoneEnd ||

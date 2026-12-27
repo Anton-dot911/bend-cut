@@ -20,11 +20,12 @@ Bend-Cut is not intended to become a general-purpose CAD system. Keep the focus 
 
 ## 2. Repository state verified on 2026-12-27
 
-- PRs #1–#26 are merged into `main`.
+- PRs #1–#27 are merged into `main`.
 - PR #23 added the canonical geometry-model specification.
 - PR #24 implemented the framework-independent Geometry Core V1.
 - PR #25 integrated the developed reference path into the tangent-to-tangent calculator.
 - PR #26 added `FlatPatternBlank`, a validated rectangular outer contour with explicit width and square ends.
+- PR #27 added the layered `FlatPatternDrawing` model with `CUT_OUTER` and `BEND_ZONE`.
 - PR #24 merge commit: `fca7d3615b90b4466dcefe44af9a7fe39140b9cc`.
 - Vercel status for the merge commit was verified as `success`.
 
@@ -73,7 +74,7 @@ Bend-Cut is not intended to become a general-purpose CAD system. Keep the focus 
 Do not treat any of the following as existing functionality:
 
 - Complete closed cutting geometry with sheet width, end conditions, holes, and reliefs.
-- Physical bend-axis/marking lines and production drawing annotations; PR #27 models BA zones only.
+- Complete production drawing annotations and dimensioning. PR #28 adds an assumed bend-axis layer at the midpoint of each BA zone; it is provisional and not tooling-calibrated.
 - Automatic production-ready flat-pattern drawing.
 - Mobile drawing editor.
 - Numeric geometry editing.
@@ -111,7 +112,7 @@ The tangent-mode calculator now feeds the canonical Geometry Core and can displa
 
 ## 7. Next development priority
 
-**Phase 8 — Complete flat-pattern drawing.** PRs #25 and #26 are merged. PR #26 adds a rectangular blank boundary; PR #27 adds a layered drawing-data model.
+**Phase 8 — Complete flat-pattern drawing.** PRs #25–#27 are merged. PR #26 adds a rectangular blank boundary; PR #27 adds layered drawing data; PR #28 adds assumed bend-axis lines.
 
 V1 creates a straight, collinear developed reference path, a rectangular blank contour, and a layered drawing-data model. It does not create a complete manufacturing drawing.
 
@@ -119,8 +120,9 @@ V1 creates a straight, collinear developed reference path, a rectangular blank c
 
 - X right, Y up; millimetres only.
 - Developed coordinates lie on Y=0 from X=0 to total flat length.
-- Each bend allowance occupies an explicit interval; its midpoint is the semantic bend station.
+- Each bend allowance occupies an explicit interval; its midpoint is the semantic bend station and, under the current provisional assumption, the `BEND_AXIS` coordinate.
 - Bend direction is up/down/unspecified metadata and does not rotate the flattened path.
+- The assumed physical bend axis is a separate `BEND_AXIS` line spanning the blank width at the BA-zone midpoint. This convention is explicit and may be replaced by a process-specific offset later.
 - V1 path is open. No sheet width means no fabricated full-width bend lines or closed cutting perimeter.
 - BA is already included in developed length; do not draw the formed bend arc in the flat developed path.
 - Geometry V1 retains its normalized calculation source arrays. Process-profile fingerprinting and stale-state evaluation are deferred.
@@ -186,11 +188,22 @@ DXF is not CNC G-code. CAM software handles toolpaths, kerf compensation, lead-i
 - No holes, reliefs, corner treatments, trim allowances, or full-width bend lines are inferred.
 - PR #26 merged on 2026-12-27; merge commit `67efb686adff9a3bff69fd912b463b65f24ef9c8`; Vercel status `success`.
 
-## 11. PR #27 — layered drawing model (in progress)
+## 11. PR #27 — layered drawing model (merged)
 
 - Branch: `feat/flat-pattern-drawing-model`.
 - Adds `FlatPatternDrawing` in `src/geometry/drawing.ts`.
 - `CUT_OUTER` contains the four rectangular boundary edges copied from the validated blank.
 - `BEND_ZONE` contains each BA interval projected across the blank width, with bend angle/direction metadata. These regions are not physical bend-axis lines or cutting entities.
 - Validation checks layer semantics, source IDs, widths, entity IDs, bend-zone correspondence, and outer-edge correspondence.
-- Focused unit tests are added; CI/Vercel checks are pending.
+- Focused unit tests cover layer separation and source correspondence.
+
+
+## 12. PR #27 merge and PR #28 — assumed bend axes
+
+- PR #27 merged on 2026-12-27; merge commit: `adc2579d51e543b2e18cae08438d7b04c5523e22`; Vercel status: `success`.
+- PR #28 branch: `feat/physical-bend-axis-lines`.
+- Adds `BEND_AXIS` as a separate drawing layer. Each line spans the declared blank width and is positioned at the midpoint of the corresponding BA interval.
+- The position convention is explicitly stored as `bend-zone-midpoint-assumption`; this is a provisional interpretation of the dashed line in the supplied drawing, not a verified press-brake/tooling coordinate.
+- Bend angle and direction are carried as metadata. Radius is not added because the current geometry source does not provide a per-bend inside-radius value.
+- Cutting geometry remains isolated: future DXF export is exclusively for cutting vectors (outer/inner contours and holes), never bend axes/zones, dimensions, or annotations.
+- The supplied “Дно” drawing is a reference for future geometry validation. The current linear-chain/rectangular-blank model cannot yet reproduce its stepped perimeter, window, holes, and multiple edge bends.

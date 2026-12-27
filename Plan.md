@@ -103,7 +103,7 @@ Tooling geometry remains informational; it does not change calculation outputs.
 
 ## 4. Next implementation phase — Geometry Engine
 
-**Status: PRs #24–#26 are merged. PR #27 adds the first layered flat-pattern drawing-data model.**
+**Status: PRs #24–#27 are merged. PR #28 adds a provisional physical bend-axis layer under an explicit midpoint assumption.**
 
 The developed flat pattern is a straight, collinear path along +X. Bend allowances occupy intervals on that path; bend angles/directions are semantic metadata and do not rotate the flat geometry.
 
@@ -114,10 +114,10 @@ The core now establishes:
 - Stable entity identity and deterministic serialization.
 - V1 implementation: points, line segments, and semantic bend-station records only. Defer arcs, circles, and general polylines until a validated topology requires them.
 - Closed/open contour semantics, including the rectangular blank model from PR #26.
-- Layered drawing data from PR #27 keeps outer cutting edges (`CUT_OUTER`) separate from bend-allowance regions (`BEND_ZONE`).
+- Layered drawing data keeps outer cutting edges (`CUT_OUTER`) separate from bend-allowance regions (`BEND_ZONE`) and assumed physical bend-axis lines (`BEND_AXIS`).
 - Validation rules for finite coordinates, zero-length segments, continuity, duplicate geometry, and contour closure.
 - Deterministic collinear developed-path generation from tangent lengths and calculated bend allowances; bend direction is metadata only.
-- PR #26 supports a rectangular blank only for explicit width and square ends; PR #27 projects BA zones across that width. Neither defines a physical bend-axis line.
+- PR #26 supports a rectangular blank only for explicit width and square ends; PR #27 projects BA zones across that width. PR #28 places an assumed bend axis at each BA-zone midpoint, explicitly marked as a provisional convention rather than tooling-calibrated positioning.
 - Unit tests with known reference geometries.
 
 Do not begin with a general-purpose CAD feature set. The first target is accurate 2D flat-pattern geometry for the currently supported linear-chain bend model.
@@ -130,7 +130,7 @@ Do not begin with a general-purpose CAD feature set. The first target is accurat
 4. The generator consumes calculated BA values from the existing calculation core.
 5. Source arrays are retained; profile fingerprint/stale-state tracking is a later increment.
 6. PR #26 adds a rectangular blank only for explicit width and square ends.
-7. PR #27 adds separate `CUT_OUTER` and `BEND_ZONE` layers. A BA-zone midpoint must not be assumed to be a production bend axis.
+7. PR #27 adds separate `CUT_OUTER` and `BEND_ZONE` layers. PR #28 adds `BEND_AXIS` at the BA-zone midpoint as an explicit, revisable assumption; it is not a verified machine setup coordinate.
 
 The Geometry Engine must not claim to solve reliefs, arbitrary sheet-metal topology, springback, collisions, bend sequencing, or manufacturing tolerances unless separately modeled and validated.
 
@@ -169,11 +169,9 @@ Do not attempt to reproduce a full desktop CAD interface.
 - Select and document the initial DXF version based on AutoCAD compatibility testing.
 - Export at 1:1 scale in millimetres.
 - Define stable layer names and entity semantics.
-- Provide separate exports:
-  - finished-part/reference drawing;
-  - bending drawing;
-  - cutting profile.
-- Cutting profile export must include only validated cutting contours by default.
+- DXF export is exclusively for metal cutting.
+- Include only validated cutting vectors: outer contours, inner contours, and holes.
+- Exclude bend axes/zones, dimensions, text, annotations, and construction geometry.
 - Validate DXF syntax, units, coordinates, closure, and entity types.
 - Test files in the user's target AutoCAD environment.
 

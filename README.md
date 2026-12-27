@@ -33,12 +33,12 @@ Bend-Cut is not intended to become a general-purpose CAD replacement. Its focus 
 - Deterministic collinear developed reference path built from straight tangent lengths and calculated bend allowances.
 - Explicit bend-allowance intervals and semantic bend stations.
 - Structural validation for coordinates, lengths, topology, continuity, and entity IDs.
-- Separate rectangular blank boundary and layered drawing-data model with `CUT_OUTER` and `BEND_ZONE` layers.
-- Bend zones map developed bend-allowance intervals across the declared blank width; they are not physical bend-axis lines or cutting entities.
+- Separate rectangular blank boundary and layered drawing-data model with `CUT_OUTER`, `BEND_ZONE`, and `BEND_AXIS` layers.
+- Bend zones map developed bend-allowance intervals across the declared blank width. Under the current explicit assumption, each `BEND_AXIS` line is placed at the midpoint of its bend zone and spans the blank width.
 - Initial closed blank contour model for constant-width rectangular blanks with explicitly square ends; kept separate from the developed reference path.
 - The calculator integration displays this reference geometry for the tangent-to-tangent mode; outside-dimension coordinate mapping remains deferred.
 
-The rectangular blank model provides a closed outer contour only for a declared width and square ends. The separate drawing-data model organizes that contour on `CUT_OUTER` and projects bend-allowance intervals onto `BEND_ZONE`. It does not yet generate physical bend-axis lines, reliefs, holes, dimensions, or non-square edge treatments; it is not a complete production drawing.
+The rectangular blank model provides a closed outer contour only for a declared width and square ends. The drawing-data model separates `CUT_OUTER`, `BEND_ZONE`, and the assumed `BEND_AXIS`. The axis position is a provisional convention (BA-zone midpoint), not a tooling-calibrated production coordinate. Reliefs, holes, dimensions, and non-square edge treatments are not yet generated; this is not a complete production drawing.
 
 ### Process profiles
 
@@ -78,7 +78,7 @@ The following are planned, not current capabilities:
 - General closed flat-pattern geometry with non-rectangular boundaries, holes, slots, reliefs, and edge treatments.
 - Automatic generation of a complete flat-pattern drawing.
 - A mobile 2D drawing editor for reviewing and adjusting geometry.
-- Drawing dimensions, bend lines, bend direction annotations, and drawing metadata.
+- Drawing dimensions, bend direction annotations, and complete production drawing metadata.
 - DXF export.
 - DXF geometry validation for cutting workflows.
 - A finished/bent-part drawing generated from the same canonical part model.
@@ -93,9 +93,9 @@ The intended outputs are generated from one canonical geometry model so that cal
 |---|---|
 | Finished Part drawing | Drawing/reference of the formed part |
 | Bending Drawing | Flat pattern with bend lines, directions, dimensions, and notes |
-| Cutting Profile | Validated cutting contours only, without dimensions or bend annotations |
+| Cutting DXF | Validated cutting vectors only: outer/inner contours and holes; no bend lines, dimensions, text, or annotations |
 
-Initial DXF layer names may include `CUT_OUTER`, `CUT_INNER`, `BEND_UP`, `BEND_DOWN`, `CENTER`, `DIMENSIONS`, `TEXT`, and `CONSTRUCTION`. Final layer semantics and supported DXF version must be specified and tested before implementation is considered complete.
+DXF export is exclusively for metal cutting. It must contain only validated cutting vectors: outer contours, inner contours, and holes. Bend axes/zones, dimensions, text, annotations, and construction geometry are excluded. Final DXF version and cutting-layer semantics must be specified and tested before implementation is considered complete.
 
 DXF contains drawing geometry; it is not machine-specific CNC G-code. CAM software remains responsible for toolpaths, kerf compensation, lead-ins, nesting, and machine-specific output.
 
