@@ -87,3 +87,38 @@ describe("part drawing validation hardening", () => {
     expect(result.errors.length).toBeGreaterThan(0);
   });
 });
+
+
+describe("malformed runtime geometry validation", () => {
+  it("rejects non-array cutting vertices without throwing", () => {
+    const cutting = buildCuttingGeometry(contours);
+    const malformed = {
+      ...cutting,
+      layers: { ...cutting.layers, CUT_OUTER: { ...cutting.layers.CUT_OUTER, vertices: null } }
+    };
+    expect(() => validatePartDrawing({
+      schemaVersion: 1, id: "drawing", unit: "mm",
+      sourceContourSetId: contours.id, sourceCuttingGeometryId: cutting.id,
+      layers: { CUT_OUTER: malformed.layers.CUT_OUTER, CUT_INNER: [], BEND_AXIS: [] }
+    } as never)).not.toThrow();
+    expect(() => buildPartDrawing(contours, malformed as never, [])).toThrow();
+  });
+
+  it("rejects malformed cutting layer containers without throwing", async () => {
+    const { validateCuttingGeometry } = await import("./cutting");
+    expect(() => validateCuttingGeometry(null as never)).not.toThrow();
+    expect(validateCuttingGeometry(null as never).valid).toBe(false);
+    expect(validateCuttingGeometry({
+      schemaVersion: 1, id: "bad", unit: "mm", sourceContourSetId: "source",
+      layers: { CUT_OUTER: null, CUT_INNER: null }
+    } as never).valid).toBe(false);
+  });
+
+  it("rejects a part drawing whose cutting vertices are not an array", () => {
+    const cutting = buildCuttingGeometry(contours);
+    const drawing = buildPartDrawing(contours, cutting, []);
+    (drawing.layers.CUT_OUTER as never as { vertices: unknown }).vertices = null;
+    expect(() => validatePartDrawing(drawing)).not.toThrow();
+    expect(validatePartDrawing(drawing).valid).toBe(false);
+  });
+});
