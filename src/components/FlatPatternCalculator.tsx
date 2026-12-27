@@ -103,6 +103,9 @@ export default function FlatPatternCalculator({ thickness, insideRadius, kFactor
         <p>Схема умовна: показує порядок ділянок і напрямок згинів, але не є кресленням масштабу або контролем зіткнень.</p>
       </div>
     </div>
+    {mode === "tangent" && calculation.geometry && <DevelopedGeometryPreview geometry={calculation.geometry}/>}
+    {mode === "tangent" && !calculation.error && !calculation.geometry && calculation.geometryError && <p className="caption">Геометричну модель не побудовано: {calculation.geometryError}</p>}
+    {mode === "outside" && <p className="caption">Координатна побудова для зовнішньої конвенції буде додана окремо після формалізації її геометричного відображення.</p>}
     {calculation.error ? <div className="alert error-box">{calculation.error}</div> : calculation.result && <div className="pattern-result">
       <div className="metric"><span>Загальна довжина заготовки</span><strong>{calculation.result.flatLength.toFixed(3)} <small>мм</small></strong></div>
       <div className="breakdown">
