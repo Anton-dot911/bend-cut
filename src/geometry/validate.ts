@@ -63,7 +63,6 @@ export function validateGeometryDocument(document: GeometryDocument): GeometryVa
     measuredLength += segment.length;
   });
 
-  if (new Set(ids).size !== ids.length) errors.push("Geometry entity IDs must be unique");
   if (!Number.isFinite(document.developedPath.totalLength) ||
       Math.abs(measuredLength - document.developedPath.totalLength) > GEOMETRY_TOLERANCE) {
     errors.push("Developed path total length does not match its segments");
@@ -111,6 +110,34 @@ export function validateGeometryDocument(document: GeometryDocument): GeometryVa
 
   if (segments.length > 0 && segments.length !== straightSegments.length + bendCount) {
     errors.push("Developed path segment count does not match source topology");
+  }
+  if (new Set(ids).size !== ids.length) errors.push("Geometry entity IDs must be unique");
+
+  let expectedSegmentIndex = 0;
+  let expectedX = 0;
+  straightSegments.forEach((length, index) => {
+    const segment = segments[expectedSegmentIndex++];
+    if (!segment) return;
+    if (segment.role !== "straight" || segment.sourceIndex !== index ||
+        Math.abs(segment.length - length) > GEOMETRY_TOLERANCE ||
+        Math.abs(segment.start.x - expectedX) > GEOMETRY_TOLERANCE) {
+      errors.push(`Straight segment ${index + 1} does not match source data`);
+    }
+    expectedX += length;
+    if (index < bendCount) {
+      const allowanceSegment = segments[expectedSegmentIndex++];
+      const allowance = bendAllowances[index];
+      if (!allowanceSegment || allowanceSegment.role !== "bend-allowance" ||
+          allowanceSegment.sourceIndex !== index ||
+          Math.abs(allowanceSegment.length - allowance) > GEOMETRY_TOLERANCE ||
+          Math.abs(allowanceSegment.start.x - expectedX) > GEOMETRY_TOLERANCE) {
+        errors.push(`Bend allowance segment ${index + 1} does not match source data`);
+      }
+      expectedX += allowance;
+    }
+  });
+  if (Math.abs(expectedX - document.developedPath.totalLength) > GEOMETRY_TOLERANCE) {
+    errors.push("Source dimensions do not sum to developed path total length");
   }
   if (straightSegments.some((value) => !Number.isFinite(value) || value <= 0) ||
       bendAllowances.some((value) => !Number.isFinite(value) || value <= 0)) {
