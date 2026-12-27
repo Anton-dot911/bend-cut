@@ -103,9 +103,9 @@ Tooling geometry remains informational; it does not change calculation outputs.
 
 ## 4. Next implementation phase — Geometry Engine
 
-**Status: V1 design specification drafted in `docs/geometry-model.md`; engine implementation is not started.**
+**Status: V1 geometry specification corrected; Geometry Engine Core is the current implementation increment.**
 
-The domain model and V1 scope are documented. The first implementation must follow that specification and remain limited to the existing tangent-to-tangent linear-chain calculator.
+The developed flat pattern is a straight, collinear path along +X. Bend allowances occupy intervals on that path; bend angles/directions are semantic metadata and do not rotate the flat geometry.
 
 The first increment should establish:
 
@@ -116,7 +116,7 @@ The first increment should establish:
 - Closed/open contour semantics.
 - Bend-line entities and bend metadata kept distinct from cutting contours.
 - Validation rules for finite coordinates, zero-length segments, continuity, duplicate geometry, and contour closure.
-- Deterministic tangent-chain coordinate generation with explicit signed bend direction; do not infer left/right direction from bend angle.
+- Deterministic collinear developed-path generation from tangent lengths and calculated bend allowances; bend direction is metadata only.
 - Do not generate a closed cutting contour or full-width bend lines until sheet width and end conditions exist.
 - Unit tests with known reference geometries.
 
@@ -124,12 +124,12 @@ Do not begin with a general-purpose CAD feature set. The first target is accurat
 
 ### Geometry model decisions recorded in V1 specification
 
-1. Coordinate convention and orientation.
-2. Whether bend lines are represented as separate semantic entities or as metadata attached to geometry (prefer separate semantic entities).
-3. How each bend's calculated BA/BD and tangent points map to the developed contour.
-4. How the model records provenance: source inputs, calculation convention, process-profile reference/version, and calculation result.
-5. How geometry revisions become stale when source calculation parameters change.
-6. Which geometric operations are required in V1 and which are explicitly deferred.
+1. Coordinate convention and units: X right, Y up, mm.
+2. Developed path remains collinear; BA intervals and bend stations are explicit semantic records.
+3. Bend direction is up/down/unspecified metadata and never changes flat-path coordinates.
+4. The generator consumes calculated BA values from the existing calculation core.
+5. Source arrays are retained; profile fingerprint/stale-state tracking is a later increment.
+6. Closed cutting contours and width remain deferred.
 
 The Geometry Engine must not claim to solve reliefs, arbitrary sheet-metal topology, springback, collisions, bend sequencing, or manufacturing tolerances unless separately modeled and validated.
 

@@ -1,31 +1,45 @@
-# Canonical 2D Geometry Model — V1 Design
+# Canonical 2D Geometry Model — V1
 
-**Status:** design baseline; geometry engine implementation has not started.  
+**Status:** implementation baseline.  
 **Units:** millimetres (mm).  
-**Scope:** the existing linear-chain flat-pattern calculator only.
+**Scope:** tangent-to-tangent linear-chain flat-pattern calculation.
 
 ## 1. Purpose and boundary
 
-The Geometry Engine converts explicitly defined engineering inputs into framework-independent 2D geometry. It is the single source for later SVG rendering, drawing annotations, and DXF serialization.
+The Geometry Engine converts calculation results into framework-independent 2D geometry. It is the source model for later SVG rendering, drawing annotations, and DXF serialization. It must not depend on React, SVG, canvas, browser APIs, or DXF libraries.
 
-The engine must not depend on React, SVG, canvas, browser APIs, or DXF libraries. Rendering/export adapters consume the canonical model; they must not become the source of geometry truth.
+V1 creates an **open developed reference path** and semantic bend stations. It does not create a closed sheet perimeter or cutting contour. Sheet width, contour offsets, end treatment, holes, and relief definitions are not yet part of the input model. Never label this reference path as a cutting profile or production drawing.
 
-V1 is deliberately narrower than a CAD system. It supports a flat, open developed path for the current linear-chain model. It does **not** yet generate a closed cutting perimeter: the current calculator has no sheet width, contour offsets, end treatment, holes, or relief definitions. A displayed path must therefore be labelled as a developed reference path, not a cutting profile or manufacturing drawing.
+## 2. Flat-pattern geometry convention
 
-## 2. Coordinate system and units
+A critical distinction: the formed part profile and its flat pattern are different geometries.
+
+The existing tangent-to-tangent calculator returns straight tangent lengths and bend allowances (BA). When the part is unfolded, all material length lies on one straight developed axis. Therefore V1 coordinates are collinear along +X; bend angle and bend direction are metadata and **must not turn the 2D developed path**.
+
+For N bends there are N+1 straight tangent segments and N bend allowances:
+
+`FlatLength = Σ(straightSegments) + Σ(bendAllowances)`
+
+For each bend i:
+- `zoneStart` is the developed distance at the end of straight segment i;
+- `zoneEnd = zoneStart + BA[i]`;
+- `station = (zoneStart + zoneEnd) / 2` is the center of the developed bend zone;
+- the next straight segment begins at `zoneEnd`.
+
+The bend station is a semantic location, not a full-width bend line. Sheet width is not available, so V1 must not fabricate a transverse line. The bend direction is `up`, `down`, or `unspecified`; current calculator inputs may not provide it, so `unspecified` is valid and must remain explicit.
+
+The flat developed path does not draw a formed bend arc. BA already represents the neutral-axis arc length in the flat development. A formed-part profile belongs to a separate future model.
+
+## 3. Coordinate system and precision
 
 - Cartesian 2D coordinates: X increases right; Y increases up.
-- All canonical linear values are millimetres.
-- Angles are stored in degrees for user-facing values and radians only inside trigonometric calculations.
-- Positive path turning is counter-clockwise; negative path turning is clockwise.
-- Coordinates are finite IEEE-754 numbers. No implicit unit conversion or rounding is performed in the domain layer.
-- Serialization uses decimal JSON numbers. Display formatting and DXF precision are adapter concerns.
+- All linear values are millimetres.
+- V1 path starts at (0, 0) and ends at (FlatLength, 0).
+- No implicit unit conversion or domain-layer rounding.
+- Coordinates are finite IEEE-754 numbers.
+- A documented tolerance is used only for validation, never to silently snap or rewrite coordinates.
 
-The initial generated path starts at (0, 0) and follows the ordered developed segments along +X for the first segment. Subsequent direction changes follow the signed bend-turn values. A bend's material rotation magnitude from the existing calculator is not sufficient to determine turn sign; V1 geometry generation must require an explicit direction (left / right) for each bend. It must never guess direction from the angle alone.
-
-## 3. Canonical model
-
-The initial model uses discriminated semantic entities with stable IDs.
+## 4. Canonical entities
 
 ```ts
 type Point2D = { x: number; y: number };
@@ -34,134 +48,114 @@ type LengthUnit = "mm";
 type LineSegment = {
   id: string;
   kind: "line";
+  role: "straight" | "bend-allowance";
+  sourceIndex: number;
   start: Point2D;
   end: Point2D;
-};
-
-type ArcSegment = {
-  id: string;
-  kind: "arc";
-  center: Point2D;
-  radius: number;
-  startAngleRad: number;
-  endAngleRad: number;
-  clockwise: boolean;
+  length: number;
 };
 
 type DevelopedPath = {
   id: string;
   kind: "developed-path";
   unit: LengthUnit;
-  segments: Array<LineSegment | ArcSegment>;
+  segments: LineSegment[];
+  totalLength: number;
   closed: false;
 };
 
-type BendLine = {
+type BendStation = {
   id: string;
-  kind: "bend-line";
-  start: Point2D;
-  end: Point2D;
+  kind: "bend-station";
   bendIndex: number;
-  direction: "up" | "down";
+  zoneStart: number;
+  zoneEnd: number;
+  station: number;
+  bendAllowance: number;
   angleDeg: number;
+  direction: "up" | "down" | "unspecified";
 };
 
 type GeometryDocument = {
   schemaVersion: 1;
   id: string;
   unit: LengthUnit;
-  entities: Array<DevelopedPath | BendLine>;
-  provenance: GeometryProvenance;
-  validation: GeometryValidationSummary;
+  developedPath: DevelopedPath;
+  bendStations: BendStation[];
+  source: {
+    calculationMode: "tangent-to-tangent";
+    straightSegments: number[];
+    bendAllowances: number[];
+    bendAnglesDeg: number[];
+    bendDirections: Array<"up" | "down" | "unspecified">;
+  };
 };
 ```
 
-This is a conceptual contract, not a committed TypeScript API. V1 only needs line segments and semantic bend-line records for the open developed path. Arc, circle, and general polyline support remain reserved until a concrete supported part topology requires them. Do not add unused primitives speculatively.
+These types define the initial domain contract. Do not add arcs, circles, generic polylines, or cutting contours speculatively.
 
-### Semantic separation
+## 5. Generation algorithm
 
-- Developed path: ordered geometry describing the flattened material path.
-- Bend line: separate semantic entity carrying bend index, direction, and angle.
-- Cutting contour: not supported in V1. It must be a separate future entity type, not inferred from the developed path.
-- Dimensions, text, centerlines, and construction geometry: drawing-layer entities, not cutting geometry.
+Input arrays must satisfy:
+- at least one straight segment;
+- `straightSegments.length === bendAllowances.length + 1`;
+- `bendAnglesDeg.length === bendAllowances.length`;
+- if directions are supplied, their count equals bend count.
 
-## 4. Mapping from calculation inputs
+All straight lengths and bend allowances must be finite and strictly positive for geometry generation. Angles must be finite and in (0, 180]. Direction defaults to the explicit value `unspecified` when omitted.
 
-The existing tangent-to-tangent calculator provides ordered straight segment lengths, ordered bend angles, shared thickness, inside radius, and K-factor (or values supplied per bend at the core boundary), plus calculated bend allowance (BA) for each bend.
-
-The outside-dimension calculator provides outside leg dimensions and bend deductions (BD), but it does not provide tangent-segment coordinates. V1 geometry generation must therefore support only the tangent-to-tangent input convention. Outside-dimension mapping is deferred until its coordinate construction and setback semantics are specified independently.
-
-For a chain with N bends there must be exactly N+1 straight segments. Given explicit signed turns `turn[i]` in radians:
-
-1. Set current point P = (0, 0), heading H = 0.
-2. For each straight segment length L[i], compute Q = P + L[i] × (cos H, sin H). Add a line from P to Q; set P = Q.
-3. If a bend follows, add a bend-line semantic record at the corresponding bend station using the defined cross-section/reference convention; update H = H + turn[i].
+Starting at x = 0:
+1. Add straight segment i from current X to X + straightSegments[i].
+2. If bend i follows, record zoneStart = X, zoneEnd = X + BA[i], station = midpoint.
+3. Add a bend-allowance segment across that zone and advance X to zoneEnd.
 4. Continue with the next straight segment.
 
-**Important:** the BA is already part of the developed flat length. The flat developed path does not draw the formed bend as an arc of radius R; doing so would mix formed geometry with flat geometry and double-count or misplace material length. Formed-part arc geometry belongs to a later formed-part model.
+All generated segment endpoints lie on Y = 0. The final X must equal the sum of all straight lengths and bend allowances within the documented validation tolerance.
 
-A bend line in a flat pattern normally spans the sheet width. Since width is not currently an input, V1 cannot create a full-width bend line. It may store a bend station as a point/normal marker or defer line construction until width is supplied. It must not fabricate a width.
+The generator accepts already-calculated BA values. It does not duplicate or alter the calculation formulas. The caller should obtain BA from the existing deterministic calculation core.
 
-## 5. Provenance and staleness
+## 6. Validation
 
-Every generated geometry document records:
-- source calculation mode: tangent-to-tangent or outside-dimensions;
-- exact normalized source inputs, including ordered dimensions and bend parameters;
-- explicit signed bend directions when geometry generation requires them;
-- process-profile ID and a non-sensitive profile revision/fingerprint when selected; otherwise manual;
-- calculation/geometry schema versions;
-- generation timestamp for audit only (not for deterministic geometry identity).
+Reject:
+- non-finite coordinates, lengths, allowances, or angles;
+- zero/negative straight lengths or bend allowances;
+- wrong array counts/topology;
+- angles outside (0, 180];
+- unsupported units/schema versions;
+- missing or duplicate IDs;
+- zero-length segments;
+- discontinuous segment endpoints;
+- non-collinear path segments in V1;
+- bend stations outside the developed path or with invalid zone ordering.
 
-Geometry identity and coordinates must be deterministic for identical normalized inputs and algorithm version. Timestamps must not affect the geometry hash.
+Validation reports errors and warnings separately and never mutates input. It does not certify manufacturing accuracy.
 
-A generated geometry is current only while its source-input fingerprint, profile fingerprint, and algorithm version match. Otherwise it is stale. Never silently regenerate or overwrite user-edited geometry. Future edited geometry must retain a link to its source revision and explicitly distinguish generated entities from user edits.
+## 7. Determinism and provenance
 
-## 6. Validation rules
+Identical normalized source arrays and algorithm version must produce identical entity order, IDs, and coordinates. IDs should be stable semantic IDs derived from entity role and source index, not random values or timestamps.
 
-The domain validator must reject:
-- non-finite coordinates, lengths, radii, or angles;
-- negative line lengths and zero-length line segments;
-- missing or duplicate entity IDs within a document;
-- unsupported schema versions or units;
-- invalid bend indices or a bend count inconsistent with N+1 straight segments;
-- missing explicit bend direction for coordinate generation;
-- discontinuous ordered path segments beyond a documented numeric tolerance;
-- a closed path when the V1 entity contract requires an open path.
+The document retains the exact normalized source arrays used to generate it. A later increment may add process-profile revision/fingerprint tracking and explicit stale-state evaluation. Never silently overwrite user-edited geometry when source parameters change.
 
-It should report warnings separately from errors. Examples of warnings include very short segments or geometry that is mathematically valid but outside the supported manufacturing model. Validation must not mutate the input document.
+## 8. Reference tests
 
-Duplicate-geometry detection must use a documented tolerance and must not merge entities automatically. Floating-point tolerances are for validation only; they must not silently snap or rewrite coordinates.
+1. One 100 mm straight segment and no bends: path from (0,0) to (100,0).
+2. Straight segments [40, 60], BA [3], angle [90]: total 103 mm; bend zone [40,43], station 41.5; all Y coordinates are zero.
+3. Multiple bends: ordered straight and BA intervals are contiguous and sum to the existing flat-length result.
+4. Directions up/down/unspecified do not alter developed-path coordinates.
+5. Missing direction produces `unspecified`, not a guessed direction.
+6. Segment/allowance/angle count mismatch: rejected.
+7. NaN/Infinity, negative or zero segment/BA, invalid angle, duplicate IDs, unsupported unit, and discontinuity: rejected.
+8. Identical input produces identical output.
 
-## 7. Reference tests
+These tests verify geometry construction, not production manufacturing accuracy.
 
-The first implementation should include deterministic tests for:
+## 9. Explicitly deferred
 
-1. One straight segment of 100 mm: start (0,0), end (100,0).
-2. Two straight segments of 40 mm and 60 mm with a +90° signed turn: second segment ends at (40,60) within tolerance.
-3. Same inputs with a -90° turn: second segment ends at (40,-60) within tolerance.
-4. Zero bends: one segment is valid.
-5. Segment count mismatch: rejected.
-6. Missing direction, NaN/Infinity, negative length, zero-length segment, duplicate ID, and unsupported unit: rejected.
-7. Identical normalized input and algorithm version: identical entity ordering and coordinates.
-8. A changed source parameter or process-profile fingerprint: prior generated geometry becomes stale.
-
-These are geometry-engine tests, not manufacturing-accuracy certification.
-
-## 8. Explicitly deferred
-
-- Closed cutting contours, sheet width, contour offsets, holes, slots, corner reliefs, and trim allowances.
+- Sheet width, closed cutting perimeter, offsets, holes, slots, reliefs, and trim allowances.
 - Outside-dimension coordinate generation.
-- General-purpose arcs/circles/polylines until required by a validated topology.
-- Formed-part geometry and 3D models.
+- Formed-part profile and 3D geometry.
+- Drawing dimensions/annotations and SVG rendering.
+- DXF serialization and CAM validation.
 - Springback, collisions, bend sequencing, tooling simulation, and manufacturing tolerances.
-- Drawing dimensions/annotations, SVG rendering, DXF serialization, and CAM validation.
 
-## 9. Implementation sequence
-
-1. Add pure TypeScript geometry types and validation functions in src/geometry/.
-2. Add deterministic tangent-chain coordinate generation requiring explicit bend directions.
-3. Add unit tests using the reference cases above.
-4. Keep the module independent of React and rendering.
-5. Only after the core is reviewed and tested, connect it to the UI and drawing renderer.
-
-No production cutting output should be enabled until a closed contour, width, end conditions, and cutting-geometry validation are explicitly modeled.
+No production cutting output should be enabled until closed contours, width, end conditions, and cutting-geometry validation are modeled.
