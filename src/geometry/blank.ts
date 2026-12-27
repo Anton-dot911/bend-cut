@@ -143,6 +143,21 @@ export function validateFlatPatternBlank(
     }
     measuredPerimeter += edge.length;
   });
+  if (contour.edges.length === 4) {
+    contour.edges.forEach((edge, index) => {
+      const horizontal = Math.abs(edge.start.y - edge.end.y) <= 1e-9;
+      const vertical = Math.abs(edge.start.x - edge.end.x) <= 1e-9;
+      if (horizontal === vertical) {
+        errors.push(`Contour edge ${index + 1} must be exclusively horizontal or vertical`);
+      }
+      const expectedAxis = index % 2 === 0 ? horizontal : vertical;
+      if (!expectedAxis) errors.push("Rectangular contour edges must alternate horizontal and vertical");
+    });
+    if (Math.abs(contour.edges[0].length - contour.edges[2].length) > 1e-9 ||
+      Math.abs(contour.edges[1].length - contour.edges[3].length) > 1e-9) {
+      errors.push("Opposite rectangular contour edges must have equal lengths");
+    }
+  }
   if (new Set(ids).size !== ids.length) errors.push("Blank geometry entity IDs must be unique");
   if (!Number.isFinite(contour.perimeter) || Math.abs(measuredPerimeter - contour.perimeter) > 1e-9) {
     errors.push("Contour perimeter does not match its edges");
