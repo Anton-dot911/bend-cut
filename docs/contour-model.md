@@ -30,3 +30,8 @@ A tolerance of 1e-9 mm is used only for geometric predicates; it does not move o
 ## Example
 
 A stepped outer contour with a rectangular inner opening can be represented by one `outer` ring and one `inner` ring. The contour set can be validated without bend metadata or screen-rendering dependencies.
+
+
+## Runtime robustness update
+
+The public validators defensively check runtime object and array structure before topology operations. Null objects, missing/non-array vertex collections, and malformed cutting layers produce structured validation errors rather than uncaught exceptions. This is defensive validation, not a substitute for schema validation at persistence/import boundaries.

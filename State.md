@@ -294,3 +294,20 @@ Checks have not yet been run in this environment. Do not mark tests/build/Vercel
 - Malformed layer structures return validation errors.
 - Added regression tests for self-intersections, source ID mismatch, mutation isolation, and malformed layers.
 - Checks must be inspected on the PR head before merge.
+
+
+## 20. PR #32 — part drawing validation hardening (merged)
+
+- PR #32 merged on 2026-12-27; merge commit: `d3465757fe12710f810fd0f5b1d8e801ac08eaa8`.
+- Vercel combined status for the merge commit: `success`.
+- Added source cutting-geometry identity, topology validation for cutting paths, deep-copy isolation, and malformed-layer checks.
+- Regression tests cover self-intersections, source identity mismatch, coordinate mutation isolation, and malformed layers.
+
+## 21. PR #33 — geometry runtime validation hardening (in progress)
+
+- Branch: `fix/geometry-runtime-validation`.
+- Defensive runtime checks added to polygon contour, part contour-set, cutting geometry, and canonical part drawing validators.
+- Malformed containers, vertex arrays, and coordinate objects now return validation errors instead of reaching topology operations.
+- Builders remain strict and throw when composition inputs are invalid.
+- Regression tests and documentation updates are included.
+- PR has not yet been created; CI/build status has not yet been verified.

@@ -72,3 +72,20 @@ describe("part contour-set validation", () => {
     expect(validatePartContourSet({ ...part([outer]), unit: "inch" as "mm" }).valid).toBe(false);
   });
 });
+
+
+describe("runtime structure validation", () => {
+  it("returns errors instead of throwing for null contours and missing vertex arrays", () => {
+    expect(() => validatePolygonContour(null as never)).not.toThrow();
+    expect(validatePolygonContour(null as never).valid).toBe(false);
+    expect(validatePolygonContour({ id: "bad", role: "outer", vertices: null } as never).valid).toBe(false);
+    expect(validatePolygonContour({ id: "bad", role: "outer", vertices: [{ x: 0, y: 0 }, null, { x: 1, y: 1 }] } as never).valid).toBe(false);
+  });
+
+  it("rejects malformed part contour-set containers without throwing", () => {
+    expect(() => validatePartContourSet(null as never)).not.toThrow();
+    expect(validatePartContourSet(null as never).valid).toBe(false);
+    expect(validatePartContourSet({ schemaVersion: 1, id: "bad", unit: "mm", contours: null } as never).valid).toBe(false);
+    expect(validatePartContourSet({ schemaVersion: 1, id: "bad", unit: "mm", contours: [null] } as never).valid).toBe(false);
+  });
+});

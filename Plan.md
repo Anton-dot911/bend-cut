@@ -257,3 +257,11 @@ Next: review topology/edge-case coverage, then design a canonical part drawing m
 - Deep-copy cutting coordinates during composition to avoid shared mutable arrays.
 - Return validation errors for malformed layer structures rather than throwing.
 - Add regression tests for self-intersections, source identity mismatch, mutation isolation, and malformed layers.
+
+
+### PR #33 — geometry runtime validation hardening (in progress)
+
+- Harden polygon contour, part contour-set, cutting geometry, and canonical part drawing validators against malformed runtime values.
+- Reject null/non-object structures, missing or non-array vertex collections, malformed layer arrays, and invalid coordinate objects with structured errors rather than uncaught exceptions.
+- Keep builders strict: composing invalid geometry throws; validation functions return structured results.
+- Add regression tests and document the defensive validation boundary.
