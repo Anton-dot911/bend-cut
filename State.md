@@ -20,9 +20,10 @@ Bend-Cut is not intended to become a general-purpose CAD system. Keep the focus 
 
 ## 2. Repository state verified on 2026-12-27
 
-- PRs #1–#24 are merged into `main`.
+- PRs #1–#25 are merged into `main`.
 - PR #23 added the canonical geometry-model specification.
 - PR #24 implemented the framework-independent Geometry Core V1.
+- PR #25 integrated the developed reference path into the tangent-to-tangent calculator.
 - PR #24 merge commit: `fca7d3615b90b4466dcefe44af9a7fe39140b9cc`.
 - Vercel status for the merge commit was verified as `success`.
 
@@ -109,7 +110,7 @@ The tangent-mode calculator now feeds the canonical Geometry Core and can displa
 
 ## 7. Next development priority
 
-**Phase 8 — Complete flat-pattern drawing.** Geometry Core V1 is implemented in PR #24. The current increment (PR #25) integrates it into the tangent-to-tangent calculator and displays the open developed reference path.
+**Phase 8 — Complete flat-pattern drawing.** PR #25 is merged. PR #26 adds the first closed blank boundary model: a rectangular, constant-width blank with square ends.
 
 V1 creates a straight, collinear developed reference path with semantic bend-allowance zones and bend stations. It does not create a cutting contour or complete manufacturing drawing.
 
@@ -173,3 +174,13 @@ DXF is not CNC G-code. CAM software handles toolpaths, kerf compensation, lead-i
 - User reviews and merges PRs manually. **Never merge without explicit approval.**
 - Do not set up automated monitoring or recurring notifications unless explicitly requested.
 - Do not claim tests, builds, or deployment checks passed unless verified.
+
+
+## 10. PR #25 and current increment (2026-12-27)
+
+- PR #25 merged; merge commit: `120ea1d4c651233c2a406221b43e3e97a8a3a951`.
+- Calculator tangent mode now displays the open developed reference path from Geometry Core. Outside-dimension coordinate mapping remains deferred.
+- PR #26 (`feat/rectangular-blank-contour`) introduces `FlatPatternBlank` as a separate model, generated from a valid developed geometry and an explicit width.
+- V1 boundary is a four-edge rectangle with square ends. The contour is validated independently and is not mixed with bend metadata.
+- No holes, reliefs, corner treatments, trim allowances, or full-width bend lines are inferred.
+- PR #26 is not merged; verify Vercel/build checks before asking the user to merge.
