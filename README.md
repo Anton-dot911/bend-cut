@@ -36,7 +36,7 @@ Bend-Cut is not intended to become a general-purpose CAD replacement. Its focus 
 - Initial closed blank contour model for constant-width rectangular blanks with explicitly square ends; kept separate from the developed reference path.
 - The calculator integration displays this reference geometry for the tangent-to-tangent mode; outside-dimension coordinate mapping remains deferred.
 
-This is not a closed cutting contour or a production drawing. The rectangular blank model uses a declared width and square ends only; it does not yet generate full-width bend lines, reliefs, holes, or non-square edge treatments.
+The rectangular blank model provides a closed outer contour only for a declared width and square ends. The separate drawing-data model organizes that contour on `CUT_OUTER` and projects bend-allowance intervals onto `BEND_ZONE`. It does not yet generate physical bend-axis lines, reliefs, holes, dimensions, or non-square edge treatments; it is not a complete production drawing.
 
 ### Process profiles
 
