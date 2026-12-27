@@ -95,7 +95,7 @@ Constraints:
 - Reject ambiguous or stale associations rather than silently moving bend lines.
 - Do not claim manufacturing feasibility from topology validation alone.
 
-Recommended next increment: a short design/specification PR for bend-feature association semantics and validation rules. Do not add UI or DXF in that increment.
+Recommended next increment: specify bend-feature association semantics and validation rules in `docs/bend-feature-association.md`. The proposal uses explicit axis coordinates plus contour-set identity and a geometry-revision fingerprint; it avoids unstable polygon edge-index references because current edges have no stable IDs. This remains design-only until reviewed. Do not add UI or DXF in that increment.
 
 ## 6. Following phases
 
@@ -154,3 +154,14 @@ Only after flat-pattern geometry and DXF are reliable:
 - Relevant tests and build are run where possible; otherwise validation limitations are stated.
 - DXF output is tested in AutoCAD before being described as compatible or manufacturing-ready.
 - Changes are proposed through a PR. Never merge without explicit user approval.
+
+
+### Bend-feature association specification (design proposal)
+
+- First-class bend operation, separate from the drawing's `BEND_AXIS` display entity.
+- Explicit finite axis segment in the part's local mm coordinate frame.
+- Association to a specific contour-set ID and deterministic source-geometry fingerprint.
+- Explicit source/status for angle, direction, radius, allowance, and process/calibration references.
+- Stale geometry/process context requires explicit review; no silent axis movement or recalculation.
+- Polygon edge references are deferred until stable edge identity exists.
+- See `docs/bend-feature-association.md`. No runtime implementation is included in this documentation increment.

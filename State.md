@@ -13,7 +13,8 @@ Bend-Cut is not a general-purpose CAD system. Manufacturing correctness takes pr
 
 ## 2. Verified repository state
 
-- PRs #1–#33 are merged into `main`.
+- PRs #1–#34 are merged into `main`.
+- PR #34 documentation handoff update merged as commit `ed758e597af0a24c42903ea92a796d8a137ae69e`; Vercel combined status: `success`.
 - PR #33 title: `fix(geometry): harden runtime validation for malformed geometry`.
 - PR #33 merge commit: `2c2049d120e94334c4f72e7fb3af8d99ff4444b0`.
 - Vercel combined status on the PR #33 merge commit: `success`.
@@ -120,3 +121,17 @@ Cutting DXF must contain only validated cutting vectors: outer contours, inner c
 - User reviews and merges PRs manually. Never merge without explicit approval.
 - Do not claim tests/builds/deployments passed unless verified.
 - Do not set up recurring monitoring unless explicitly requested.
+
+
+## 10. Bend-feature association specification — proposed
+
+A design-only specification is being added at `docs/bend-feature-association.md`. It proposes:
+- A first-class bend operation distinct from its rendered `BEND_AXIS` line.
+- Explicit finite axis coordinates in the part's local mm coordinate frame.
+- Association to a contour-set ID plus a deterministic fingerprint of the exact geometry revision.
+- Explicit provenance/status for bend parameters and process/calibration references.
+- Stale-state detection after geometry or relevant process changes; no silent recalculation or axis movement.
+- Deferral of edge-index references until stable polygon edge IDs exist.
+
+This is not implemented runtime behavior. The current `PartDrawing` still stores explicit bend-axis features only; it does not yet enforce this proposed association/fingerprint model.
+
