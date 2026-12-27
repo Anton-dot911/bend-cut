@@ -2,6 +2,9 @@ import { useMemo, useState } from "react";
 import type { BendInput } from "../core/bend";
 import { calculateFlatPattern } from "../core/flat-pattern";
 import { calculateFlatPatternFromOutsideDimensions } from "../core/outside-dimensions";
+import { buildDevelopedGeometry } from "../geometry";
+import type { GeometryDocument } from "../geometry/types";
+import DevelopedGeometryPreview from "./DevelopedGeometryPreview";
 
 type DimensionMode = "tangent" | "outside";
 type Props = { thickness: number; insideRadius: number; kFactor: number };
@@ -34,12 +37,24 @@ export default function FlatPatternCalculator({ thickness, insideRadius, kFactor
       }
       if (mode === "tangent") {
         const result = calculateFlatPattern({ straightSegments: lengths, bends });
-        return { result: { flatLength: result.flatLength, straightLengthTotal: result.straightLengthTotal, bendAllowanceTotal: result.bendAllowanceTotal, outsideDimensionTotal: 0, bendDeductionTotal: 0 }, error: "", allowances: result.bendAllowances, deductions: [] as number[] };
+        let geometry: GeometryDocument | null = null;
+        let geometryError = "";
+        try {
+          geometry = buildDevelopedGeometry({
+            straightSegments: lengths,
+            bendAllowances: result.bendAllowances,
+            bendAnglesDeg: bends.map(bend => bend.angleDeg),
+            bendDirections: bends.map(() => "unspecified")
+          });
+        } catch (error) {
+          geometryError = error instanceof Error ? error.message : "Не вдалося побудувати геометрію.";
+        }
+        return { result: { flatLength: result.flatLength, straightLengthTotal: result.straightLengthTotal, bendAllowanceTotal: result.bendAllowanceTotal, outsideDimensionTotal: 0, bendDeductionTotal: 0 }, error: "", allowances: result.bendAllowances, deductions: [] as number[], geometry, geometryError };
       }
       const result = calculateFlatPatternFromOutsideDimensions({ outsideLegDimensions: lengths, bends });
-      return { result: { flatLength: result.flatLength, straightLengthTotal: 0, bendAllowanceTotal: 0, outsideDimensionTotal: result.outsideDimensionTotal, bendDeductionTotal: result.bendDeductionTotal }, error: "", allowances: [] as number[], deductions: result.bendDeductions };
+      return { result: { flatLength: result.flatLength, straightLengthTotal: 0, bendAllowanceTotal: 0, outsideDimensionTotal: result.outsideDimensionTotal, bendDeductionTotal: result.bendDeductionTotal }, error: "", allowances: [] as number[], deductions: result.bendDeductions, geometry: null as GeometryDocument | null, geometryError: "Геометрична побудова для режиму зовнішніх розмірів ще не реалізована." };
     } catch (error) {
-      return { result: null, error: error instanceof Error ? error.message : "Не вдалося виконати розрахунок.", allowances: [] as number[], deductions: [] as number[] };
+      return { result: null, error: error instanceof Error ? error.message : "Не вдалося виконати розрахунок.", allowances: [] as number[], deductions: [] as number[], geometry: null as GeometryDocument | null, geometryError: "" };
     }
   }, [dimensions, angles, mode, thickness, insideRadius, kFactor]);
 
