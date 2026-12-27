@@ -160,3 +160,12 @@ These are project scripts, not a claim that tests or build have passed on the cu
 A framework-independent polygon contour model is now available in `src/geometry/contours.ts`. It represents one outer perimeter and zero or more inner openings using ordered 2D vertices in millimetres. Ring closure is implicit. Validation covers finite coordinates, zero-length edges, area, self-intersections, strict hole containment, hole overlap/touching, and unique IDs.
 
 The contour model is independent of the rectangular blank and bend-layer drawing model. Cutting geometry contains only outer/inner cutting paths; it is not a DXF file and does not yet include bend associations, arcs, reliefs, an editor, or manufacturing compensation. See [Contour model](./docs/contour-model.md) and [Cutting geometry](./docs/cutting-geometry.md).
+
+
+## Geometry Engine V2 — canonical part drawing model
+
+- `PartContourSet` defines one outer polygon and zero or more inner openings.
+- Cutting vectors are represented separately as `CUT_OUTER` and `CUT_INNER`.
+- The canonical `PartDrawing` composition adds independently supplied `BEND_AXIS` features with explicit provenance.
+- Bend-axis coordinates are never inferred from perimeter edges or vertices.
+- This is a geometry data model only; it is not yet a drawing editor or DXF exporter. See [Part drawing model](./docs/part-drawing-model.md).
