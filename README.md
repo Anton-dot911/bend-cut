@@ -137,6 +137,7 @@ These are project scripts, not a claim that tests or build have passed on the cu
 - [State](./State.md) — verified repository state and handoff for the next development session.
 - [Calculation model](./docs/bend-calculation-model.md)
 - [Flat-pattern model](./docs/flat-pattern-model.md)
+- [Canonical geometry model V1](./docs/geometry-model.md) — design specification; not yet implemented
 - [Outside-dimension model](./docs/outside-dimension-model.md)
 - [K-factor calibration](./docs/k-factor-calibration.md)
 - [Process profiles](./docs/process-profiles.md)
