@@ -185,3 +185,27 @@ The first drawing-data model combines the validated rectangular blank with the d
 - Dimensions, text, physical bend-axis lines, reliefs, holes, and other annotations are not yet represented.
 - The model is data-only and framework-independent; it does not render SVG or export DXF.
 - Validation checks the source geometry and blank, layer/entity IDs, source correspondence, bend-zone bounds/metadata, and copied outer edges.
+
+
+## 12. Assumed physical bend-axis layer — PR #28
+
+The drawing model adds a distinct `BEND_AXIS` layer under the user's explicit working assumption that a dashed line on the flat-pattern drawing represents the physical bend axis.
+
+For the current V1 convention:
+
+- One axis is generated for each source bend station.
+- The axis is a transverse line spanning the blank width: `x = station`, `yStart = 0`, `yEnd = blank.width`.
+- Since `station = (zoneStart + zoneEnd) / 2`, the axis is placed at the midpoint of the corresponding `BEND_ZONE`.
+- The line carries bend index, angle, and direction metadata.
+- The convention is serialized as `bend-zone-midpoint-assumption` so downstream consumers cannot mistake it for a tooling-calibrated coordinate.
+- No inside radius is copied to the axis because the current source geometry does not carry a per-bend radius.
+
+This is an explicit, provisional drawing convention. It does not prove that the actual machine contact line, punch centerline, or operator setup coordinate is at that location. A later process-specific strategy may replace the position calculation without changing the distinction between `BEND_ZONE` and `BEND_AXIS`.
+
+### Cutting DXF boundary
+
+DXF export is exclusively for metal cutting. The cutting DXF may contain only validated cutting vectors: outer contours, inner contours, and holes. It must exclude `BEND_ZONE`, `BEND_AXIS`, dimensions, text, annotations, and construction geometry. The bending drawing is a separate output and is not the cutting DXF.
+
+### Current limitation against the supplied “Дно” drawing
+
+The current source model is a single linear chain plus a constant-width rectangular blank. It cannot yet reproduce the reference part's stepped outer perimeter, internal window, distributed holes, or the multiple bend groups around different edges. PR #28 validates the axis convention only within the currently supported linear-chain model; it must not be presented as a reconstruction of that production drawing.
