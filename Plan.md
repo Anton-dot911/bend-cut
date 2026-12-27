@@ -169,11 +169,9 @@ Do not attempt to reproduce a full desktop CAD interface.
 - Select and document the initial DXF version based on AutoCAD compatibility testing.
 - Export at 1:1 scale in millimetres.
 - Define stable layer names and entity semantics.
-- Provide separate exports:
-  - finished-part/reference drawing;
-  - bending drawing;
-  - cutting profile.
-- Cutting profile export must include only validated cutting contours by default.
+- DXF export is exclusively for metal cutting.
+- Include only validated cutting vectors: outer contours, inner contours, and holes.
+- Exclude bend axes/zones, dimensions, text, annotations, and construction geometry.
 - Validate DXF syntax, units, coordinates, closure, and entity types.
 - Test files in the user's target AutoCAD environment.
 
