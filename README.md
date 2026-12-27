@@ -37,6 +37,10 @@ Bend-Cut is not intended to become a general-purpose CAD replacement. Its focus 
 - Bend zones map developed bend-allowance intervals across the declared blank width. Under the current explicit assumption, each `BEND_AXIS` line is placed at the midpoint of its bend zone and spans the blank width.
 - Initial closed blank contour model for constant-width rectangular blanks with explicitly square ends; kept separate from the developed reference path.
 - The calculator integration displays this reference geometry for the tangent-to-tangent mode; outside-dimension coordinate mapping remains deferred.
+- General polygon contour model: one outer contour and zero or more inner contours, in millimetres.
+- Cutting-only vector geometry with separate `CUT_OUTER` and `CUT_INNER` paths.
+- Canonical `PartDrawing` composition with independently supplied `BEND_AXIS` features and explicit provenance.
+- Runtime validators reject malformed object/array structures and return structured validation errors; builders remain strict.
 
 The rectangular blank model provides a closed outer contour only for a declared width and square ends. The drawing-data model separates `CUT_OUTER`, `BEND_ZONE`, and the assumed `BEND_AXIS`. The axis position is a provisional convention (BA-zone midpoint), not a tooling-calibrated production coordinate. Reliefs, holes, dimensions, and non-square edge treatments are not yet generated; this is not a complete production drawing.
 
@@ -75,7 +79,7 @@ Process profiles and tooling records can be exported/imported as versioned JSON 
 
 The following are planned, not current capabilities:
 
-- General closed flat-pattern geometry integrated into drawing/cutting layers, including non-rectangular boundaries, holes, slots, reliefs, and edge treatments.
+- Complete manufacturing flat-pattern geometry integrated with all edge treatments, bend associations, holes, slots, and reliefs.
 - Automatic generation of a complete flat-pattern drawing.
 - A mobile 2D drawing editor for reviewing and adjusting geometry.
 - Drawing dimensions, bend direction annotations, and complete production drawing metadata.
@@ -83,7 +87,7 @@ The following are planned, not current capabilities:
 - DXF geometry validation for cutting workflows.
 - A finished/bent-part drawing generated from the same canonical part model.
 
-Do not describe the current schematic as a production drawing. The developed reference path is now generated from tangent-mode calculation results, but it is not a complete manufacturing drawing. The separate formed-profile schematic remains illustrative.
+Do not describe the current schematic as a production drawing. The developed reference path is generated from tangent-mode calculation results, but it is not a complete manufacturing drawing. The separate formed-profile schematic remains illustrative.
 
 ## Target drawing outputs
 
@@ -155,25 +159,14 @@ These are project scripts, not a claim that tests or build have passed on the cu
 - [K-factor calibration](./docs/k-factor-calibration.md)
 - [Process profiles](./docs/process-profiles.md)
 - [Local process-profile storage](./docs/process-profile-storage.md)
-# Geometry Engine V2 — polygon contours
+- [Contour model](./docs/contour-model.md)
+- [Cutting geometry](./docs/cutting-geometry.md)
+- [Part drawing model](./docs/part-drawing-model.md)
 
-A framework-independent polygon contour model is now available in `src/geometry/contours.ts`. It represents one outer perimeter and zero or more inner openings using ordered 2D vertices in millimetres. Ring closure is implicit. Validation covers finite coordinates, zero-length edges, area, self-intersections, strict hole containment, hole overlap/touching, and unique IDs.
+## Geometry Engine V2 — polygon contours and part drawing
 
-The contour model is independent of the rectangular blank and bend-layer drawing model. Cutting geometry contains only outer/inner cutting paths; it is not a DXF file and does not yet include bend associations, arcs, reliefs, an editor, or manufacturing compensation. See [Contour model](./docs/contour-model.md) and [Cutting geometry](./docs/cutting-geometry.md).
+The framework-independent polygon contour model represents one outer perimeter and zero or more inner openings using ordered 2D vertices in millimetres. Ring closure is implicit. Validation covers finite coordinates, zero-length edges, area, self-intersections, strict hole containment, hole overlap/touching, and unique IDs.
 
+Cutting geometry contains only outer/inner cutting paths. The canonical `PartDrawing` composes these with independently supplied `BEND_AXIS` features carrying explicit provenance. Bend-axis coordinates are never inferred from perimeter edges or vertices.
 
-## Geometry Engine V2 — canonical part drawing model
-
-- `PartContourSet` defines one outer polygon and zero or more inner openings.
-- Cutting vectors are represented separately as `CUT_OUTER` and `CUT_INNER`.
-- The canonical `PartDrawing` composition adds independently supplied `BEND_AXIS` features with explicit provenance.
-- Bend-axis coordinates are never inferred from perimeter edges or vertices.
-- This is a geometry data model only; it is not yet a drawing editor or DXF exporter. See [Part drawing model](./docs/part-drawing-model.md).
-
-
-### Part drawing validation update
-
-The canonical part drawing model also validates polygon topology in its cutting paths, records the source cutting-geometry ID, and copies source coordinate arrays to avoid shared mutable geometry. See [Part drawing model](./docs/part-drawing-model.md).
-
-
-Runtime geometry validators now guard malformed object/array structures and return validation errors for invalid polygon vertices, contour sets, cutting layers, and canonical drawing paths.
+Runtime validation hardening (PR #33) extends defensive checks across contour, cutting, and part-drawing validators. Malformed runtime structures return structured validation errors rather than uncaught exceptions. Builders remain strict. This is defensive data validation, not manufacturing-feasibility validation or DXF readiness.
