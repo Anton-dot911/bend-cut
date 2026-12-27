@@ -239,3 +239,12 @@ Next increment after review: add geometry-to-drawing integration only after deci
 - This is not yet integrated into `FlatPatternDrawing` and does not serialize DXF.
 
 Next: review topology/edge-case coverage, then design a canonical part drawing model that explicitly combines cutting contours with independently sourced bend features. Do not infer bend locations from perimeter vertices.
+
+
+### Geometry Engine V2 — canonical part drawing composition (PR #31 proposed)
+
+- Compose the validated polygon contour set, cutting-only paths, and independently supplied bend-axis features.
+- Preserve the strict cutting export boundary: only `CUT_OUTER` and `CUT_INNER` belong to cutting geometry; `BEND_AXIS` is a separate drawing layer.
+- Bend axes require explicit line coordinates, direction, angle, and provenance. Never infer their positions from perimeter geometry.
+- Initial scope is a framework-independent data model and validation only. No editor, dimensions, bend-zone generation, DXF serialization, or tooling calibration.
+- Specification: `docs/part-drawing-model.md`.
