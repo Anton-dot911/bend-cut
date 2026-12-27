@@ -44,7 +44,7 @@ export default function FlatPatternCalculator({ thickness, insideRadius, kFactor
             straightSegments: lengths,
             bendAllowances: result.bendAllowances,
             bendAnglesDeg: bends.map(bend => bend.angleDeg),
-            bendDirections: bends.map(() => "unspecified")
+            bendDirections: bends.map(() => "unspecified" as const)
           });
         } catch (error) {
           geometryError = error instanceof Error ? error.message : "Не вдалося побудувати геометрію.";
