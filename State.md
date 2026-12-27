@@ -24,7 +24,8 @@ Bend-Cut is not intended to become a general-purpose CAD system. Keep the focus 
 - PR #23 added the canonical geometry-model specification.
 - PR #24 implemented the framework-independent Geometry Core V1.
 - PR #25 integrated the developed reference path into the tangent-to-tangent calculator.
-- PR #26 added `FlatPatternBlank`, a validated rectangular outer contour with explicit width and square ends.\n- PR #27 added the layered `FlatPatternDrawing` model with `CUT_OUTER` and `BEND_ZONE`.
+- PR #26 added `FlatPatternBlank`, a validated rectangular outer contour with explicit width and square ends.
+- PR #27 added the layered `FlatPatternDrawing` model with `CUT_OUTER` and `BEND_ZONE`.
 - PR #24 merge commit: `fca7d3615b90b4466dcefe44af9a7fe39140b9cc`.
 - Vercel status for the merge commit was verified as `success`.
 
@@ -120,7 +121,8 @@ V1 creates a straight, collinear developed reference path, a rectangular blank c
 - X right, Y up; millimetres only.
 - Developed coordinates lie on Y=0 from X=0 to total flat length.
 - Each bend allowance occupies an explicit interval; its midpoint is the semantic bend station and, under the current provisional assumption, the `BEND_AXIS` coordinate.
-- Bend direction is up/down/unspecified metadata and does not rotate the flattened path.\n- The assumed physical bend axis is a separate `BEND_AXIS` line spanning the blank width at the BA-zone midpoint. This convention is explicit and may be replaced by a process-specific offset later.
+- Bend direction is up/down/unspecified metadata and does not rotate the flattened path.
+- The assumed physical bend axis is a separate `BEND_AXIS` line spanning the blank width at the BA-zone midpoint. This convention is explicit and may be replaced by a process-specific offset later.
 - V1 path is open. No sheet width means no fabricated full-width bend lines or closed cutting perimeter.
 - BA is already included in developed length; do not draw the formed bend arc in the flat developed path.
 - Geometry V1 retains its normalized calculation source arrays. Process-profile fingerprinting and stale-state evaluation are deferred.
