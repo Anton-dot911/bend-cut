@@ -1,4 +1,4 @@
-import { validatePartContourSet } from "./contours";
+import { validatePartContourSet, validatePolygonContour } from "./contours";
 import type { PartContourSet, PolygonContour } from "./contours";
 import type { Point2D } from "./types";
 
@@ -146,9 +146,12 @@ export function validateCuttingGeometry(
 }
 
 function samePath(path: CuttingContourPath, source: PolygonContour): boolean {
-  return path.id === source.id && path.role === source.role && path.closed === true &&
-    path.vertices.length === source.vertices.length &&
+  return !!path && typeof path === "object" &&
+    typeof path.id === "string" && path.id === source.id &&
+    path.role === source.role && path.closed === true &&
+    Array.isArray(path.vertices) && path.vertices.length === source.vertices.length &&
     path.vertices.every((point, index) =>
+      !!point && typeof point === "object" &&
       point.x === source.vertices[index].x && point.y === source.vertices[index].y
     );
 }
