@@ -250,3 +250,25 @@ Checks have not yet been run in this environment. Do not mark tests/build/Vercel
 - Adds focused tests and `docs/cutting-geometry.md`.
 - Not yet integrated into `FlatPatternDrawing`; no DXF serialization, arcs, relief generation, kerf compensation, or CNC toolpaths.
 - Tests/build and Vercel status for this branch must be checked before PR completion. User reviews and merges manually.
+
+
+## 16. PR #30 — cutting-only vector geometry (merged)
+
+- PR #30 merged on 2026-12-27; merge commit: `9ff6d5ea5b3c2a36bd2d53d452c2c349a64228eb`.
+- Vercel combined status for the merge commit: `success`.
+- Added `src/geometry/cutting.ts`: validated contour sets produce one `CUT_OUTER` path and zero or more `CUT_INNER` paths.
+- Cutting geometry contains no bend axes/zones, dimensions, annotations, or construction geometry.
+- Added tests and `docs/cutting-geometry.md`.
+- DXF serialization remains unimplemented.
+
+## 17. PR #31 — canonical part drawing composition (proposed)
+
+**Branch:** `feat/canonical-part-drawing-model`  
+**Status:** implementation prepared; PR not yet created.
+
+- Adds `PartDrawing` to compose the cutting layers with independently supplied `BEND_AXIS` features.
+- Bend axes carry explicit line coordinates, angle, direction, and provenance (`manual` or `process` with source ID).
+- No bend-axis position is inferred from the perimeter, and no cutting layer is generated from bend features.
+- Adds focused tests and `docs/part-drawing-model.md`.
+- No UI/editor, bend-zone generation, dimensions, annotations, DXF, or tooling calibration in this increment.
+- Verification must be performed on the PR head before merge.

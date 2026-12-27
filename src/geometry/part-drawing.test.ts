@@ -1,0 +1,48 @@
+import { describe, expect, it } from "vitest";
+import { buildCuttingGeometry } from "./cutting";
+import { buildPartDrawing, validatePartDrawing } from "./part-drawing";
+import type { BendAxisFeature } from "./part-drawing";
+import type { PartContourSet } from "./contours";
+
+const contours: PartContourSet = {
+  schemaVersion: 1, id: "part-source", unit: "mm",
+  contours: [{
+    id: "outer", role: "outer",
+    vertices: [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 60 }, { x: 0, y: 60 }]
+  }]
+};
+const axis: BendAxisFeature = {
+  id: "axis-1", kind: "bend-axis",
+  start: { x: 20, y: 0 }, end: { x: 20, y: 60 },
+  angleDeg: 90, direction: "down",
+  source: { type: "manual", id: "operator-input-1" }
+};
+
+describe("canonical part drawing", () => {
+  it("composes cutting paths with independently supplied bend axes", () => {
+    const cutting = buildCuttingGeometry(contours);
+    const drawing = buildPartDrawing(contours, cutting, [axis]);
+    expect(drawing.layers.CUT_OUTER.vertices).toEqual(contours.contours[0].vertices);
+    expect(drawing.layers.BEND_AXIS).toEqual([axis]);
+    expect(validatePartDrawing(drawing, contours, cutting).valid).toBe(true);
+  });
+
+  it("does not add bend features when none were supplied", () => {
+    const cutting = buildCuttingGeometry(contours);
+    const drawing = buildPartDrawing(contours, cutting, []);
+    expect(drawing.layers.BEND_AXIS).toEqual([]);
+  });
+
+  it("rejects zero-length bend axes", () => {
+    const cutting = buildCuttingGeometry(contours);
+    expect(() => buildPartDrawing(contours, cutting, [{
+      ...axis, start: { x: 5, y: 5 }, end: { x: 5, y: 5 }
+    }])).toThrow(/invalid geometry or angle/);
+  });
+
+  it("rejects cutting geometry that does not match the source contour set", () => {
+    const cutting = buildCuttingGeometry(contours);
+    const altered = { ...cutting, sourceContourSetId: "other-part" };
+    expect(() => buildPartDrawing(contours, altered, [])).toThrow(/failed validation/);
+  });
+});
