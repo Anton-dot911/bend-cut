@@ -1,5 +1,5 @@
-import { validatePartContourSet } from "./contours";
-import type { PartContourSet } from "./contours";
+import { validatePolygonContour, validatePartContourSet } from "./contours";
+import type { PartContourSet, PolygonContour } from "./contours";
 import { validateCuttingGeometry } from "./cutting";
 import type { CuttingGeometry } from "./cutting";
 import type { Point2D, BendDirection } from "./types";
@@ -23,6 +23,7 @@ export interface PartDrawing {
   id: string;
   unit: "mm";
   sourceContourSetId: string;
+  sourceCuttingGeometryId: string;
   layers: {
     CUT_OUTER: CuttingGeometry["layers"]["CUT_OUTER"];
     CUT_INNER: CuttingGeometry["layers"]["CUT_INNER"];
@@ -35,10 +36,7 @@ export interface PartDrawingValidationResult {
   errors: string[];
 }
 
-/**
- * Composes cutting paths and independently supplied bend-axis features.
- * This function deliberately does not calculate or infer bend coordinates.
- */
+/** Composes cutting paths and independently supplied bend-axis features. */
 export function buildPartDrawing(
   contours: PartContourSet,
   cutting: CuttingGeometry,
@@ -50,10 +48,17 @@ export function buildPartDrawing(
     id: drawingId,
     unit: "mm",
     sourceContourSetId: contours.id,
+    sourceCuttingGeometryId: cutting.id,
     layers: {
-      CUT_OUTER: cutting.layers.CUT_OUTER,
-      CUT_INNER: cutting.layers.CUT_INNER,
-      BEND_AXIS: bendAxes.map((axis) => ({
+      CUT_OUTER: {
+        ...cutting.layers.CUT_OUTER,
+        vertices: cutting.layers.CUT_OUTER.vertices.map(point => ({ ...point }))
+      },
+      CUT_INNER: cutting.layers.CUT_INNER.map(path => ({
+        ...path,
+        vertices: path.vertices.map(point => ({ ...point }))
+      })),
+      BEND_AXIS: bendAxes.map(axis => ({
         ...axis,
         start: { ...axis.start },
         end: { ...axis.end },
@@ -68,28 +73,72 @@ export function buildPartDrawing(
   return result;
 }
 
+/**
+ * Validates the complete structure without throwing for malformed runtime data.
+ * Optional source models enable exact provenance/correspondence checks.
+ */
 export function validatePartDrawing(
   drawing: PartDrawing,
   contours?: PartContourSet,
   cutting?: CuttingGeometry
 ): PartDrawingValidationResult {
   const errors: string[] = [];
+  if (!drawing || typeof drawing !== "object") {
+    return { valid: false, errors: ["Part drawing must be an object"] };
+  }
   if (drawing.schemaVersion !== 1) errors.push("Unsupported part drawing schema version");
   if (drawing.unit !== "mm") errors.push("Unsupported part drawing unit");
-  if (!drawing.id.trim() || !drawing.sourceContourSetId.trim()) errors.push("Drawing and source IDs are required");
+  if (typeof drawing.id !== "string" || !drawing.id.trim()) errors.push("Drawing ID is required");
+  if (typeof drawing.sourceContourSetId !== "string" || !drawing.sourceContourSetId.trim()) {
+    errors.push("Source contour-set ID is required");
+  }
+  if (typeof drawing.sourceCuttingGeometryId !== "string" || !drawing.sourceCuttingGeometryId.trim()) {
+    errors.push("Source cutting-geometry ID is required");
+  }
+  if (!drawing.layers || typeof drawing.layers !== "object") {
+    return { valid: false, errors: [...errors, "Drawing layers are required"] };
+  }
 
-  const axes = drawing.layers?.BEND_AXIS ?? [];
-  const ids = [drawing.id, drawing.sourceContourSetId,
-    drawing.layers?.CUT_OUTER?.id ?? "",
-    ...(drawing.layers?.CUT_INNER ?? []).map(path => path.id)];
+  const outer = drawing.layers.CUT_OUTER;
+  const inner = drawing.layers.CUT_INNER;
+  const axes = drawing.layers.BEND_AXIS;
+  if (!outer || !Array.isArray(inner) || !Array.isArray(axes)) {
+    return { valid: false, errors: [...errors, "CUT_OUTER, CUT_INNER, and BEND_AXIS layers are required"] };
+  }
+
+  const ids = [drawing.id, drawing.sourceContourSetId, drawing.sourceCuttingGeometryId];
+  const validatePath = (
+    path: CuttingGeometry["layers"]["CUT_OUTER"],
+    role: "outer" | "inner",
+    label: string
+  ) => {
+    if (!path || typeof path !== "object") {
+      errors.push(`${label} path is required`);
+      return;
+    }
+    ids.push(typeof path.id === "string" ? path.id : "");
+    if (path.role !== role || path.closed !== true) errors.push(`${label} path has invalid role or closure`);
+    const topology: PolygonContour = { id: path.id, role, vertices: path.vertices };
+    const result = validatePolygonContour(topology);
+    errors.push(...result.errors.map(error => `${label}: ${error}`));
+  };
+  validatePath(outer, "outer", "CUT_OUTER");
+  inner.forEach((path, index) => validatePath(path, "inner", `CUT_INNER path ${index + 1}`));
+
   for (const [index, axis] of axes.entries()) {
-    ids.push(axis.id);
-    if (!axis.id.trim() || axis.kind !== "bend-axis" || !axis.source.id.trim() ||
+    if (!axis || typeof axis !== "object") {
+      errors.push(`BEND_AXIS feature ${index + 1} is invalid`);
+      continue;
+    }
+    ids.push(typeof axis.id === "string" ? axis.id : "");
+    if (typeof axis.id !== "string" || !axis.id.trim() || axis.kind !== "bend-axis" ||
+        !axis.source || typeof axis.source.id !== "string" || !axis.source.id.trim() ||
         !["manual", "process"].includes(axis.source.type)) {
       errors.push(`Bend axis ${index + 1} has invalid identity or provenance`);
     }
-    if (![axis.start.x, axis.start.y, axis.end.x, axis.end.y, axis.angleDeg].every(Number.isFinite) ||
-        (axis.start.x === axis.end.x && axis.start.y === axis.end.y) ||
+    const coordinates = [axis.start?.x, axis.start?.y, axis.end?.x, axis.end?.y, axis.angleDeg];
+    if (!coordinates.every(value => typeof value === "number" && Number.isFinite(value)) ||
+        (axis.start?.x === axis.end?.x && axis.start?.y === axis.end?.y) ||
         axis.angleDeg <= 0 || axis.angleDeg > 180) {
       errors.push(`Bend axis ${index + 1} has invalid geometry or angle`);
     }
@@ -97,7 +146,7 @@ export function validatePartDrawing(
       errors.push(`Bend axis ${index + 1} has invalid direction`);
     }
   }
-  if (ids.some(id => !id.trim()) || new Set(ids).size !== ids.length) {
+  if (ids.some(id => typeof id !== "string" || !id.trim()) || new Set(ids).size !== ids.length) {
     errors.push("Part drawing entity IDs must be non-empty and unique");
   }
 
@@ -106,11 +155,14 @@ export function validatePartDrawing(
     if (drawing.sourceContourSetId !== contours.id) errors.push("Drawing source contour-set ID does not match");
   }
   if (cutting) {
-    if (!validateCuttingGeometry(cutting, contours).valid) errors.push("Supplied cutting geometry is invalid or does not match contours");
-    if (drawing.layers.CUT_OUTER.id !== cutting.layers.CUT_OUTER.id ||
-        JSON.stringify(drawing.layers.CUT_OUTER.vertices) !== JSON.stringify(cutting.layers.CUT_OUTER.vertices) ||
-        drawing.layers.CUT_INNER.length !== cutting.layers.CUT_INNER.length ||
-        drawing.layers.CUT_INNER.some((path, index) =>
+    if (drawing.sourceCuttingGeometryId !== cutting.id) errors.push("Drawing source cutting-geometry ID does not match");
+    if (!validateCuttingGeometry(cutting, contours).valid) {
+      errors.push("Supplied cutting geometry is invalid or does not match contours");
+    }
+    if (outer?.id !== cutting.layers.CUT_OUTER.id ||
+        JSON.stringify(outer?.vertices) !== JSON.stringify(cutting.layers.CUT_OUTER.vertices) ||
+        inner.length !== cutting.layers.CUT_INNER.length ||
+        inner.some((path, index) =>
           path.id !== cutting.layers.CUT_INNER[index]?.id ||
           JSON.stringify(path.vertices) !== JSON.stringify(cutting.layers.CUT_INNER[index]?.vertices))) {
       errors.push("Drawing cutting layers do not match supplied cutting geometry");
