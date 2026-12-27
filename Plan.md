@@ -149,17 +149,6 @@ The current integration preview is deliberately limited to the open collinear de
 
 ### Phase 9 — Mobile drawing editor
 
-After Geometry Engine is stable:
-
-- Generate a 2D flat-pattern drawing from the canonical geometry.
-- Display cutting perimeter and internal cutouts separately from bend lines.
-- Show bend direction/angle and relevant process notes.
-- Add dimensions and annotations with explicit units and placement rules.
-- Keep drawing annotations separate from cutting geometry.
-- Make it possible to review the result on an iPhone.
-
-### Phase 9 — Mobile drawing editor
-
 Implement only the editing capabilities required for the Bend-Cut workflow:
 
 - Touch-friendly pan and zoom.
