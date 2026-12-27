@@ -159,3 +159,16 @@ These tests verify geometry construction, not production manufacturing accuracy.
 - Springback, collisions, bend sequencing, tooling simulation, and manufacturing tolerances.
 
 No production cutting output should be enabled until closed contours, width, end conditions, and cutting-geometry validation are modeled.
+
+
+## 10. Rectangular blank boundary — first extension
+
+The first supported closed cutting boundary is a constant-width rectangle derived from a valid developed path. It is represented by a separate `FlatPatternBlank` model; it does not mutate or replace the open developed reference path.
+
+- Width is an explicit positive finite input in millimetres.
+- End treatment is explicit and currently limited to `square`; unsupported values are rejected.
+- The contour consists of four connected edges in order: (0,0) → (L,0) → (L,W) → (0,W) → (0,0), where L is the developed-path total length and W is the declared blank width.
+- Perimeter is `2 × (L + W)`.
+- The contour validator checks finite coordinates, positive edge lengths, closure/continuity, unique IDs, perimeter consistency, and correspondence to source length and width.
+- This model does not infer holes, slots, reliefs, corner radii, trim allowances, or non-square end treatments. It is a geometric V1 boundary, not yet a manufacturing-certified cutting profile.
+- Bend lines and annotations remain separate entities and are not generated in this increment.

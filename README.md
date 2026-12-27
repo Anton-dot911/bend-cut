@@ -33,9 +33,10 @@ Bend-Cut is not intended to become a general-purpose CAD replacement. Its focus 
 - Deterministic collinear developed reference path built from straight tangent lengths and calculated bend allowances.
 - Explicit bend-allowance intervals and semantic bend stations.
 - Structural validation for coordinates, lengths, topology, continuity, and entity IDs.
+- Initial closed blank contour model for constant-width rectangular blanks with explicitly square ends; kept separate from the developed reference path.
 - The calculator integration displays this reference geometry for the tangent-to-tangent mode; outside-dimension coordinate mapping remains deferred.
 
-This is not a closed cutting contour or a production drawing. Bend stations are not full-width bend lines because sheet width and end conditions are not modeled yet.
+This is not a closed cutting contour or a production drawing. The rectangular blank model uses a declared width and square ends only; it does not yet generate full-width bend lines, reliefs, holes, or non-square edge treatments.
 
 ### Process profiles
 
@@ -72,7 +73,7 @@ Process profiles and tooling records can be exported/imported as versioned JSON 
 
 The following are planned, not current capabilities:
 
-- A complete closed flat-pattern geometry with sheet width, perimeter, holes, and reliefs.
+- General closed flat-pattern geometry with non-rectangular boundaries, holes, slots, reliefs, and edge treatments.
 - Automatic generation of a complete flat-pattern drawing.
 - A mobile 2D drawing editor for reviewing and adjusting geometry.
 - Drawing dimensions, bend lines, bend direction annotations, and drawing metadata.
