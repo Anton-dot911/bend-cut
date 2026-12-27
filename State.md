@@ -207,3 +207,23 @@ DXF is not CNC G-code. CAM software handles toolpaths, kerf compensation, lead-i
 - Bend angle and direction are carried as metadata. Radius is not added because the current geometry source does not provide a per-bend inside-radius value.
 - Cutting geometry remains isolated: future DXF export is exclusively for cutting vectors (outer/inner contours and holes), never bend axes/zones, dimensions, or annotations.
 - The supplied “Дно” drawing is a reference for future geometry validation. The current linear-chain/rectangular-blank model cannot yet reproduce its stepped perimeter, window, holes, and multiple edge bends.
+
+
+## 13. Geometry Engine V2 — current unmerged work
+
+**Branch:** `feat/general-contour-model-v2`  
+**Status:** PR preparation in progress; not merged and not deployed/verified.
+
+Implemented on the feature branch:
+
+- `src/geometry/contours.ts`: `PolygonContour` and `PartContourSet` types plus polygon and part-level validators.
+- Ordered 2D vertices in mm; closing edge is implicit and the first vertex must not be repeated.
+- One outer ring and zero or more inner rings. Both winding directions are accepted and preserved.
+- Validation for finite coordinates, minimum vertices, zero-length edges, non-zero area, self-intersections, unique IDs, strict containment of holes, and hole-hole intersection/overlap/touch/containment.
+- Focused tests in `src/geometry/contours.test.ts`.
+- Design note: `docs/contour-model.md`.
+- Exported through `src/geometry/index.ts`.
+
+Important limitations: this is not connected to `FlatPatternBlank` or `CUT_OUTER`; it supports straight polygon edges only, one outer contour, and no arcs, bend associations, reliefs, drawing editor, or DXF. It validates polygon topology, not manufacturing feasibility. The supplied “Дно” reference has not been digitized or reconstructed.
+
+Checks have not yet been run in this environment. Do not mark tests/build/Vercel as successful until the PR head checks are inspected. User reviews and merges manually.
