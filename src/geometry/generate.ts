@@ -1,6 +1,7 @@
 import {
   GEOMETRY_TOLERANCE,
   type BendDirection,
+  type BendStation,
   type GeometryBuildInput,
   type GeometryDocument,
   type GeometryValidationResult,
@@ -63,7 +64,7 @@ function assertInput(input: GeometryBuildInput): BendDirection[] {
 export function buildDevelopedGeometry(input: GeometryBuildInput): GeometryDocument {
   const directions = assertInput(input);
   const segments: LineSegment[] = [];
-  const bendStations = [];
+  const bendStations: BendStation[] = [];
   let x = 0;
 
   input.straightSegments.forEach((length, index) => {
