@@ -103,7 +103,7 @@ Tooling geometry remains informational; it does not change calculation outputs.
 
 ## 4. Next implementation phase — Geometry Engine
 
-**Status: V1 core implemented in PR #24; calculator integration and reference preview are the current increment (PR #25).**
+**Status: Geometry Core V1 (PR #24) and calculator reference preview (PR #25) are merged. PR #26 adds the first explicit rectangular blank boundary model.**
 
 The developed flat pattern is a straight, collinear path along +X. Bend allowances occupy intervals on that path; bend angles/directions are semantic metadata and do not rotate the flat geometry.
 
@@ -140,6 +140,7 @@ The Geometry Engine must not claim to solve reliefs, arbitrary sheet-metal topol
 The current integration preview is deliberately limited to the open collinear developed reference path. This phase expands it into a drawing model only after the required part boundary data is defined:
 
 - Define sheet width, end conditions, perimeter construction, and supported edge treatments.
+- Implement a separate closed rectangular cutting contour for constant-width blanks with square ends; keep unsupported edge treatments explicit and rejected.
 - Separate the cutting contour from bend zones and drawing annotations.
 - Generate a complete 2D flat-pattern drawing from canonical geometry.
 - Display bend direction/angle and relevant process notes.
