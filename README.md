@@ -27,6 +27,16 @@ Bend-Cut is not intended to become a general-purpose CAD replacement. Its focus 
 - Effective K-factor calculation from measured test-bend data.
 - Explicit calculation conventions, input validation, and documented limitations.
 
+### Geometry core
+
+- Framework-independent TypeScript geometry model for the tangent-to-tangent flat-pattern calculation.
+- Deterministic collinear developed reference path built from straight tangent lengths and calculated bend allowances.
+- Explicit bend-allowance intervals and semantic bend stations.
+- Structural validation for coordinates, lengths, topology, continuity, and entity IDs.
+- The calculator integration displays this reference geometry for the tangent-to-tangent mode; outside-dimension coordinate mapping remains deferred.
+
+This is not a closed cutting contour or a production drawing. Bend stations are not full-width bend lines because sheet width and end conditions are not modeled yet.
+
 ### Process profiles
 
 - Create, edit, select, and delete local process profiles.
@@ -62,7 +72,7 @@ Process profiles and tooling records can be exported/imported as versioned JSON 
 
 The following are planned, not current capabilities:
 
-- A dedicated geometry engine that converts calculation results into exact 2D entities and coordinates.
+- A complete closed flat-pattern geometry with sheet width, perimeter, holes, and reliefs.
 - Automatic generation of a complete flat-pattern drawing.
 - A mobile 2D drawing editor for reviewing and adjusting geometry.
 - Drawing dimensions, bend lines, bend direction annotations, and drawing metadata.
@@ -70,7 +80,7 @@ The following are planned, not current capabilities:
 - DXF geometry validation for cutting workflows.
 - A finished/bent-part drawing generated from the same canonical part model.
 
-Do not describe the current schematic as a production drawing. The current multi-bend view is illustrative and the calculation core returns developed lengths; it does not yet generate a complete manufacturing drawing.
+Do not describe the current schematic as a production drawing. The developed reference path is now generated from tangent-mode calculation results, but it is not a complete manufacturing drawing. The separate formed-profile schematic remains illustrative.
 
 ## Target drawing outputs
 
