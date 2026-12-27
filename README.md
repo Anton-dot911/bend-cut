@@ -162,6 +162,7 @@ These are project scripts, not a claim that tests or build have passed on the cu
 - [Contour model](./docs/contour-model.md)
 - [Cutting geometry](./docs/cutting-geometry.md)
 - [Part drawing model](./docs/part-drawing-model.md)
+- [Bend-feature association specification](./docs/bend-feature-association.md) — proposed design contract, not implemented functionality
 
 ## Geometry Engine V2 — polygon contours and part drawing
 
@@ -170,3 +171,8 @@ The framework-independent polygon contour model represents one outer perimeter a
 Cutting geometry contains only outer/inner cutting paths. The canonical `PartDrawing` composes these with independently supplied `BEND_AXIS` features carrying explicit provenance. Bend-axis coordinates are never inferred from perimeter edges or vertices.
 
 Runtime validation hardening (PR #33) extends defensive checks across contour, cutting, and part-drawing validators. Malformed runtime structures return structured validation errors rather than uncaught exceptions. Builders remain strict. This is defensive data validation, not manufacturing-feasibility validation or DXF readiness.
+
+
+## Bend-feature association design
+
+A proposed domain model and validation contract is documented in [Bend-feature association](./docs/bend-feature-association.md). It recommends explicit bend-axis coordinates tied to a specific contour geometry revision, source/provenance tracking, and stale-state detection. This is a design proposal only; the current application does not yet implement this association model.
