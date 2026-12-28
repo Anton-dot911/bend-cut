@@ -53,14 +53,15 @@ export function validateAnalyticCurve(curve: AnalyticCurve): CurveValidationResu
   if (typeof curve.id !== "string" || !curve.id.trim()) errors.push("Analytic curve ID is required");
   if (!finitePoint(curve.center)) errors.push("Curve center must contain finite coordinates");
   if (!Number.isFinite(curve.radius) || curve.radius <= 0) errors.push("Curve radius must be finite and positive");
-  if (curve.kind === "circle") return { valid: errors.length === 0, errors };
-  if (curve.kind !== "arc") return { valid: false, errors: [...errors, "Unsupported analytic curve kind"] };
+  const raw = curve as unknown as Record<string, unknown>;
+  if (raw.kind === "circle") return { valid: errors.length === 0, errors };
+  if (raw.kind !== "arc") return { valid: false, errors: [...errors, "Unsupported analytic curve kind"] };
   if (!Number.isFinite(curve.startAngleDeg) || !Number.isFinite(curve.endAngleDeg)) {
     errors.push("Arc angles must be finite");
   } else if (arcSweepDegrees(curve) <= EPSILON) {
     errors.push("Arc sweep must be greater than zero; use a circle for a full 360-degree contour");
   }
-  if (curve.direction !== "cw" && curve.direction !== "ccw") errors.push("Arc direction must be cw or ccw");
+  if (raw.direction !== "cw" && raw.direction !== "ccw") errors.push("Arc direction must be cw or ccw");
   return { valid: errors.length === 0, errors };
 }
 function pointLocation(p: Point2D, ring: Point2D[]): "inside" | "outside" | "boundary" {
