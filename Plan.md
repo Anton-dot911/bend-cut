@@ -1,6 +1,6 @@
 # Bend-Cut — Product and Implementation Plan
 
-**Planning baseline:** 2026-12-28  
+**Planning baseline:** 2026-12-29  
 **Repository:** `Anton-dot911/bend-cut`
 
 ## 1. Product goal
@@ -45,7 +45,6 @@ The user must be able to work on iPhone/tablet, save locally, and continue on de
 - [ ] Add analytic circle/arc contour entities before supporting exact circular holes and rounded geometry.
 - Add manual corrections and stale-derived-geometry detection.
 - Add representative engineering test cases.
-- [ ] Add analytic circle/arc contour entities before supporting exact circular holes and rounded geometry.
 
 ### Phase C — 2D drawing editor
 - Mobile pan, zoom, selection, and inspection.
