@@ -7,3 +7,4 @@ export * from "./contours";
 export * from "./cutting";
 export * from "./part-drawing";
 export * from "./document";
+export * from "./rectangular-part";

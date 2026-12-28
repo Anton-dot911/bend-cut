@@ -18,6 +18,7 @@ The user must be able to work on iPhone/tablet, save locally, and continue on de
 - Geometry Engine V2: validated polygon contours, cutting-only paths, and explicit bend-axis features.
 - Canonical Drawing Document V1: mm units, versioned contour and cutting payloads, separate drawing-only bend lines, dimensions, and notes.
 - Drawing Document Persistence V1: dedicated IndexedDB database, validated CRUD repository, clone isolation, and explicit rejection of unsupported/corrupted documents.
+- Rectangular blank conversion V1: maps the existing rectangular blank to canonical polygon geometry; supports multiple non-overlapping rectangular inner openings and validates their containment.
 
 ## 3. Canonical document contract
 `DrawingDocument` is the shared data boundary for editor, preview, persistence, and export.
@@ -34,13 +35,15 @@ The user must be able to work on iPhone/tablet, save locally, and continue on de
 - [x] Audit existing contour, cutting, and part-drawing modules.
 - [x] Introduce a canonical document and validation boundary.
 - [x] Add local persistence with validation and schema-version rejection.
-- [ ] Connect calculator flat-pattern output to supported contour generation.
+- [x] Convert rectangular blank output into canonical drawing documents with rectangular inner openings.
+- [ ] Connect interactive calculator state to the geometry generation workflow.
 
 ### Phase B — Flat-pattern geometry
 - Define a bounded set of supported shapes and edge conditions.
 - Map calculation results to deterministic coordinates.
 - Add manual corrections and stale-derived-geometry detection.
 - Add representative engineering test cases.
+- [ ] Add analytic circle/arc contour entities before supporting exact circular holes and rounded geometry.
 
 ### Phase C — 2D drawing editor
 - Mobile pan, zoom, selection, and inspection.
