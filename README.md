@@ -16,8 +16,10 @@ The immediate focus is drawing and cutting, not a full technological bend-operat
 - Geometry Engine V1: developed reference path, bend stations, and rectangular blank boundary.
 - Geometry Engine V2: validated polygon contours, cutting-only geometry, and part drawing composition.
 - Canonical Drawing Document V1: versioned mm-based document with validated contours, separate cutting payload, bend lines, dimensions, and notes.
-- Drawing Document Persistence V1: validated local IndexedDB save, read, list, and delete using a dedicated database.\n- Saved Drawing Documents V1: user-facing local document list, open/reload, delete, and polygon contour preview.
+- Drawing Document Persistence V1: validated local IndexedDB save, read, list, and delete using a dedicated database.
+- Saved Drawing Documents V1: user-facing local document list, open/reload, delete, and polygon contour preview.
 - Rectangular blank conversion V1: converts an existing rectangular blank to a canonical drawing document and supports validated rectangular through-openings.
+- Analytic curve foundation V1: exact circle/arc primitives, directional arc sweep and length calculations, display-only arc tessellation, and exact circular-hole containment/overlap validation. These primitives are not yet part of persisted drawing documents or cutting export.
 - Calculator-to-document workflow V1: converts tangent-to-tangent calculator geometry into a square-ended, constant-width rectangular blank and saves a canonical drawing document locally through IndexedDB.
 
 Rectangular opening geometry is polygonal. Circular holes are not approximated; analytic circle/arc support is required before they can be represented accurately.
@@ -40,6 +42,7 @@ Relevant project documents:
 - [State](./State.md)
 - [Drawing document model](./docs/drawing-document-model.md)
 - [Drawing document persistence](./docs/drawing-document-persistence.md)
+- [Analytic curve geometry](./docs/analytic-curves.md)
 - [Geometry model](./docs/geometry-model.md)
 - [Contour model](./docs/contour-model.md)
 - [Cutting geometry](./docs/cutting-geometry.md)
