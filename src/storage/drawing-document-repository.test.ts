@@ -1,0 +1,66 @@
+import { describe, expect, it } from "vitest";
+import { buildDrawingDocument } from "../geometry/document";
+import type { DrawingDocument } from "../geometry/document";
+import type { PartContourSet } from "../geometry/contours";
+import { createDrawingDocumentRepository, type DrawingDocumentStorage } from "./drawing-document-repository";
+
+const contour: PartContourSet = {
+  schemaVersion: 1, id: "part-1", unit: "mm",
+  contours: [{ id: "outer-1", role: "outer", vertices: [
+    { x: 0, y: 0 }, { x: 80, y: 0 }, { x: 80, y: 40 }, { x: 0, y: 40 }
+  ] }]
+};
+function memoryStorage(): DrawingDocumentStorage {
+  const records = new Map<string, unknown>();
+  return {
+    async list() { return [...records.values()].map(value => structuredClone(value)); },
+    async get(id) { const value = records.get(id); return value === undefined ? undefined : structuredClone(value); },
+    async put(document) { records.set(document.id, structuredClone(document)); },
+    async delete(id) { records.delete(id); }
+  };
+}
+const makeDocument = (id: string): DrawingDocument => buildDrawingDocument(contour, [], id);
+
+describe("drawing document repository", () => {
+  it("saves, lists, and reopens a valid document", async () => {
+    const repository = createDrawingDocumentRepository(memoryStorage()), document = makeDocument("doc-b");
+    await repository.save(document);
+    expect(await repository.get("doc-b")).toEqual(document);
+    expect((await repository.list()).map(item => item.id)).toEqual(["doc-b"]);
+  });
+  it("isolates stored records from caller mutations", async () => {
+    const repository = createDrawingDocumentRepository(memoryStorage()), document = makeDocument("doc-copy");
+    await repository.save(document);
+    document.contourSet.contours[0].vertices[0].x = 500;
+    expect((await repository.get("doc-copy"))?.contourSet.contours[0].vertices[0].x).toBe(0);
+    const reopened = await repository.get("doc-copy");
+    if (!reopened) throw new Error("Expected stored document");
+    reopened.contourSet.contours[0].vertices[0].x = 900;
+    expect((await repository.get("doc-copy"))?.contourSet.contours[0].vertices[0].x).toBe(0);
+  });
+  it("rejects invalid documents before writing", async () => {
+    const repository = createDrawingDocumentRepository(memoryStorage()), invalid = makeDocument("doc-invalid");
+    invalid.contourSet.contours[0].vertices[1].x = 0;
+    await expect(repository.save(invalid)).rejects.toThrow("Cannot save invalid drawing document");
+    expect(await repository.list()).toEqual([]);
+  });
+  it("rejects corrupted persisted records and unsupported schemas", async () => {
+    const storage = memoryStorage(), repository = createDrawingDocumentRepository(storage), invalid = makeDocument("doc-corrupt");
+    invalid.schemaVersion = 2 as 1;
+    await storage.put(invalid);
+    await expect(repository.get("doc-corrupt")).rejects.toThrow("Unsupported drawing document schema version");
+    await expect(repository.list()).rejects.toThrow("Unsupported drawing document schema version");
+  });
+  it("returns undefined for missing records and deletes existing records", async () => {
+    const repository = createDrawingDocumentRepository(memoryStorage());
+    expect(await repository.get("missing")).toBeUndefined();
+    await repository.save(makeDocument("doc-delete"));
+    await repository.delete("doc-delete");
+    expect(await repository.get("doc-delete")).toBeUndefined();
+  });
+  it("rejects blank identifiers", async () => {
+    const repository = createDrawingDocumentRepository(memoryStorage());
+    await expect(repository.get(" ")).rejects.toThrow("ID is required");
+    await expect(repository.delete(" ")).rejects.toThrow("ID is required");
+  });
+});

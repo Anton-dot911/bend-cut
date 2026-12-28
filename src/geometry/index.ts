@@ -6,3 +6,4 @@ export * from "./drawing";
 export * from "./contours";
 export * from "./cutting";
 export * from "./part-drawing";
+export * from "./document";
