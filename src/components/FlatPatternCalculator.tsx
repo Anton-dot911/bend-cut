@@ -2,7 +2,8 @@ import { useMemo, useState } from "react";
 import type { BendInput } from "../core/bend";
 import { calculateFlatPattern } from "../core/flat-pattern";
 import { calculateFlatPatternFromOutsideDimensions } from "../core/outside-dimensions";
-import { buildDevelopedGeometry } from "../geometry";
+import { buildDevelopedGeometry, buildCalculatorDrawingDocument } from "../geometry";
+import { createIndexedDbDrawingDocumentRepository } from "../storage/drawing-document-repository";
 import type { GeometryDocument } from "../geometry/types";
 import DevelopedGeometryPreview from "./DevelopedGeometryPreview";
 
@@ -13,6 +14,8 @@ export default function FlatPatternCalculator({ thickness, insideRadius, kFactor
   const [mode, setMode] = useState<DimensionMode>("tangent");
   const [dimensions, setDimensions] = useState<string[]>(["40", "60"]);
   const [angles, setAngles] = useState<string[]>(["90"]);
+  const [blankWidth, setBlankWidth] = useState("40");
+  const [documentSaveState, setDocumentSaveState] = useState<{ status: "idle" | "saving" | "saved" | "error"; message: string }>({ status: "idle", message: "" });
 
   function setBendCount(value: number) {
     const count = Math.max(0, Math.min(12, Math.floor(value)));
@@ -58,6 +61,32 @@ export default function FlatPatternCalculator({ thickness, insideRadius, kFactor
     }
   }, [dimensions, angles, mode, thickness, insideRadius, kFactor]);
 
+  async function saveDrawingDocument() {
+    if (!calculation.geometry || calculation.error) return;
+    setDocumentSaveState({ status: "saving", message: "Збереження документа…" });
+    try {
+      const makeId = () => globalThis.crypto?.randomUUID?.() ??
+        `drawing-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const documentId = makeId();
+      const document = buildCalculatorDrawingDocument({
+        developedGeometry: calculation.geometry,
+        width: Number(blankWidth),
+        blankId: `${documentId}:blank`,
+        documentId
+      });
+      await createIndexedDbDrawingDocumentRepository().save(document);
+      setDocumentSaveState({
+        status: "saved",
+        message: `Документ ${document.id} збережено локально. Контур різання: 1 зовнішній, 0 внутрішніх.`
+      });
+    } catch (error) {
+      setDocumentSaveState({
+        status: "error",
+        message: error instanceof Error ? error.message : "Не вдалося зберегти документ."
+      });
+    }
+  }
+
   const diagramPoints = useMemo(() => {
     const lengths = dimensions.map(value => Math.max(12, Number(value) || 12));
     let x = 0, y = 0, direction = 0;
@@ -86,6 +115,7 @@ export default function FlatPatternCalculator({ thickness, insideRadius, kFactor
     <div className="pattern-controls">
       <label className="form-field bend-count"><span>Кількість згинів</span><input type="number" min="0" max="12" step="1" value={angles.length} onChange={event => setBendCount(Number(event.target.value))}/></label>
       <div className="process-summary"><span>Параметри згину</span><strong>t = {thickness} мм · R = {insideRadius} мм · K = {kFactor}</strong><small>Використовуються поточні параметри калькулятора.</small></div>
+      <label className="form-field bend-count"><span>Ширина заготовки</span><input type="number" min="0.01" step="0.1" value={blankWidth} onChange={event => { setBlankWidth(event.target.value); setDocumentSaveState({ status: "idle", message: "" }); }}/></label>
     </div>
     <div className="pattern-grid">
       <div className="pattern-inputs">
@@ -119,6 +149,14 @@ export default function FlatPatternCalculator({ thickness, insideRadius, kFactor
           {calculation.deductions.map((value, index) => <small key={index}>BD згину {index + 1}: {value.toFixed(3)} мм</small>)}
         </>}
       </div>
+    </div>}
+    {mode === "tangent" && <div className="document-save-panel">
+      <button className="primary-button" type="button" onClick={() => void saveDrawingDocument()}
+        disabled={!calculation.geometry || !!calculation.error || !Number.isFinite(Number(blankWidth)) || Number(blankWidth) <= 0 || documentSaveState.status === "saving"}>
+        {documentSaveState.status === "saving" ? "Збереження…" : "Створити та зберегти креслення"}
+      </button>
+      <p className="caption">Буде створено прямокутну заготовку з квадратними торцями на основі довжини розгортки та заданої ширини. Отвори, вирізи й розвантаження згинів не додаються автоматично.</p>
+      {documentSaveState.message && <div className={documentSaveState.status === "error" ? "alert error-box" : "active-profile"} role="status">{documentSaveState.message}</div>}
     </div>}
     <p className="caption">Результат для лінійного ланцюга. Не враховує припуски на обрізання, розвантажувальні вирізи, пружинення, зіткнення інструмента та виробничі допуски. Перевірте параметри тестовим згином.</p>
   </section>;
