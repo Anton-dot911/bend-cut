@@ -62,7 +62,9 @@ describe("canonical drawing document", () => {
     const document = buildDrawingDocument(source, entities, "doc-6");
     document.contourSet.contours[0].vertices[0].x = 999;
     expect(source.contours[0].vertices[0].x).toBe(0);
-    document.drawingEntities[0].start.x = 999;
+    const firstEntity = document.drawingEntities[0];
+    if (firstEntity.kind !== "bend-line") throw new Error("Expected first entity to be a bend line");
+    firstEntity.start.x = 999;
     expect(entities[0].kind === "bend-line" && entities[0].start.x).toBe(30);
   });
 });
