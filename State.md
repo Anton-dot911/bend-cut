@@ -24,16 +24,18 @@ A full technological bend-operation model is deferred.
 - Existing `PartDrawing` model with separately supplied bend-axis features.
 - Canonical Drawing Document V1 (`src/geometry/document.ts`): versioned mm-based document, validated contour and cutting payloads, separate explicit drawing-only bend lines, dimensions, and notes.
 - Drawing Document Persistence V1 (`src/storage/drawing-document-repository.ts`): dedicated IndexedDB database `bend-cut-drawing-documents`; save/upsert, get, list, delete; validation before write and after read; clone isolation; rejects corrupted records and unsupported document schema versions.
+- Rectangular blank conversion V1 (`src/geometry/rectangular-part.ts`): maps an existing rectangular blank to canonical contours and document; supports rectangular inner through-openings with topology validation.
 
-Persistence is not connected to UI. There is no drawing document browser/editor yet.
-
-## 3. Important invariant
-The cutting payload contains only validated outer/inner contours, including holes and cutouts. Bend lines, dimensions, notes, text, centerlines, and construction geometry are excluded from cutting geometry and must never enter cutting DXF.
+## 3. Important invariants
+- Cutting payload contains only validated outer/inner contours, including holes and cutouts.
+- Bend lines, dimensions, notes, text, centerlines, and construction geometry are excluded from cutting geometry.
+- Circular holes are not approximated as polygons; exact circle/arc entities are not yet supported.
 
 ## 4. Not implemented
+- Exact circular holes and arcs (requires analytic curve model).
 - User-facing drawing document create/open/list/delete screen.
-- General production flat-pattern generation with reliefs, holes, cutouts, and bend-aware edge treatment.
-- Automatic mapping of calculator output to arbitrary 2D contour coordinates.
+- General production flat-pattern generation with bend reliefs and bend-aware edge treatment.
+- Automatic mapping of interactive calculator state to contour coordinates.
 - Mobile 2D drawing editor, rendering, selection, pan/zoom, numeric editing, undo/redo.
 - DXF export and external AutoCAD/CAM validation.
 - Finished/bent-part drawing.
@@ -41,8 +43,8 @@ The cutting payload contains only validated outer/inner contours, including hole
 - Cloud sync and drawing-document backup/export.
 
 ## 5. Next development sequence
-1. Define and implement the first supported flat-pattern generation cases.
-2. Connect calculator output to deterministic contour generation.
+1. Add analytic circle/arc entities and exact circular-hole support.
+2. Connect interactive calculator state to deterministic geometry generation.
 3. Build a mobile 2D editor and SVG preview over the canonical document.
 4. Add drawing tools and numeric editing, then connect local save/reopen.
 5. Implement cutting-only DXF export and verify in AutoCAD/CAM.
@@ -51,7 +53,7 @@ The cutting payload contains only validated outer/inner contours, including hole
 ## 6. Engineering conventions and safeguards
 - Units are mm; contour closure is implicit.
 - Polygon coordinates are preserved without normalization or silent repair.
-- Bend lines are explicit drawing-only entities with manual provenance; never infer from contour edges or BA midpoint.
+- Bend lines are explicit drawing-only entities with manual provenance; never inferred from contour edges or BA midpoint.
 - Cutting export may consume only validated `cuttingGeometry`.
 - DXF is not G-code.
 - Local browser data is not cloud-synchronized or automatically backed up.
