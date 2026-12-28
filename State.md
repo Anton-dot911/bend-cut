@@ -35,10 +35,10 @@ A full technological bend-operation model is deferred.
 
 ## 4. Not implemented
 - Exact circular holes and arcs (requires analytic curve model).
-- User-facing drawing document create/open/list/delete screen.
+- [x] User-facing saved-document list/open/delete panel with basic contour preview.\n- Preview currently renders polygon contours only; dimensions, notes, and bend lines are not rendered.
 - General production flat-pattern generation with bend reliefs and bend-aware edge treatment.
 - Automatic mapping of outside-dimension calculator mode to contour coordinates.
-- User-facing saved-document list/open screen; the current calculator can save documents but cannot browse or reopen them.
+
 - Mobile 2D drawing editor, rendering, selection, pan/zoom, numeric editing, undo/redo.
 - DXF export and external AutoCAD/CAM validation.
 - Finished/bent-part drawing.
