@@ -47,6 +47,7 @@ The user must be able to work on iPhone/tablet, save locally, and continue on de
 - Add representative engineering test cases.
 
 ### Phase C — 2D drawing editor
+- [x] Add a basic saved-document polygon contour preview; drawing annotations remain pending.
 - Mobile pan, zoom, selection, and inspection.
 - Numeric coordinate/dimension editing.
 - Drawing dimensions, notes, and explicitly entered bend lines.
