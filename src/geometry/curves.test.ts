@@ -58,7 +58,7 @@ describe("exact circular through-hole validation",()=>{
       {id:"h2",kind:"circle-hole" as const,center:{x:30,y:20},radius:5}
     ];
     expect(validateCircularHoleSet(holeSet(holes)).valid).toBe(false);
-    expect(validateCircularHoleSet(holeSet(holes.map((h,index)=>({...h,center:{...h.center,x:h.center.x-(index===1?1:0)}}))).valid).toBe(false);
+    expect(validateCircularHoleSet(holeSet(holes.map((h,index)=>({...h,center:{...h.center,x:h.center.x-(index===1?1:0)}})))).valid).toBe(false);
   });
   it("rejects duplicate IDs and malformed runtime data without throwing",()=>{
     expect(validateCircularHoleSet(holeSet([{id:"outer",kind:"circle-hole",center:{x:20,y:20},radius:5}])).valid).toBe(false);
