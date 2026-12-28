@@ -1,4 +1,5 @@
 import type { Point2D } from "./types";
+import { validatePolygonContour } from "./contours";
 import type { PolygonContour } from "./contours";
 
 export interface CircleCurve { id: string; kind: "circle"; center: Point2D; radius: number }
@@ -88,9 +89,12 @@ export function validateCircularHoleSet(set: CircularHoleSet): CurveValidationRe
   if (set.schemaVersion!==1) errors.push("Unsupported circular hole-set schema version");
   if (typeof set.id!=="string" || !set.id.trim()) errors.push("Circular hole-set ID is required");
   if (set.unit!=="mm") errors.push("Circular hole-set unit must be mm");
-  if (!set.outer || set.outer.role!=="outer" || !Array.isArray(set.outer.vertices) ||
-      set.outer.vertices.length<3 || !set.outer.vertices.every(finitePoint)) {
+  if (!set.outer || set.outer.role!=="outer") {
     return {valid:false,errors:[...errors,"A valid polygonal outer contour is required"]};
+  }
+  const outerValidation = validatePolygonContour(set.outer);
+  if (!outerValidation.valid) {
+    return {valid:false,errors:[...errors,...outerValidation.errors.map(error => `Outer contour: ${error}`)]};
   }
   if (!Array.isArray(set.holes)) return {valid:false,errors:[...errors,"Circular holes must be an array"]};
   const ids=[set.id,set.outer.id];
