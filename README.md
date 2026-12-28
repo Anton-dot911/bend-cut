@@ -18,10 +18,11 @@ The immediate focus is drawing and cutting, not a full technological bend-operat
 - Canonical Drawing Document V1: versioned mm-based document with validated contours, separate cutting payload, bend lines, dimensions, and notes.
 - Drawing Document Persistence V1: validated local IndexedDB save, read, list, and delete using a dedicated database.
 - Rectangular blank conversion V1: converts an existing rectangular blank to a canonical drawing document and supports validated rectangular through-openings.
+- Calculator-to-document workflow V1: converts tangent-to-tangent calculator geometry into a square-ended, constant-width rectangular blank and saves a canonical drawing document locally through IndexedDB.
 
 Rectangular opening geometry is polygonal. Circular holes are not approximated; analytic circle/arc support is required before they can be represented accurately.
 
-Persistence and geometry generation are data foundations; they are not yet connected to a drawing editor or user-facing document manager. Local persistence does not provide cloud sync or backup.
+The calculator can now create and save a basic rectangular blank document in local IndexedDB. This is not yet a drawing editor or document manager: saved documents cannot yet be browsed/opened in the UI. The generated rectangle has square ends and does not infer holes, reliefs, bend lines, or dimensions. Local persistence does not provide cloud sync or backup.
 
 ## Cutting DXF invariant
 Cutting DXF must contain only validated outer and inner cutting contours, including holes and cutouts. Bend lines, dimensions, text, notes, centerlines, and construction geometry must never enter the cutting export.
