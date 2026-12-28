@@ -29,10 +29,10 @@ export default function DrawingDocumentsPanel() {
   const [selected, setSelected] = useState<DrawingDocument | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const repository = useMemo(() => {
+  const [repository] = useState(() => {
     try { return createIndexedDbDrawingDocumentRepository(); }
-    catch (cause) { setError(cause instanceof Error ? cause.message : "IndexedDB недоступна"); return null; }
-  }, []);
+    catch { return null; }
+  });
 
   async function refresh(preferredId?: string) {
     if (!repository) return;
@@ -49,7 +49,10 @@ export default function DrawingDocumentsPanel() {
     } finally { setLoading(false); }
   }
 
-  useEffect(() => { void refresh(); }, [repository]);
+  useEffect(() => {
+    if (!repository) { setError("IndexedDB недоступна в цьому середовищі"); setLoading(false); return; }
+    void refresh();
+  }, [repository]);
 
   async function openDocument(id: string) {
     if (!repository) return;
