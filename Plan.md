@@ -42,7 +42,8 @@ The user must be able to work on iPhone/tablet, save locally, and continue on de
 ### Phase B — Flat-pattern geometry
 - Define a bounded set of supported shapes and edge conditions.
 - [x] Map tangent-to-tangent calculation results to a constant-width rectangular blank with explicit square ends.
-- [ ] Add analytic circle/arc contour entities before supporting exact circular holes and rounded geometry.
+- [x] Implement exact circle/arc primitives and standalone circular-hole validation.
+- [ ] Integrate analytic curves into versioned drawing documents, persistence, preview, and cutting geometry without approximating circles as polygons.
 - Add manual corrections and stale-derived-geometry detection.
 - Add representative engineering test cases.
 
