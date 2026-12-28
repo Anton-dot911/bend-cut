@@ -9,3 +9,4 @@ export * from "./part-drawing";
 export * from "./document";
 export * from "./rectangular-part";
 export * from "./calculator-document";
+export * from "./curves";
