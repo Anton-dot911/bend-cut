@@ -1,6 +1,6 @@
 # Bend-Cut — Project State / Handoff
 
-**Last updated:** 2026-12-28  
+**Last updated:** 2026-12-29  
 **Repository:** `Anton-dot911/bend-cut`  
 **Default branch:** `main`  
 **Production URL:** https://bend-cut.vercel.app/
