@@ -35,6 +35,7 @@ export function pointOnCircle(center: Point2D, radius: number, angleDeg: number)
 }
 /** Tessellation is for screen preview only; never use it as manufacturing geometry. */
 export function sampleArcForPreview(arc: ArcCurve, maxStepDeg = 5): Point2D[] {
+  if (!validateAnalyticCurve(arc).valid) throw new Error("Cannot preview an invalid analytic arc");
   if (!Number.isFinite(maxStepDeg) || maxStepDeg <= 0 || maxStepDeg > 180) {
     throw new Error("Preview angular step must be greater than 0 and at most 180 degrees");
   }
