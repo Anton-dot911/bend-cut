@@ -21,12 +21,15 @@ export default function FlatPatternCalculator({ thickness, insideRadius, kFactor
     const count = Math.max(0, Math.min(12, Math.floor(value)));
     setAngles(current => Array.from({ length: count }, (_, i) => current[i] ?? "90"));
     setDimensions(current => Array.from({ length: count + 1 }, (_, i) => current[i] ?? "40"));
+    setDocumentSaveState({ status: "idle", message: "" });
   }
   function updateDimension(index: number, value: string) {
     setDimensions(current => current.map((item, i) => i === index ? value : item));
+    setDocumentSaveState({ status: "idle", message: "" });
   }
   function updateAngle(index: number, value: string) {
     setAngles(current => current.map((item, i) => i === index ? value : item));
+    setDocumentSaveState({ status: "idle", message: "" });
   }
 
   const calculation = useMemo(() => {
@@ -109,8 +112,8 @@ export default function FlatPatternCalculator({ thickness, insideRadius, kFactor
     <div className="section-heading"><div><p className="eyebrow">РОЗГОРТКА ДЕТАЛІ</p><h2>Багатозгинний розрахунок</h2></div><span className="mode-badge">V1</span></div>
     <p className="section-help">Оберіть тип розмірів. Два режими використовують різні геометричні конвенції — змішувати їх не можна.</p>
     <div className="dimension-mode" role="group" aria-label="Конвенція розмірів">
-      <label><input type="radio" name="dimension-mode" checked={mode === "tangent"} onChange={() => setMode("tangent")}/><span><strong>Між точками дотику</strong><small>Довжини прямих ділянок між дотичними</small></span></label>
-      <label><input type="radio" name="dimension-mode" checked={mode === "outside"} onChange={() => setMode("outside")}/><span><strong>Зовнішні розміри полиць</strong><small>До теоретичних гострих перетинів</small></span></label>
+      <label><input type="radio" name="dimension-mode" checked={mode === "tangent"} onChange={() => { setMode("tangent"); setDocumentSaveState({ status: "idle", message: "" }); }}/><span><strong>Між точками дотику</strong><small>Довжини прямих ділянок між дотичними</small></span></label>
+      <label><input type="radio" name="dimension-mode" checked={mode === "outside"} onChange={() => { setMode("outside"); setDocumentSaveState({ status: "idle", message: "" }); }}/><span><strong>Зовнішні розміри полиць</strong><small>До теоретичних гострих перетинів</small></span></label>
     </div>
     <div className="pattern-controls">
       <label className="form-field bend-count"><span>Кількість згинів</span><input type="number" min="0" max="12" step="1" value={angles.length} onChange={event => setBendCount(Number(event.target.value))}/></label>
@@ -153,7 +156,7 @@ export default function FlatPatternCalculator({ thickness, insideRadius, kFactor
     {mode === "tangent" && <div className="document-save-panel">
       <button className="primary-button" type="button" onClick={() => void saveDrawingDocument()}
         disabled={!calculation.geometry || !!calculation.error || !Number.isFinite(Number(blankWidth)) || Number(blankWidth) <= 0 || documentSaveState.status === "saving"}>
-        {documentSaveState.status === "saving" ? "Збереження…" : "Створити та зберегти креслення"}
+        {documentSaveState.status === "saving" ? "Збереження…" : "Створити та зберегти документ розгортки"}
       </button>
       <p className="caption">Буде створено прямокутну заготовку з квадратними торцями на основі довжини розгортки та заданої ширини. Отвори, вирізи й розвантаження згинів не додаються автоматично.</p>
       {documentSaveState.message && <div className={documentSaveState.status === "error" ? "alert error-box" : "active-profile"} role="status">{documentSaveState.message}</div>}
