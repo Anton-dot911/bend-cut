@@ -1,35 +1,41 @@
 # Bend-Cut — Product and Implementation Plan
 
-**Planning baseline:** 2026-12-22  
+**Planning baseline:** 2026-12-28  
 **Repository:** `Anton-dot911/bend-cut`
 
-## 1. Product direction
+## 1. Immediate product goal
 
-Bend-Cut is a mobile engineering assistant whose primary job is to calculate the parameters required for sheet-metal flat patterns and create finished flat-pattern drawings.
+Build a practical mobile-first 2D engineering workflow for sheet-metal parts:
 
-The main user scenario is mobile-first: create or calculate a part on an iPhone/tablet while travelling, save it locally, and continue the work later on a desktop computer in AutoCAD or CAM software.
+`Part geometry → Flat pattern → Technical drawing → Cutting DXF → AutoCAD / CAM`
 
-Bend-Cut is not a general-purpose CAD system. Prioritize a reliable workflow:
+The immediate scope is:
+1. Create and edit part contours and openings.
+2. Generate and adjust flat-pattern geometry.
+3. Create technical drawings with dimensions and the minimum bend-line information needed for the drawing.
+4. Export validated cutting-only DXF.
+5. Verify exported files in the target AutoCAD/CAM workflow.
 
-`Part inputs → Calculation → Canonical geometry → Drawing → DXF → AutoCAD / CAM`
+The user must be able to work on an iPhone/tablet, save locally, and continue later on a desktop.
+
+A full technological bend-operation model is explicitly deferred. It is not a prerequisite for delivering the current drawing and cutting workflow.
 
 ## 2. Product and engineering constraints
 
-1. Deterministic calculation logic remains the numerical source of truth and is independently testable.
+1. Deterministic calculation logic remains the numerical source of truth.
 2. Never infer or silently insert production parameters.
-3. Clearly distinguish input, calculated, reference, assumed, and calibrated values.
-4. Preserve explicit dimension conventions and units.
-5. Generate every drawing/export from one canonical geometry model.
+3. Distinguish input, calculated, reference, assumed, and calibrated values.
+4. Preserve explicit units and dimension conventions.
+5. Use a canonical geometry model as the source for drawing views and exports.
 6. Keep geometry independent of UI rendering and DXF serialization.
 7. Keep cutting geometry separate from bend lines, dimensions, text, and construction geometry.
 8. Preserve existing local records, stable IDs, and process-profile behavior.
-9. Offline/local storage must not be described as cloud synchronization or backup.
-10. Deliver small, reviewable increments through PRs. The repository owner reviews and merges manually.
+9. Offline/local storage is not cloud synchronization or backup.
+10. Deliver small, reviewable increments through PRs; repository owner reviews and merges manually.
 
 ## 3. Implemented foundations
 
 ### Calculation and process profiles
-
 - Single-bend BA, OSSB, and BD.
 - Multi-bend flat-pattern length using tangent-to-tangent segments or outside dimensions to theoretical sharp intersections.
 - Effective K-factor calculation from measured test-bend data.
@@ -37,26 +43,23 @@ Bend-Cut is not a general-purpose CAD system. Prioritize a reliable workflow:
 - Local punch/die catalogs with stable IDs and profile references.
 
 ### PWA and offline
-
 - React/Vite mobile-first PWA with IndexedDB persistence and service-worker asset caching.
-- User verified installed iPhone app launches in airplane mode, calculations work, profiles remain accessible, and new profiles can be saved offline.
+- User-verified installed iPhone app launches in airplane mode; calculations and local profiles remain accessible and editable.
 - Broader device/browser and service-worker update behavior still require verification.
 
 ### Geometry Engine V1
-
-- Deterministic developed reference path generated from straight tangent lengths and calculated bend allowances.
+- Deterministic developed reference path from straight tangent lengths and calculated bend allowances.
 - Explicit bend stations and BA intervals.
 - Rectangular blank boundary for explicit width and square ends.
 - Separate `CUT_OUTER`, `BEND_ZONE`, and provisional `BEND_AXIS` layers.
-- Bend-axis midpoint is an explicit assumption, not tooling-calibrated production positioning.
+- The BA-zone midpoint axis is a provisional drawing convention, not a production-calibrated location.
 
 ### Geometry Engine V2
-
 - `PartContourSet`: one outer polygon and zero or more inner openings, ordered vertices in mm, implicit closure.
 - Polygon topology validation: finite coordinates, non-zero edges/area, no self-intersections, strict hole containment, no hole overlap/touch/containment.
 - Cutting-only vector model: `CUT_OUTER` and `CUT_INNER`; no bend axes/zones or annotations.
-- Canonical `PartDrawing` composition with separately supplied `BEND_AXIS` features, explicit coordinates, angle, direction, and provenance.
-- Source geometry identity, topology checks, deep-copy isolation, and defensive runtime validation.
+- Canonical `PartDrawing` composition with separately supplied bend-axis features and explicit provenance.
+- Source identity, topology checks, deep-copy isolation, and defensive runtime validation.
 
 ## 4. Geometry implementation record
 
@@ -73,67 +76,74 @@ Bend-Cut is not a general-purpose CAD system. Prioritize a reliable workflow:
 | #32 | Part drawing validation hardening and source identity | Merged |
 | #33 | Runtime validation hardening for malformed geometry | Merged |
 
-PR #33 merge commit: `2c2049d120e94334c4f72e7fb3af8d99ff4444b0`. Vercel combined status on that merge commit was verified as `success`.
+PR #33 merge commit: `2c2049d120e94334c4f72e7fb3af8d99ff4444b0`. Vercel combined status on that merge commit was previously verified as `success`.
 
-## 5. Next implementation phase — explicit bend association
+## 5. Immediate implementation roadmap
 
-Before implementing a drawing editor or DXF, define how a bend feature is associated with a part's geometry and forming operation.
+### Phase A — Audit and complete the geometry-to-drawing foundation
+- Inspect the current source tree and tests before selecting implementation details.
+- Identify the gap between existing `PartContourSet`, cutting geometry, and `PartDrawing`.
+- Define a minimal canonical drawing document that can hold cutting contours and non-cutting drawing annotations without mixing their responsibilities.
+- Preserve explicit coordinate system, millimetres, contour closure rules, stable IDs, and source provenance.
+- Decide how calculated flat-pattern geometry maps into the canonical contour model.
+- Do not assume the existing linear-chain schematic is a general sheet-metal flat-pattern generator.
 
-Questions the model must resolve explicitly:
+**Exit criteria:** one validated geometry document can be rendered consistently and distinguishes cutting paths from drawing-only information.
 
-- Is a bend associated with a contour edge, a pair of edges, a face/region, or a process operation?
-- How is the bend line represented relative to the part coordinate system?
-- How are bend direction, angle, inside radius, allowance, and provenance represented without duplicating or contradicting calculation data?
-- How is the association kept valid when the source contour changes?
-- Which values are manually specified, calculated, assumed, or calibrated?
+### Phase B — Flat-pattern geometry
+- Support the first useful, explicitly bounded set of part shapes and edge conditions.
+- Connect calculation results to flat-pattern coordinates without losing source dimensions or calculation conventions.
+- Allow explicit manual corrections where automation is not yet supported.
+- Detect stale derived geometry when source dimensions or calculation inputs change.
+- Add representative engineering test cases before expanding shape complexity.
 
-Constraints:
+**Exit criteria:** supported test parts produce deterministic flat-pattern contours with documented assumptions and repeatable dimensions.
 
-- Never infer bend axes from arbitrary perimeter vertices or edges.
-- Keep bend features separate from cutting vectors.
-- Preserve source IDs and explicit provenance.
-- Reject ambiguous or stale associations rather than silently moving bend lines.
-- Do not claim manufacturing feasibility from topology validation alone.
+### Phase C — 2D technical drawing editor
+- Mobile-friendly pan, zoom, selection, and inspection.
+- Create/edit/delete supported contours and drawing entities.
+- Numeric coordinate/dimension editing; avoid touch-only precision for engineering values.
+- Add drawing dimensions, notes, and explicitly entered bend lines as non-cutting entities.
+- Undo/redo and local save/reopen through IndexedDB.
+- Clearly distinguish generated geometry from manual overrides.
+- Prevent annotations and bend lines from entering the cutting geometry/export path.
 
-Recommended next increment: specify bend-feature association semantics and validation rules in `docs/bend-feature-association.md`. The proposal uses explicit axis coordinates plus contour-set identity and a geometry-revision fingerprint; it avoids unstable polygon edge-index references because current edges have no stable IDs. This remains design-only until reviewed. Do not add UI or DXF in that increment.
+**Exit criteria:** user can create, revise, save, reopen, and inspect a supported part drawing on iPhone/tablet.
 
-## 6. Following phases
-
-### Phase 9 — Drawing annotations and dimensions
-
-- Add dimensions, bend direction/angle annotations, and process notes as separate non-cutting entities.
-- Define units, dimension references, and placement rules.
-- Ensure annotation data cannot leak into cutting geometry.
-
-### Phase 10 — Mobile drawing review/editor
-
-- Touch-friendly pan and zoom.
-- Select and inspect entities.
-- Numeric editing of supported geometry.
-- Add/edit/delete supported entities with undo/redo.
-- Local save/reopen through IndexedDB.
-- Distinguish calculated geometry from user edits and detect stale derived drawings.
-
-### Phase 11 — DXF export
-
-- Select and document the initial DXF version based on AutoCAD compatibility testing.
+### Phase D — Cutting DXF export
+- Select and document an initial DXF version based on compatibility testing.
 - Export at 1:1 scale in millimetres.
 - Define stable layer names and entity semantics.
-- Export exclusively validated cutting vectors: outer contours, inner contours, and holes.
-- Exclude bend axes/zones, dimensions, text, annotations, and construction geometry.
-- Validate syntax, units, coordinates, closure, and entity types.
-- Test files in the user's target AutoCAD/CAM workflow before claiming compatibility or manufacturing readiness.
+- Export only validated closed `CUT_OUTER` and `CUT_INNER` contours, including holes/cutouts.
+- Exclude bend axes/lines/zones, dimensions, text, annotations, centerlines, and construction geometry.
+- Validate units, coordinates, closure, topology, and supported entity types.
+- Test files in the user's target AutoCAD/CAM workflow.
 
-DXF is geometry exchange, not CNC G-code. CAM remains responsible for toolpaths, kerf compensation, lead-ins, nesting, and machine-specific output.
+**Exit criteria:** representative DXFs open correctly at the expected scale and contain only intended cutting geometry.
 
-### Phase 12 — Finished-part drawing and broader geometry
+### Phase E — Finished-part drawing
+- Generate a formed-part technical view from the same part definition where the required geometry is available.
+- Keep this downstream of reliable flat-pattern and DXF foundations.
 
-Only after flat-pattern geometry and DXF are reliable:
-- Generate a finished/bent-part 2D drawing from the same part definition.
-- Expand supported topologies/features only with validated models.
-- Consider 3D visualization/assembly as a separate future scope.
+## 6. Minimal bend-line policy for the immediate scope
 
-## 7. Explicitly out of scope for the near term
+The immediate product needs bend-line information only as part of technical drawing documentation.
+
+- Bend lines may be entered or adjusted explicitly by the user.
+- Store them as drawing-only entities with coordinates and clear provenance.
+- Do not infer their positions from contour edges, vertices, polygon order, or BA-zone midpoint assumptions.
+- Do not implement bend operation lifecycle, contour/process association, press-brake semantics, sequence, collision, or tooling-derived geometry in this phase.
+- Bend annotations must never be exported to the cutting DXF.
+
+This is intentionally a minimal drawing capability, not a partial implementation of the deferred technological model.
+
+## 7. Deferred: full technological bend model
+
+The design proposal in `docs/bend-feature-association.md` is retained for a later phase. Its proposed first-class bend operation, geometry-revision fingerprint, process/calibration linkage, stale-state lifecycle, and bend validation are not immediate implementation requirements.
+
+Revisit only when a concrete production workflow requires operation-level bend data or automatic generation/validation of bend lines. Do not block technical drawings or cutting DXF on this module.
+
+## 8. Explicitly out of scope for the near term
 
 - General-purpose CAD replacement.
 - Full 3D modeling or assembly design.
@@ -141,27 +151,16 @@ Only after flat-pattern geometry and DXF are reliable:
 - Automatic discovery of production K-factor or inside radius.
 - AI-generated numerical engineering parameters.
 - Cloud synchronization and multi-user collaboration.
-- Automatic modification of process profiles based on unreviewed measurements.
-- Complex sheet-metal features without a validated calculation/geometry model.
+- Automatic modification of process profiles from unreviewed measurements.
+- Full press-brake process planning, bend sequencing, collision analysis, or tooling simulation.
 
-## 8. Definition of done
+## 9. Definition of done
 
-- Scope and assumptions are documented.
+- Scope, supported geometry, units, and assumptions are documented.
 - Geometry/calculation behavior is deterministic and independently testable.
-- Units and dimension conventions are explicit.
-- Existing profile and tooling data remain compatible.
-- Invalid and error states are handled.
-- Relevant tests and build are run where possible; otherwise validation limitations are stated.
-- DXF output is tested in AutoCAD before being described as compatible or manufacturing-ready.
+- Cutting geometry and drawing-only entities are structurally separated.
+- Existing profile/tooling data remain compatible.
+- Invalid and stale states are explicit; no silent geometry repair.
+- Relevant tests and build are run where possible; limitations are stated.
+- DXF is tested in AutoCAD/CAM before being described as compatible or manufacturing-ready.
 - Changes are proposed through a PR. Never merge without explicit user approval.
-
-
-### Bend-feature association specification (design proposal)
-
-- First-class bend operation, separate from the drawing's `BEND_AXIS` display entity.
-- Explicit finite axis segment in the part's local mm coordinate frame.
-- Association to a specific contour-set ID and deterministic source-geometry fingerprint.
-- Explicit source/status for angle, direction, radius, allowance, and process/calibration references.
-- Stale geometry/process context requires explicit review; no silent axis movement or recalculation.
-- Polygon edge references are deferred until stable edge identity exists.
-- See `docs/bend-feature-association.md`. No runtime implementation is included in this documentation increment.
