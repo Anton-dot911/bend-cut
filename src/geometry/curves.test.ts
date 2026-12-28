@@ -45,6 +45,13 @@ describe("exact circular through-hole validation",()=>{
     expect(validateCircularHoleSet(holeSet([{id:"h1",kind:"circle-hole",center:{x:2,y:20},radius:5}])).valid).toBe(false);
     expect(validateCircularHoleSet(holeSet([{id:"h1",kind:"circle-hole",center:{x:5,y:20},radius:5}])).valid).toBe(false);
   });
+  it("accepts separated circular holes",()=>{
+    const holes=[
+      {id:"h1",kind:"circle-hole" as const,center:{x:20,y:20},radius:5},
+      {id:"h2",kind:"circle-hole" as const,center:{x:32,y:20},radius:5}
+    ];
+    expect(validateCircularHoleSet(holeSet(holes)).valid).toBe(true);
+  });
   it("rejects overlapping or touching circular holes",()=>{
     const holes=[
       {id:"h1",kind:"circle-hole" as const,center:{x:20,y:20},radius:5},
