@@ -16,13 +16,13 @@ The immediate focus is drawing and cutting, not a full technological bend-operat
 - Geometry Engine V1: developed reference path, bend stations, and rectangular blank boundary.
 - Geometry Engine V2: validated polygon contours, cutting-only geometry, and part drawing composition.
 - Canonical Drawing Document V1: versioned mm-based document with validated contours, separate cutting payload, bend lines, dimensions, and notes.
-- Drawing Document Persistence V1: validated local IndexedDB save, read, list, and delete using a dedicated database.
+- Drawing Document Persistence V1: validated local IndexedDB save, read, list, and delete using a dedicated database.\n- Saved Drawing Documents V1: user-facing local document list, open/reload, delete, and polygon contour preview.
 - Rectangular blank conversion V1: converts an existing rectangular blank to a canonical drawing document and supports validated rectangular through-openings.
 - Calculator-to-document workflow V1: converts tangent-to-tangent calculator geometry into a square-ended, constant-width rectangular blank and saves a canonical drawing document locally through IndexedDB.
 
 Rectangular opening geometry is polygonal. Circular holes are not approximated; analytic circle/arc support is required before they can be represented accurately.
 
-The calculator can now create and save a basic rectangular blank document in local IndexedDB. This is not yet a drawing editor or document manager: saved documents cannot yet be browsed/opened in the UI. The generated rectangle has square ends and does not infer holes, reliefs, bend lines, or dimensions. Local persistence does not provide cloud sync or backup.
+The calculator can create and save a basic rectangular blank document in local IndexedDB. The saved-document panel can list, reopen, preview, and delete these documents. Its preview currently renders polygon contours only; it is not yet a full drawing editor. The generated rectangle has square ends and does not infer holes, reliefs, bend lines, or dimensions. Local persistence does not provide cloud sync or backup.
 
 ## Cutting DXF invariant
 Cutting DXF must contain only validated outer and inner cutting contours, including holes and cutouts. Bend lines, dimensions, text, notes, centerlines, and construction geometry must never enter the cutting export.
