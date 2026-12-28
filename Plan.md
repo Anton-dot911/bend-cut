@@ -1,6 +1,6 @@
 # Bend-Cut — Product and Implementation Plan
 
-**Planning baseline:** 2026-12-28  
+**Planning baseline:** 2026-12-29  
 **Repository:** `Anton-dot911/bend-cut`
 
 ## 1. Product goal
@@ -36,14 +36,15 @@ The user must be able to work on iPhone/tablet, save locally, and continue on de
 - [x] Introduce a canonical document and validation boundary.
 - [x] Add local persistence with validation and schema-version rejection.
 - [x] Convert rectangular blank output into canonical drawing documents with rectangular inner openings.
-- [ ] Connect interactive calculator state to the geometry generation workflow.
+- [x] Connect tangent-to-tangent calculator state to deterministic rectangular blank generation and canonical document persistence.
+- [ ] Add a user-facing saved-document list/open workflow.
 
 ### Phase B — Flat-pattern geometry
 - Define a bounded set of supported shapes and edge conditions.
-- Map calculation results to deterministic coordinates.
+- [x] Map tangent-to-tangent calculation results to a constant-width rectangular blank with explicit square ends.
+- [ ] Add analytic circle/arc contour entities before supporting exact circular holes and rounded geometry.
 - Add manual corrections and stale-derived-geometry detection.
 - Add representative engineering test cases.
-- [ ] Add analytic circle/arc contour entities before supporting exact circular holes and rounded geometry.
 
 ### Phase C — 2D drawing editor
 - Mobile pan, zoom, selection, and inspection.

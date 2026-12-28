@@ -1,6 +1,6 @@
 # Bend-Cut — Project State / Handoff
 
-**Last updated:** 2026-12-28  
+**Last updated:** 2026-12-29  
 **Repository:** `Anton-dot911/bend-cut`  
 **Default branch:** `main`  
 **Production URL:** https://bend-cut.vercel.app/
@@ -25,6 +25,8 @@ A full technological bend-operation model is deferred.
 - Canonical Drawing Document V1 (`src/geometry/document.ts`): versioned mm-based document, validated contour and cutting payloads, separate explicit drawing-only bend lines, dimensions, and notes.
 - Drawing Document Persistence V1 (`src/storage/drawing-document-repository.ts`): dedicated IndexedDB database `bend-cut-drawing-documents`; save/upsert, get, list, delete; validation before write and after read; clone isolation; rejects corrupted records and unsupported document schema versions.
 - Rectangular blank conversion V1 (`src/geometry/rectangular-part.ts`): maps an existing rectangular blank to canonical contours and document; supports rectangular inner through-openings with topology validation.
+- Calculator-to-document workflow V1 (`src/geometry/calculator-document.ts`): maps tangent-to-tangent calculator geometry and an explicit blank width into a square-ended rectangular blank and canonical `DrawingDocument`.
+- `FlatPatternCalculator` now offers explicit local document creation/saving through `createIndexedDbDrawingDocumentRepository`; each save gets a unique document ID.
 
 ## 3. Important invariants
 - Cutting payload contains only validated outer/inner contours, including holes and cutouts.
@@ -35,7 +37,8 @@ A full technological bend-operation model is deferred.
 - Exact circular holes and arcs (requires analytic curve model).
 - User-facing drawing document create/open/list/delete screen.
 - General production flat-pattern generation with bend reliefs and bend-aware edge treatment.
-- Automatic mapping of interactive calculator state to contour coordinates.
+- Automatic mapping of outside-dimension calculator mode to contour coordinates.
+- User-facing saved-document list/open screen; the current calculator can save documents but cannot browse or reopen them.
 - Mobile 2D drawing editor, rendering, selection, pan/zoom, numeric editing, undo/redo.
 - DXF export and external AutoCAD/CAM validation.
 - Finished/bent-part drawing.
@@ -44,9 +47,9 @@ A full technological bend-operation model is deferred.
 
 ## 5. Next development sequence
 1. Add analytic circle/arc entities and exact circular-hole support.
-2. Connect interactive calculator state to deterministic geometry generation.
-3. Build a mobile 2D editor and SVG preview over the canonical document.
-4. Add drawing tools and numeric editing, then connect local save/reopen.
+2. Add a saved-document list/open workflow and a preview based on the canonical document.
+3. Build a mobile 2D editor with numeric geometry editing.
+4. Add explicitly entered bend lines, dimensions, notes, and undo/redo.
 5. Implement cutting-only DXF export and verify in AutoCAD/CAM.
 6. Add finished-part drawing after the core workflow is reliable.
 
