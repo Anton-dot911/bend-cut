@@ -4,28 +4,23 @@
 **Repository:** `Anton-dot911/bend-cut`
 
 ## 1. Product goal
-
 Build a mobile-first 2D sheet-metal workflow:
 
 `Part geometry → Flat pattern → Technical drawing → Cutting DXF → AutoCAD / CAM`
 
-The user must be able to work on iPhone/tablet, save locally, and continue on desktop. Manufacturing correctness and deterministic geometry take priority over broad feature coverage.
-
-A full technological bend-operation model is deferred.
+The user must be able to work on iPhone/tablet, save locally, and continue on desktop. Manufacturing correctness and deterministic geometry take priority. A full technological bend-operation model is deferred.
 
 ## 2. Implemented foundations
-
 - BA, OSSB, BD, multi-bend flat-pattern length, and measured K-factor calibration.
 - Local process profiles and punch/die catalogs with JSON backup/restore.
 - Offline-capable React/Vite PWA with IndexedDB.
 - Geometry Engine V1: developed reference path, bend stations, rectangular blank boundary.
 - Geometry Engine V2: validated polygon contours, cutting-only paths, and explicit bend-axis features.
-- Canonical Drawing Document V1: mm units, versioned contour and cutting payloads, separate drawing-only bend lines, dimensions, and notes; defensive validation and unique-ID checks.
+- Canonical Drawing Document V1: mm units, versioned contour and cutting payloads, separate drawing-only bend lines, dimensions, and notes.
+- Drawing Document Persistence V1: dedicated IndexedDB database, validated CRUD repository, clone isolation, and explicit rejection of unsupported/corrupted documents.
 
 ## 3. Canonical document contract
-
-`DrawingDocument` is the shared data boundary for later editor, preview, persistence, and export work.
-
+`DrawingDocument` is the shared data boundary for editor, preview, persistence, and export.
 - `contourSet`: validated polygon outer boundary and inner openings.
 - `cuttingGeometry`: only `CUT_OUTER` and `CUT_INNER`.
 - `drawingEntities`: explicit bend lines, dimensions, and notes.
@@ -35,11 +30,10 @@ A full technological bend-operation model is deferred.
 - V1 rejects unsupported geometry rather than silently repairing it.
 
 ## 4. Implementation roadmap
-
 ### Phase A — Canonical geometry and drawing document
 - [x] Audit existing contour, cutting, and part-drawing modules.
 - [x] Introduce a canonical document and validation boundary.
-- [ ] Add persistence/version migration integration.
+- [x] Add local persistence with validation and schema-version rejection.
 - [ ] Connect calculator flat-pattern output to supported contour generation.
 
 ### Phase B — Flat-pattern geometry
@@ -66,7 +60,6 @@ A full technological bend-operation model is deferred.
 - Generate a formed-part technical view after flat-pattern and drawing foundations are reliable.
 
 ## 5. Engineering constraints
-
 1. Deterministic calculation logic is the numerical source of truth.
 2. Never invent or silently insert production parameters.
 3. Preserve explicit units and dimension conventions.
@@ -76,13 +69,11 @@ A full technological bend-operation model is deferred.
 7. Deliver small, reviewable PRs; repository owner reviews and merges manually.
 
 ## 6. Deferred scope
-
 - Full press-brake operation model, process association, bend sequencing, collision analysis, and tooling simulation.
 - General-purpose CAD replacement, 3D assembly, CNC G-code.
 - AI-generated engineering values and unreviewed process-profile changes.
 
 ## 7. Definition of done
-
 - Supported geometry and assumptions documented.
 - Deterministic, independently tested geometry.
 - Cutting and drawing-only entities structurally separated.
