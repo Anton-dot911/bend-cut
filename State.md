@@ -35,7 +35,7 @@ A full technological bend-operation model is deferred.
 
 ## 4. Not implemented
 - Exact circular holes and arcs (requires analytic curve model).
-- [x] User-facing saved-document list/open/delete panel with basic contour preview.\n- Preview currently renders polygon contours only; dimensions, notes, and bend lines are not rendered.
+- User-facing saved-document list/open/delete panel with basic polygon contour preview. Dimensions, notes, and bend lines are not yet rendered.
 - General production flat-pattern generation with bend reliefs and bend-aware edge treatment.
 - Automatic mapping of outside-dimension calculator mode to contour coordinates.
 
