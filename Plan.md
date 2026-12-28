@@ -37,7 +37,7 @@ The user must be able to work on iPhone/tablet, save locally, and continue on de
 - [x] Add local persistence with validation and schema-version rejection.
 - [x] Convert rectangular blank output into canonical drawing documents with rectangular inner openings.
 - [x] Connect tangent-to-tangent calculator state to deterministic rectangular blank generation and canonical document persistence.
-- [ ] Add a user-facing saved-document list/open workflow.
+- [x] Add a user-facing saved-document list/open workflow with contour preview and delete action.
 
 ### Phase B — Flat-pattern geometry
 - Define a bounded set of supported shapes and edge conditions.
