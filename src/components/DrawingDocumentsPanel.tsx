@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { DrawingDocument } from "../geometry/document";
 import { createIndexedDbDrawingDocumentRepository } from "../storage/drawing-document-repository";
 
