@@ -27,11 +27,13 @@ A full technological bend-operation model is deferred.
 - Rectangular blank conversion V1 (`src/geometry/rectangular-part.ts`): maps an existing rectangular blank to canonical contours and document; supports rectangular inner through-openings with topology validation.
 - Calculator-to-document workflow V1 (`src/geometry/calculator-document.ts`): maps tangent-to-tangent calculator geometry and an explicit blank width into a square-ended rectangular blank and canonical `DrawingDocument`.
 - `FlatPatternCalculator` now offers explicit local document creation/saving through `createIndexedDbDrawingDocumentRepository`; each save gets a unique document ID.
+- Saved Drawing Documents V1: user-facing IndexedDB list, open/reload, delete, and polygon contour preview.
+- Analytic curve foundation V1 (`src/geometry/curves.ts`): exact circle and arc primitives, directional sweep and arc-length calculations, preview-only arc tessellation, and exact circular-hole containment/overlap validation against a polygon outer boundary.
 
 ## 3. Important invariants
 - Cutting payload contains only validated outer/inner contours, including holes and cutouts.
 - Bend lines, dimensions, notes, text, centerlines, and construction geometry are excluded from cutting geometry.
-- Circular holes are not approximated as polygons; exact circle/arc entities are not yet supported.
+- Analytic circles remain exact primitives; preview tessellation is display-only and must never be used as cutting geometry.
 
 ## 4. Not implemented
 - Analytic circle/arc primitives and standalone circular-hole validation are implemented in src/geometry/curves.ts. They are not yet integrated into DrawingDocument, IndexedDB, document preview, or cutting output.
