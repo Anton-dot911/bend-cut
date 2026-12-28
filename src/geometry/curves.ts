@@ -56,10 +56,13 @@ export function validateAnalyticCurve(curve: AnalyticCurve): CurveValidationResu
   const raw = curve as unknown as Record<string, unknown>;
   if (raw.kind === "circle") return { valid: errors.length === 0, errors };
   if (raw.kind !== "arc") return { valid: false, errors: [...errors, "Unsupported analytic curve kind"] };
-  if (!Number.isFinite(curve.startAngleDeg) || !Number.isFinite(curve.endAngleDeg)) {
+  const arc = curve as ArcCurve;
+  if (!Number.isFinite(arc.startAngleDeg) || !Number.isFinite(arc.endAngleDeg)) {
     errors.push("Arc angles must be finite");
-  } else if (arcSweepDegrees(curve) <= EPSILON) {
-    errors.push("Arc sweep must be greater than zero; use a circle for a full 360-degree contour");
+  } else if (raw.direction === "cw" || raw.direction === "ccw") {
+    if (arcSweepDegrees(arc) <= EPSILON) {
+      errors.push("Arc sweep must be greater than zero; use a circle for a full 360-degree contour");
+    }
   }
   if (raw.direction !== "cw" && raw.direction !== "ccw") errors.push("Arc direction must be cw or ccw");
   return { valid: errors.length === 0, errors };
