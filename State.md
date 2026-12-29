@@ -28,7 +28,7 @@ A full technological bend-operation model is deferred.
 Branch: `feat/circular-holes-document-v2`  
 Commit: `c91a631f432fd603194fded5a7c14dc7329ae435`  
 PR: [#43](https://github.com/Anton-dot911/bend-cut/pull/43)  
-Status: PR open; latest commit has no completed CI/Vercel status yet.
+Status: PR open; Vercel build passed for implementation commit `c91a631f432fd603194fded5a7c14dc7329ae435`. Vitest has not been independently executed in CI.
 
 Proposed changes:
 - DrawingDocument V2 with exact `circularHoles` center/radius entities.
