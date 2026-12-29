@@ -14,52 +14,60 @@ Immediate workflow:
 
 A full technological bend-operation model is deferred.
 
-## 2. Implemented foundations
+## 2. Implemented on main before current PR
 - BA, OSSB, BD, multi-bend flat-pattern length, and measured K-factor calibration.
 - Local process profiles, punch/die catalogs, JSON backup/restore.
 - Offline-capable React/Vite PWA with IndexedDB.
-- Geometry Engine V1: developed reference path, bend stations, rectangular blank.
-- Geometry Engine V2: polygon contours with one outer and zero or more inner rings; topology validation.
-- Cutting-only vector model with `CUT_OUTER` and `CUT_INNER`.
-- Existing `PartDrawing` model with separately supplied bend-axis features.
-- Canonical Drawing Document V1 (`src/geometry/document.ts`): versioned mm-based document, validated contour and cutting payloads, separate explicit drawing-only bend lines, dimensions, and notes.
-- Drawing Document Persistence V1 (`src/storage/drawing-document-repository.ts`): dedicated IndexedDB database `bend-cut-drawing-documents`; save/upsert, get, list, delete; validation before write and after read; clone isolation; rejects corrupted records and unsupported document schema versions.
-- Rectangular blank conversion V1 (`src/geometry/rectangular-part.ts`): maps an existing rectangular blank to canonical contours and document; supports rectangular inner through-openings with topology validation.
-- Calculator-to-document workflow V1 (`src/geometry/calculator-document.ts`): maps tangent-to-tangent calculator geometry and an explicit blank width into a square-ended rectangular blank and canonical `DrawingDocument`.
-- `FlatPatternCalculator` now offers explicit local document creation/saving through `createIndexedDbDrawingDocumentRepository`; each save gets a unique document ID.
-- Saved Drawing Documents V1: user-facing IndexedDB list, open/reload, delete, and polygon contour preview.
-- Analytic curve foundation V1 (`src/geometry/curves.ts`): exact circle and arc primitives, directional sweep and arc-length calculations, preview-only arc tessellation, and exact circular-hole containment/overlap validation against a polygon outer boundary.
+- Geometry Engine V1/V2: developed reference path, bend stations, validated polygon contours, topology validation, polygon cutting paths.
+- Canonical Drawing Document V1 and dedicated IndexedDB repository.
+- Rectangular blank conversion and tangent-to-tangent calculator-to-document workflow.
+- Saved-document list/open/delete with polygon preview.
+- Analytic circle/arc primitives and standalone circular-hole validation (PR #42 merged).
 
-## 3. Important invariants
-- Cutting payload contains only validated outer/inner contours, including holes and cutouts.
+## 3. Current work — PR #43
+Branch: `feat/circular-holes-document-v2`  
+Commit: `b4da1806f815a40637393eb8f283667c42ed8675`  
+Status: implementation pushed to branch; PR creation and CI/Vercel verification pending.
+
+Proposed changes:
+- DrawingDocument V2 with exact `circularHoles` center/radius entities.
+- Cutting Geometry V2 with exact `CUT_CIRCLES`, not polygonized circle samples.
+- Circular-hole validation against outer contour, polygon inner openings, and other circles.
+- Local IndexedDB repository accepts V1 and V2 records in the existing object store; no DB upgrade and no silent migration.
+- Saved-document preview/list displays exact circles as SVG circles for display only.
+- Added V2 document and repository tests.
+- Updated model, persistence, cutting, and analytic-curve documentation.
+
+## 4. Important invariants
+- Cutting payload contains only validated outer/inner cutting contours and exact circular holes.
 - Bend lines, dimensions, notes, text, centerlines, and construction geometry are excluded from cutting geometry.
-- Analytic circles remain exact primitives; preview tessellation is display-only and must never be used as cutting geometry.
+- Circle manufacturing geometry is exact center/radius data. SVG rendering is display-only and must never be used as cutting geometry.
+- Analytic arcs are not yet connected contour segments and are not supported by DrawingDocument V2 cutting output.
+- V1 documents remain V1 and are not automatically migrated.
+- DXF export is not implemented; when added, it must preserve circles as native DXF CIRCLE entities.
 
-## 4. Not implemented
-- Analytic circle/arc primitives and standalone circular-hole validation are implemented in src/geometry/curves.ts. They are not yet integrated into DrawingDocument, IndexedDB, document preview, or cutting output.
-- User-facing saved-document list/open/delete panel with basic polygon contour preview. Dimensions, notes, and bend lines are not yet rendered.
+## 5. Not implemented
+- Connected analytic arc/line contour segments and topology validation.
 - General production flat-pattern generation with bend reliefs and bend-aware edge treatment.
 - Automatic mapping of outside-dimension calculator mode to contour coordinates.
-
-- Mobile 2D drawing editor, rendering, selection, pan/zoom, numeric editing, undo/redo.
-- DXF export and external AutoCAD/CAM validation.
+- Full mobile 2D editor: pan/zoom, selection, numeric editing, dimensions, notes, explicit bend lines, undo/redo.
+- Cutting DXF export and external AutoCAD/CAM validation.
 - Finished/bent-part drawing.
 - Full press-brake process planning, bend sequencing, collision analysis, tooling simulation, CNC G-code.
 - Cloud sync and drawing-document backup/export.
 
-## 5. Next development sequence
-1. Add analytic circle/arc entities and exact circular-hole support.
-2. Add a saved-document list/open workflow and a preview based on the canonical document.
-3. Build a mobile 2D editor with numeric geometry editing.
-4. Add explicitly entered bend lines, dimensions, notes, and undo/redo.
-5. Implement cutting-only DXF export and verify in AutoCAD/CAM.
-6. Add finished-part drawing after the core workflow is reliable.
+## 6. Next development sequence
+1. Review and merge PR #43 only after build/tests and Vercel checks pass.
+2. Integrate analytic arcs into a versioned connected contour-segment model; preserve exact arcs for manufacturing.
+3. Add robust geometry editing and stale-derived-geometry detection.
+4. Implement cutting-only DXF export with native CIRCLE/ARC entities and AutoCAD/CAM validation.
+5. Expand production flat-pattern generation and finished-part drawing.
 
-## 6. Engineering conventions and safeguards
-- Units are mm; contour closure is implicit.
+## 7. Engineering conventions and safeguards
+- Units are mm; polygon closure is implicit.
 - Polygon coordinates are preserved without normalization or silent repair.
 - Bend lines are explicit drawing-only entities with manual provenance; never inferred from contour edges or BA midpoint.
-- Cutting export may consume only validated `cuttingGeometry`.
+- Cutting export may consume only validated cutting geometry.
 - DXF is not G-code.
 - Local browser data is not cloud-synchronized or automatically backed up.
 - User reviews and merges PRs manually; never merge without explicit approval.

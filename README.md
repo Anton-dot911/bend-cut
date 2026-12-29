@@ -1,6 +1,6 @@
 # Bend-Cut
 
-Bend-Cut is a mobile-first sheet-metal engineering assistant for creating 2D part geometry, flat-pattern drawings, technical drawing information, and cutting DXF files.
+Bend-Cut is a mobile-first sheet-metal engineering assistant for creating 2D part geometry, flat-pattern drawings, technical drawing information, and cutting DXF.
 
 ## Current priority
 Deliver a reliable workflow:
@@ -13,21 +13,20 @@ The immediate focus is drawing and cutting, not a full technological bend-operat
 - Sheet-metal bend calculations: BA, OSSB, BD, multi-bend flat-pattern length, and measured K-factor calibration.
 - Local process profiles and punch/die catalogs with backup/restore.
 - PWA with IndexedDB and offline asset caching.
-- Geometry Engine V1: developed reference path, bend stations, and rectangular blank boundary.
-- Geometry Engine V2: validated polygon contours, cutting-only geometry, and part drawing composition.
-- Canonical Drawing Document V1: versioned mm-based document with validated contours, separate cutting payload, bend lines, dimensions, and notes.
-- Drawing Document Persistence V1: validated local IndexedDB save, read, list, and delete using a dedicated database.
-- Saved Drawing Documents V1: user-facing local document list, open/reload, delete, and polygon contour preview.
-- Rectangular blank conversion V1: converts an existing rectangular blank to a canonical drawing document and supports validated rectangular through-openings.
-- Analytic curve foundation V1: exact circle/arc primitives, directional arc sweep and length calculations, display-only arc tessellation, and exact circular-hole containment/overlap validation. These primitives are not yet part of persisted drawing documents or cutting export.
-- Calculator-to-document workflow V1: converts tangent-to-tangent calculator geometry into a square-ended, constant-width rectangular blank and saves a canonical drawing document locally through IndexedDB.
+- Geometry Engine V1/V2: deterministic developed reference path, bend stations, validated polygon contours, topology validation, and cutting-only polygon paths.
+- Canonical Drawing Document V1: versioned mm-based polygon document with separate drawing-only bend lines, dimensions, and notes.
+- Canonical Drawing Document V2: exact circular through-holes stored as center/radius entities, with strict topology and clearance validation.
+- Cutting Geometry V2: separate `CUT_OUTER`, `CUT_INNER`, and exact `CUT_CIRCLES` layers. Circle tessellation is not used for manufacturing geometry.
+- Drawing Document Persistence: local IndexedDB repository supporting V1 and V2 without silent migration.
+- Saved Drawing Documents: list, open/reload, delete, polygon and exact-circle SVG preview.
+- Rectangular blank conversion and calculator-to-document workflow for tangent-to-tangent mode.
+- Analytic arc primitives and display-only preview sampling; connected arc contours are not yet integrated.
 
-Rectangular opening geometry in persisted schema-v1 documents is polygonal. Exact circle/arc primitives and standalone circular-hole validation now exist, but they are not yet integrated into saved documents or cutting export. Circles are never approximated as polygons for manufacturing geometry.
-
-The calculator can create and save a basic rectangular blank document in local IndexedDB. The saved-document panel can list, reopen, preview, and delete these documents. Its preview currently renders polygon contours only; it is not yet a full drawing editor. The generated rectangle has square ends and does not infer holes, reliefs, bend lines, or dimensions. Local persistence does not provide cloud sync or backup.
+## Current limitations
+The calculator currently creates a square-ended rectangular blank from tangent-to-tangent developed length and explicit width. It does not infer holes, reliefs, bend lines, or dimensions. General production flat-pattern generation, a full 2D editor, DXF serialization, and external AutoCAD/CAM validation remain future work.
 
 ## Cutting DXF invariant
-Cutting DXF must contain only validated outer and inner cutting contours, including holes and cutouts. Bend lines, dimensions, text, notes, centerlines, and construction geometry must never enter the cutting export.
+Cutting DXF must contain only validated outer and inner cutting contours, including holes and cutouts. Bend lines, dimensions, text, notes, centerlines, and construction geometry must never enter the cutting export. Exact circles must eventually serialize as native DXF CIRCLE entities, not polygon approximations.
 
 ## Development
 ```bash

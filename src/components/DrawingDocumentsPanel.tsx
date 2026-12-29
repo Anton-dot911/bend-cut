@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import type { DrawingDocument, DrawingDocumentV2 } from "../geometry/document";
+import type { DrawingDocument } from "../geometry/document";
 import { createIndexedDbDrawingDocumentRepository } from "../storage/drawing-document-repository";
 
 function circularHoles(document: DrawingDocument) {

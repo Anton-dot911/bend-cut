@@ -176,9 +176,15 @@ export function validateCuttingGeometryV2(
   const baseValidation = validateCuttingGeometry(base, source);
   errors.push(...baseValidation.errors);
   const circles = geometry.layers.CUT_CIRCLES;
-  const holes: CircularHole[] = circles.map(circle => ({
-    id: circle?.id, kind: "circle-hole", center: circle?.center, radius: circle?.radius
-  }));
+  const holes: CircularHole[] = circles.map(circle => {
+    const raw = circle as CircularCuttingPath | null;
+    return {
+      id: typeof raw?.id === "string" ? raw.id : "",
+      kind: "circle-hole",
+      center: raw?.center as Point2D,
+      radius: typeof raw?.radius === "number" ? raw.radius : NaN
+    };
+  });
   const holeValidation = validateCircularHolesAgainstPart(source, holes);
   errors.push(...holeValidation.errors);
   if (!Array.isArray(sourceCircularHoles)) errors.push("Source circular holes must be an array");
