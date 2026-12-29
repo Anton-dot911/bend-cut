@@ -21,7 +21,8 @@ The user must be able to work on iPhone/tablet, save locally, and continue on de
 - Local IndexedDB repository supporting V1 and V2 records with clone isolation and no silent migration.
 - Saved-document list/open/delete and SVG preview of polygon contours and exact circular holes.
 - Rectangular blank conversion and tangent-to-tangent calculator-to-document workflow.
-- Analytic circle/arc foundation and display-only arc sampling. Arc segments are not yet connected into cutting contours.
+- Analytic circle/arc foundation and display-only arc sampling.
+- Defined the versioned analytic contour segment contract in `docs/analytic-contour-segment-model.md`; runtime integration remains pending.
 
 ## 3. Canonical document contract
 `DrawingDocument` is the shared data boundary for editor, preview, persistence, and export.
@@ -47,7 +48,10 @@ The user must be able to work on iPhone/tablet, save locally, and continue on de
 ### Phase B — Flat-pattern geometry
 - [x] Map tangent-to-tangent calculation results to a constant-width rectangular blank with explicit square ends.
 - [x] Implement exact circle/arc primitives and exact circular-hole validation.
-- [ ] Integrate analytic arcs as connected contour segments with topology validation and exact cutting representation.
+- [x] Define the analytic contour segment contract, versioning, topology requirements, and test matrix.
+- [ ] Implement connected line/arc contour types, exact intersection and containment validation.
+- [ ] Add versioned cutting geometry preserving exact line/arc entities and source correspondence.
+- [ ] Integrate analytic contours into a new DrawingDocument version and IndexedDB without rewriting V1/V2 records.
 - [ ] Add manual corrections and stale-derived-geometry detection.
 - [ ] Add representative production engineering test cases.
 
