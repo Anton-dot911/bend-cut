@@ -1,6 +1,6 @@
 import type { Point2D } from "./types";
-import { validatePolygonContour } from "./contours";
-import type { PolygonContour } from "./contours";
+import { validatePolygonContour, validatePartContourSet } from "./contours";
+import type { PartContourSet, PolygonContour } from "./contours";
 
 export interface CircleCurve { id: string; kind: "circle"; center: Point2D; radius: number }
 export interface ArcCurve {
@@ -67,6 +67,7 @@ export function validateAnalyticCurve(curve: AnalyticCurve): CurveValidationResu
   if (raw.direction !== "cw" && raw.direction !== "ccw") errors.push("Arc direction must be cw or ccw");
   return { valid: errors.length === 0, errors };
 }
+
 function pointLocation(p: Point2D, ring: Point2D[]): "inside" | "outside" | "boundary" {
   let inside = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
@@ -87,41 +88,83 @@ function distanceToBoundary(p: Point2D, ring: Point2D[]): number {
   }
   return min;
 }
-/** Exact circular through-holes constrained to a polygonal outer boundary. */
-export function validateCircularHoleSet(set: CircularHoleSet): CurveValidationResult {
-  const errors: string[]=[];
-  if (!set || typeof set!=="object" || Array.isArray(set)) return {valid:false,errors:["Circular hole set must be an object"]};
-  if (set.schemaVersion!==1) errors.push("Unsupported circular hole-set schema version");
-  if (typeof set.id!=="string" || !set.id.trim()) errors.push("Circular hole-set ID is required");
-  if (set.unit!=="mm") errors.push("Circular hole-set unit must be mm");
-  if (!set.outer || set.outer.role!=="outer") {
-    return {valid:false,errors:[...errors,"A valid polygonal outer contour is required"]};
+
+/**
+ * Validates exact circular through-holes against the complete polygonal part
+ * topology. A circle may neither intersect nor lie inside an existing polygon
+ * opening. Circle-to-circle clearance is checked analytically.
+ */
+export function validateCircularHolesAgainstPart(
+  contourSet: PartContourSet,
+  holes: CircularHole[]
+): CurveValidationResult {
+  const errors: string[] = [];
+  if (!contourSet || typeof contourSet !== "object" || Array.isArray(contourSet)) {
+    return { valid: false, errors: ["Part contour set is required"] };
   }
-  const outerValidation = validatePolygonContour(set.outer);
-  if (!outerValidation.valid) {
-    return {valid:false,errors:[...errors,...outerValidation.errors.map(error => `Outer contour: ${error}`)]};
+  const partValidation = validatePartContourSet(contourSet);
+  if (!partValidation.valid) {
+    return { valid: false, errors: partValidation.errors.map(error => `Part contour set: ${error}`) };
   }
-  if (!Array.isArray(set.holes)) return {valid:false,errors:[...errors,"Circular holes must be an array"]};
-  const ids=[set.id,set.outer.id];
-  set.holes.forEach((hole,i)=>{
-    if (!hole || typeof hole!=="object" || Array.isArray(hole)) { errors.push(`Circular hole ${i+1} must be an object`); return; }
-    if (typeof hole.id!=="string" || !hole.id.trim()) errors.push(`Circular hole ${i+1} ID is required`); else ids.push(hole.id);
-    if (hole.kind!=="circle-hole" || !finitePoint(hole.center) || !Number.isFinite(hole.radius) || hole.radius<=0) {
-      errors.push(`Circular hole ${i+1} has invalid center or radius`); return;
+  if (!Array.isArray(holes)) return { valid: false, errors: ["Circular holes must be an array"] };
+  const outer = contourSet.contours.find(contour => contour.role === "outer");
+  const inner = contourSet.contours.filter(contour => contour.role === "inner");
+  if (!outer) return { valid: false, errors: ["A polygonal outer contour is required"] };
+
+  const ids = [contourSet.id, ...contourSet.contours.map(contour => contour.id)];
+  holes.forEach((hole, index) => {
+    if (!hole || typeof hole !== "object" || Array.isArray(hole)) {
+      errors.push(`Circular hole ${index + 1} must be an object`);
+      return;
     }
-    if (pointLocation(hole.center,set.outer.vertices)!=="inside" ||
-        distanceToBoundary(hole.center,set.outer.vertices)<=hole.radius+EPSILON) {
-      errors.push(`Circular hole ${i+1} must lie strictly inside the outer contour without touching it`);
+    if (typeof hole.id !== "string" || !hole.id.trim()) errors.push(`Circular hole ${index + 1} ID is required`);
+    else ids.push(hole.id);
+    if (hole.kind !== "circle-hole" || !finitePoint(hole.center) ||
+        !Number.isFinite(hole.radius) || hole.radius <= 0) {
+      errors.push(`Circular hole ${index + 1} has invalid center or radius`);
+      return;
     }
+    if (pointLocation(hole.center, outer.vertices) !== "inside" ||
+        distanceToBoundary(hole.center, outer.vertices) <= hole.radius + EPSILON) {
+      errors.push(`Circular hole ${index + 1} must lie strictly inside the outer contour without touching it`);
+    }
+    inner.forEach((opening, openingIndex) => {
+      if (pointLocation(hole.center, opening.vertices) !== "outside" ||
+          distanceToBoundary(hole.center, opening.vertices) <= hole.radius + EPSILON) {
+        errors.push(`Circular hole ${index + 1} overlaps or touches polygon opening ${openingIndex + 1}`);
+      }
+    });
   });
-  for(let i=0;i<set.holes.length;i++) for(let j=i+1;j<set.holes.length;j++) {
-    const a=set.holes[i], b=set.holes[j];
-    if (!a || !b || !finitePoint(a.center) || !finitePoint(b.center) ||
-        !Number.isFinite(a.radius) || !Number.isFinite(b.radius) || a.radius<=0 || b.radius<=0) continue;
-    if (Math.hypot(a.center.x-b.center.x,a.center.y-b.center.y)<=a.radius+b.radius+EPSILON)
-      errors.push(`Circular holes ${i+1} and ${j+1} overlap or touch`);
+
+  for (let i = 0; i < holes.length; i++) {
+    for (let j = i + 1; j < holes.length; j++) {
+      const a = holes[i], b = holes[j];
+      if (!a || !b || !finitePoint(a.center) || !finitePoint(b.center) ||
+          !Number.isFinite(a.radius) || !Number.isFinite(b.radius) || a.radius <= 0 || b.radius <= 0) continue;
+      if (Math.hypot(a.center.x-b.center.x, a.center.y-b.center.y) <= a.radius+b.radius+EPSILON) {
+        errors.push(`Circular holes ${i + 1} and ${j + 1} overlap or touch`);
+      }
+    }
   }
-  if (ids.some(id=>typeof id!=="string" || !id.trim()) || new Set(ids).size!==ids.length)
-    errors.push("Circular hole-set entity IDs must be non-empty and unique");
-  return {valid:errors.length===0,errors};
+  if (ids.some(id => typeof id !== "string" || !id.trim()) || new Set(ids).size !== ids.length) {
+    errors.push("Part and circular-hole entity IDs must be non-empty and unique");
+  }
+  return { valid: errors.length === 0, errors };
+}
+
+/** Legacy standalone validator retained for the original analytic-curve API. */
+export function validateCircularHoleSet(set: CircularHoleSet): CurveValidationResult {
+  if (!set || typeof set !== "object" || Array.isArray(set)) {
+    return { valid: false, errors: ["Circular hole set must be an object"] };
+  }
+  const errors: string[] = [];
+  if (set.schemaVersion !== 1) errors.push("Unsupported circular hole-set schema version");
+  if (typeof set.id !== "string" || !set.id.trim()) errors.push("Circular hole-set ID is required");
+  if (set.unit !== "mm") errors.push("Circular hole-set unit must be mm");
+  if (!set.outer || set.outer.role !== "outer") {
+    return { valid: false, errors: [...errors, "A valid polygonal outer contour is required"] };
+  }
+  const part: PartContourSet = { schemaVersion: 1, id: set.id, unit: "mm", contours: [set.outer] };
+  const result = validateCircularHolesAgainstPart(part, set.holes);
+  return { valid: errors.length === 0 && result.valid, errors: [...errors, ...result.errors] };
 }
