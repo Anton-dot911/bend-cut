@@ -1,26 +1,25 @@
-# Canonical drawing document (V1)
+# Drawing Document Model
 
 ## Purpose
+The canonical drawing document is the shared, versioned data contract for geometry, preview, local persistence, and future cutting export. Coordinates and dimensions use millimetres.
 
-Provide one versioned, millimetre-based document for a part's validated 2D contour geometry and its drawing-only information. This is a data model and validation boundary, not a UI editor or DXF exporter.
+## V1
+- `schemaVersion: 1`
+- `contourSet`: one validated polygon outer contour and zero or more polygon inner openings.
+- `cuttingGeometry`: polygon-only `CUT_OUTER` and `CUT_INNER`.
+- `drawingEntities`: explicit bend lines, dimensions, and notes. These are never cutting entities.
 
-## Structure
+## V2 — exact circular through-holes
+- `schemaVersion: 2`
+- Retains the V1 polygon `contourSet` and drawing-only entities.
+- Adds `circularHoles`, each stored as an exact center point and positive radius.
+- Uses V2 cutting geometry with `CUT_OUTER`, `CUT_INNER`, and `CUT_CIRCLES`.
+- `CUT_CIRCLES` stores exact `id`, `center`, and `radius`; it does not contain tessellated vertices.
+- Circle entities are checked against the outer contour, all polygon inner openings, and other circles. Touching and overlap are rejected.
+- The cutting layer is checked for exact one-to-one correspondence with the document's source circular holes.
 
-- `contourSet`: one validated outer polygon and zero or more inner polygon contours.
-- `cuttingGeometry`: separately generated cutting-only paths, with one `CUT_OUTER` and zero or more `CUT_INNER` paths.
-- `drawingEntities`: non-cutting entities:
-  - `bend-line`: explicit finite segment, direction, optional angle, and manual provenance;
-  - `dimension`: measured endpoints, signed offset, and explicit display label;
-  - `note`: position and text.
+## Compatibility policy
+V1 records remain V1 and are validated/read without migration. V2 is created explicitly through `buildDrawingDocumentV2`. Unsupported versions and malformed payloads are rejected. No silent conversion between V1 and V2 occurs.
 
-All coordinates and offsets are in millimetres. Polygon closure remains implicit. Lines must have non-zero length. IDs are unique across the document, contour set, contours, cutting payload, and drawing entities.
-
-## Cutting separation invariant
-
-The cutting payload contains only validated outer and inner contours. Bend lines, dimensions, and notes are stored in a separate `drawingEntities` collection and cannot be emitted by a cutting-only serializer that consumes `cuttingGeometry`.
-
-## Validation and boundaries
-
-The builder deep-copies supplied contour and drawing data and creates cutting geometry from the source contour set. The validator checks schema version, units, topology, source correspondence, entity geometry, provenance, and IDs. Invalid data is rejected; coordinates are never silently repaired.
-
-V1 supports straight polygon contours and simple line/text drawing entities only. It does not provide arcs, circles, automatic dimension placement, dimension measurement formatting, text styles, drawing views, editor interactions, persistence migration, or DXF serialization. Those remain separate implementation tasks.
+## Separation of concerns
+Only cutting layers represent material-removal geometry. Bend lines, dimensions, notes, annotations, centerlines, and construction geometry remain separate. SVG preview may draw a circle using an SVG circle element, but preview output is not the manufacturing source.

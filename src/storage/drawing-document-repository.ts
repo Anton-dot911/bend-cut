@@ -25,7 +25,7 @@ function validateStored(value: unknown, context: string): DrawingDocument {
   return value as DrawingDocument;
 }
 
-/** Strict validation boundary; unsupported schema versions are rejected, never silently migrated. */
+/** Strict V1/V2 validation boundary; no silent schema migration. */
 export function createDrawingDocumentRepository(storage: DrawingDocumentStorage): DrawingDocumentRepository {
   return {
     async list() {
@@ -77,7 +77,7 @@ function openDatabase(factory: IDBFactory, name: string): Promise<IDBDatabase> {
   });
 }
 
-/** Browser-local IndexedDB repository; no cloud synchronization or backup. */
+/** Browser-local IndexedDB stores both document schemas in the same stable object store. */
 export function createIndexedDbDrawingDocumentRepository(options?: { factory?: IDBFactory; databaseName?: string }): DrawingDocumentRepository {
   const factory = options?.factory ?? globalThis.indexedDB;
   if (!factory) throw new Error("IndexedDB is not available in this environment");

@@ -1,21 +1,25 @@
 # Analytic curve geometry
 
 ## Scope
-The analytic curve module introduces exact circle and circular-arc primitives in millimetres. It also validates exact circular through-holes against a polygonal outer boundary.
+The analytic curve module introduces exact circle and circular-arc primitives in millimetres.
 
-## Circle
-A circle is represented by its center (x, y) and positive radius. No polygon vertices are generated or stored for the circle.
-
-## Arc
-An arc is represented by center, positive radius, start/end angles in degrees, and explicit clockwise/counter-clockwise direction. Angles are measured from the positive X axis. Equal start and end angles represent a zero sweep and are rejected; use a circle entity for a complete 360-degree contour.
-
-Arc length is calculated analytically as radius multiplied by sweep in radians.
+## Circle and arc primitives
+- A circle is represented by center (x, y) and positive radius.
+- An arc is represented by center, positive radius, start/end angles in degrees, and explicit clockwise/counter-clockwise direction.
+- Angles are measured from the positive X axis. Equal start/end angles represent zero sweep; use a circle for a complete 360-degree contour.
+- Arc length is calculated analytically as radius multiplied by sweep in radians.
 
 ## Preview tessellation
-The sampleArcForPreview function produces points for display only. Those points are a visual approximation and must never replace the analytic arc in geometry, persistence, cutting output, or DXF/CAM serialization.
+`sampleArcForPreview` produces points for display only. Those points are a visual approximation and must never replace the analytic arc in geometry, persistence, cutting output, or DXF/CAM serialization.
 
-## Circular-hole validation
-CircularHoleSet currently validates exact circular holes inside a polygonal outer boundary. It rejects non-finite centers and non-positive radii, holes outside or touching the outer boundary, overlapping or touching circular holes, and duplicate or missing entity IDs.
+## Exact circular through-holes
+DrawingDocument V2 now stores circular holes as exact center/radius entities. Validation checks:
+- strict containment inside the polygon outer contour;
+- no intersection with or containment inside polygonal inner openings;
+- no overlap or touching between circular holes;
+- unique IDs across the part and circular-hole entities.
 
-## Integration status
-These primitives are an isolated geometry foundation. They are not yet embedded in DrawingDocument, IndexedDB persistence, SVG document preview, or CuttingGeometry. Existing polygon document schema and cutting output remain unchanged. A subsequent integration step must introduce a versioned document/cutting representation for analytic entities and preserve existing schema-version-1 records without silent migration.
+The V2 cutting model exposes these as native `CUT_CIRCLES` records. It does not tessellate circles into polygons. The saved-document SVG preview uses SVG circle elements strictly for display.
+
+## Integration boundary
+Exact circular holes are integrated into DrawingDocument V2, local persistence, preview, and cutting geometry. Analytic arcs remain a geometry foundation only: connected arc/line contour segments, topology validation, persistence, and cutting export are not yet implemented. Existing V1 documents remain unchanged and are not silently migrated.

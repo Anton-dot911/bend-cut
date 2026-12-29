@@ -14,53 +14,58 @@ The user must be able to work on iPhone/tablet, save locally, and continue on de
 - BA, OSSB, BD, multi-bend flat-pattern length, and measured K-factor calibration.
 - Local process profiles and punch/die catalogs with JSON backup/restore.
 - Offline-capable React/Vite PWA with IndexedDB.
-- Geometry Engine V1: developed reference path, bend stations, rectangular blank boundary.
-- Geometry Engine V2: validated polygon contours, cutting-only paths, and explicit bend-axis features.
-- Canonical Drawing Document V1: mm units, versioned contour and cutting payloads, separate drawing-only bend lines, dimensions, and notes.
-- Drawing Document Persistence V1: dedicated IndexedDB database, validated CRUD repository, clone isolation, and explicit rejection of unsupported/corrupted documents.
-- Rectangular blank conversion V1: maps the existing rectangular blank to canonical polygon geometry; supports multiple non-overlapping rectangular inner openings and validates their containment.
+- Geometry Engine V1/V2: developed reference path, bend stations, validated polygon contours, topology checks, and polygon cutting paths.
+- Drawing Document V1: polygon contour set, cutting payload, explicit drawing-only bend lines, dimensions, and notes.
+- Drawing Document V2: exact circular through-holes as center/radius entities; validates against outer contour, polygon openings, and other circles.
+- Cutting Geometry V2: exact `CUT_CIRCLES` layer alongside polygon `CUT_OUTER` and `CUT_INNER`.
+- Local IndexedDB repository supporting V1 and V2 records with clone isolation and no silent migration.
+- Saved-document list/open/delete and SVG preview of polygon contours and exact circular holes.
+- Rectangular blank conversion and tangent-to-tangent calculator-to-document workflow.
+- Analytic circle/arc foundation and display-only arc sampling. Arc segments are not yet connected into cutting contours.
 
 ## 3. Canonical document contract
 `DrawingDocument` is the shared data boundary for editor, preview, persistence, and export.
-- `contourSet`: validated polygon outer boundary and inner openings.
-- `cuttingGeometry`: only `CUT_OUTER` and `CUT_INNER`.
-- `drawingEntities`: explicit bend lines, dimensions, and notes.
+- V1 `contourSet`: polygon outer boundary and polygon inner openings.
+- V2 adds `circularHoles` as exact center/radius source entities.
+- V1 cutting payload: `CUT_OUTER`, `CUT_INNER`.
+- V2 adds exact `CUT_CIRCLES`; circles are not converted into polygon vertices.
+- `drawingEntities`: explicit bend lines, dimensions, and notes, always separate from cutting geometry.
 - All coordinates and offsets are millimetres.
-- Cutting and drawing-only data remain structurally separate.
 - No bend line is inferred from perimeter edges or provisional BA midpoint.
-- V1 rejects unsupported geometry rather than silently repairing it.
+- Unsupported versions and malformed data are rejected; no silent repair or migration.
 
 ## 4. Implementation roadmap
 ### Phase A — Canonical geometry and drawing document
 - [x] Audit existing contour, cutting, and part-drawing modules.
-- [x] Introduce a canonical document and validation boundary.
+- [x] Introduce canonical V1 document and validation boundary.
 - [x] Add local persistence with validation and schema-version rejection.
 - [x] Convert rectangular blank output into canonical drawing documents with rectangular inner openings.
 - [x] Connect tangent-to-tangent calculator state to deterministic rectangular blank generation and canonical document persistence.
-- [x] Add a user-facing saved-document list/open workflow with contour preview and delete action.
+- [x] Add saved-document list/open workflow with preview and delete.
+- [x] Add exact circular-hole entities to versioned DrawingDocument V2, persistence, preview, and cutting geometry.
 
 ### Phase B — Flat-pattern geometry
-- Define a bounded set of supported shapes and edge conditions.
 - [x] Map tangent-to-tangent calculation results to a constant-width rectangular blank with explicit square ends.
-- [x] Implement exact circle/arc primitives and standalone circular-hole validation.
-- [ ] Integrate analytic curves into versioned drawing documents, persistence, preview, and cutting geometry without approximating circles as polygons.
-- Add manual corrections and stale-derived-geometry detection.
-- Add representative engineering test cases.
+- [x] Implement exact circle/arc primitives and exact circular-hole validation.
+- [ ] Integrate analytic arcs as connected contour segments with topology validation and exact cutting representation.
+- [ ] Add manual corrections and stale-derived-geometry detection.
+- [ ] Add representative production engineering test cases.
 
 ### Phase C — 2D drawing editor
-- [x] Add a basic saved-document polygon contour preview; drawing annotations remain pending.
-- Mobile pan, zoom, selection, and inspection.
-- Numeric coordinate/dimension editing.
-- Drawing dimensions, notes, and explicitly entered bend lines.
-- Undo/redo and local save/reopen.
-- Keep generated geometry distinct from manual overrides.
+- [x] Add saved-document polygon and circular-hole preview.
+- [ ] Mobile pan, zoom, selection, and inspection.
+- [ ] Numeric coordinate/dimension editing.
+- [ ] Drawing dimensions, notes, and explicitly entered bend lines.
+- [ ] Undo/redo and local save/reopen.
+- [ ] Keep generated geometry distinct from manual overrides.
 
 ### Phase D — Cutting DXF
-- Choose a DXF version based on compatibility testing.
-- Export 1:1 in millimetres.
-- Export only validated outer/inner cutting contours and holes/cutouts.
-- Exclude all bend/dimension/text/annotation/construction entities.
-- Validate in AutoCAD/CAM.
+- [ ] Choose a DXF version based on compatibility testing.
+- [ ] Export 1:1 in millimetres.
+- [ ] Export only validated outer/inner contours and exact circles/cutouts.
+- [ ] Preserve circles as native DXF CIRCLE entities; never approximate for manufacturing.
+- [ ] Exclude all bend/dimension/text/annotation/construction entities.
+- [ ] Validate in AutoCAD/CAM.
 
 ### Phase E — Finished-part drawing
 - Generate a formed-part technical view after flat-pattern and drawing foundations are reliable.
@@ -87,4 +92,4 @@ The user must be able to work on iPhone/tablet, save locally, and continue on de
 - Invalid data is explicit; no silent repair.
 - Relevant tests/build are run and reported accurately.
 - DXF is not called manufacturing-ready before external AutoCAD/CAM validation.
-- Changes are proposed through PR; never merge without explicit user approval.
+- Changes are proposed through PR; never merge without explicit approval.
