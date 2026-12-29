@@ -25,28 +25,22 @@ A full technological bend-operation model is deferred.
 - Saved-document list/open/delete and SVG preview of polygon contours and exact circles.
 - Rectangular blank conversion and tangent-to-tangent calculator-to-document workflow.
 - Analytic circle/arc primitives and display-only arc sampling.
+- Analytic contour segment model contract documented.
 
-## 3. Latest merged work — PR #43
-PR: [#43](https://github.com/Anton-dot911/bend-cut/pull/43) — merged 2026-12-29.
+## 3. Latest merged work — PR #44
+PR: [#44](https://github.com/Anton-dot911/bend-cut/pull/44) — merged 2026-12-29.
+- Defines exact connected line/circular-arc contours, versioning, topology requirements, cutting representation, and test matrix.
 
-- DrawingDocument V2 adds exact circular through-holes as center/radius entities.
-- Cutting Geometry V2 adds exact `CUT_CIRCLES`; circles are not polygonized for manufacturing.
-- Circular-hole validation checks the outer boundary, polygon openings, and other circles.
-- IndexedDB supports V1/V2 records without rewriting older records.
-- Saved-document preview renders circles using SVG for display only.
-- Existing V1 documents remain unchanged; no silent migration.
-
-## 4. Current work — PR #44
-Branch: `feat/analytic-contour-segment-model`  
-PR: [#44](https://github.com/Anton-dot911/bend-cut/pull/44)  
-Status: open; documentation-only design contract. No runtime geometry changes.
-
-- Added `docs/analytic-contour-segment-model.md`.
-- Defines exact connected line/circular-arc segments and implicit contour closure.
-- Defines schema versioning and backward compatibility with DrawingDocument V1/V2.
-- Specifies analytic connectivity, line-arc/arc-arc intersection, tangency, coincident overlap, and curved-contour containment requirements.
-- Defines exact cutting representation and one-to-one source correspondence.
-- Requires display-only preview tessellation and a deterministic test matrix.
+## 4. Current work — PR #45
+Branch: `feat/analytic-contour-primitives`  
+PR: pending creation.
+- Adds typed analytic line and circular-arc contour segment entities.
+- Derives arc endpoints analytically from center/radius/angles/direction.
+- Adds exact pairwise line-line, line-arc, and arc-arc intersection predicates, including tangency and coincident-circle overlap.
+- Validates per-contour segment structure, endpoint continuity, globally unique IDs, and self-intersections.
+- Keeps tolerance predicate-only; source coordinates are never snapped or rewritten.
+- Does not yet implement cross-contour containment/nesting, cutting geometry, DrawingDocument V3, persistence, or UI preview integration.
+- Tests added; execution/build status pending.
 
 ## 5. Important invariants
 - Cutting payload contains only validated outer/inner cutting contours and exact circular holes or supported analytic segments.
@@ -57,10 +51,11 @@ Status: open; documentation-only design contract. No runtime geometry changes.
 - DXF export is not implemented. Future output must preserve native LINE/ARC/CIRCLE entities and contain cutting geometry only.
 
 ## 6. Not implemented
-- Connected analytic arc/line contour segments and exact topology validation.
-- New DrawingDocument version integrating analytic contours and corresponding cutting geometry.
+- Cross-contour containment and nesting validation for analytic contours.
+- Versioned analytic cutting geometry and source correspondence.
+- DrawingDocument V3 integration and IndexedDB support for analytic contours.
+- Analytic contour preview integration.
 - General production flat-pattern generation with bend reliefs and bend-aware edge treatment.
-- Automatic mapping of outside-dimension calculator mode to contour coordinates.
 - Full mobile 2D editor: pan/zoom, selection, numeric editing, dimensions, notes, explicit bend lines, undo/redo.
 - Cutting DXF export and external AutoCAD/CAM validation.
 - Finished/bent-part drawing.
@@ -68,12 +63,12 @@ Status: open; documentation-only design contract. No runtime geometry changes.
 - Cloud sync and drawing-document backup/export.
 
 ## 7. Next development sequence
-1. Review PR #44 design contract.
-2. Implement analytic line/arc contour primitives and exact topology validation.
-3. Add versioned cutting geometry and DrawingDocument support while preserving V1/V2 records.
-4. Add robust geometry editing and stale-derived-geometry detection.
-5. Implement cutting-only DXF export with native LINE/ARC/CIRCLE entities and AutoCAD/CAM validation.
-6. Expand production flat-pattern generation and finished-part drawing.
+1. Review PR #45 and verify CI/build.
+2. Implement cross-contour containment/nesting validation for curved boundaries.
+3. Add versioned cutting geometry preserving exact segment entities and source correspondence.
+4. Add DrawingDocument V3 and IndexedDB support without rewriting V1/V2 records.
+5. Add analytic contour preview using display-only tessellation.
+6. Implement cutting-only DXF export with native LINE/ARC/CIRCLE entities and AutoCAD/CAM validation.
 
 ## 8. Engineering conventions and safeguards
 - Units are mm; polygon closure is implicit.
