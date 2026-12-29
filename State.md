@@ -33,7 +33,7 @@ PR: [#44](https://github.com/Anton-dot911/bend-cut/pull/44) — merged 2026-12-2
 
 ## 4. Current work — PR #45
 Branch: `feat/analytic-contour-primitives`  
-PR: pending creation.
+PR: [#45](https://github.com/Anton-dot911/bend-cut/pull/45) — open, not merged.
 - Adds typed analytic line and circular-arc contour segment entities.
 - Derives arc endpoints analytically from center/radius/angles/direction.
 - Adds exact pairwise line-line, line-arc, and arc-arc intersection predicates, including tangency and coincident-circle overlap.
