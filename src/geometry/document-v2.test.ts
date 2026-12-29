@@ -31,10 +31,13 @@ describe("DrawingDocument V2 exact circular holes", () => {
     expect("circularHoles" in v1).toBe(false);
     expect(validateDrawingDocument(v1).valid).toBe(true);
   });
-  it("rejects a circular hole that overlaps a polygon opening", () => {
+  it("rejects a circular hole that overlaps or contains a polygon opening", () => {
     expect(() => buildDrawingDocumentV2(part, [
       {id:"bad-hole",kind:"circle-hole",center:{x:15,y:15},radius:2}
     ], [], "doc-bad")).toThrow(/polygon opening/);
+    expect(() => buildDrawingDocumentV2(part, [
+      {id:"enclosing-hole",kind:"circle-hole",center:{x:25,y:15},radius:10}
+    ], [], "doc-enclosing")).toThrow(/polygon opening/);
   });
   it("rejects circles outside or touching the outer boundary", () => {
     expect(() => buildDrawingDocumentV2(part, [

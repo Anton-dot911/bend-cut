@@ -1,5 +1,5 @@
 import type { Point2D } from "./types";
-import { validatePolygonContour, validatePartContourSet } from "./contours";
+import { validatePartContourSet } from "./contours";
 import type { PartContourSet, PolygonContour } from "./contours";
 
 export interface CircleCurve { id: string; kind: "circle"; center: Point2D; radius: number }
