@@ -14,41 +14,51 @@ Immediate workflow:
 
 A full technological bend-operation model is deferred.
 
-## 2. Implemented on main before current PR
+## 2. Implemented on main
 - BA, OSSB, BD, multi-bend flat-pattern length, and measured K-factor calibration.
 - Local process profiles, punch/die catalogs, JSON backup/restore.
 - Offline-capable React/Vite PWA with IndexedDB.
-- Geometry Engine V1/V2: developed reference path, bend stations, validated polygon contours, topology validation, polygon cutting paths.
-- Canonical Drawing Document V1 and dedicated IndexedDB repository.
+- Geometry Engine V1/V2: developed reference path, bend stations, validated polygon contours, topology validation, and polygon cutting paths.
+- Canonical Drawing Document V1 and V2 with local IndexedDB persistence.
+- Exact circular through-holes in V2, represented by center/radius entities and a dedicated `CUT_CIRCLES` layer.
+- Circular-hole validation against the outer contour, polygon openings, and other circles.
+- Saved-document list/open/delete and SVG preview of polygon contours and exact circles.
 - Rectangular blank conversion and tangent-to-tangent calculator-to-document workflow.
-- Saved-document list/open/delete with polygon preview.
-- Analytic circle/arc primitives and standalone circular-hole validation (PR #42 merged).
+- Analytic circle/arc primitives and display-only arc sampling.
 
-## 3. Current work — PR #43
-Branch: `feat/circular-holes-document-v2`  
-Commit: `c91a631f432fd603194fded5a7c14dc7329ae435`  
-PR: [#43](https://github.com/Anton-dot911/bend-cut/pull/43)  
-Status: PR open; Vercel build passed for implementation commit `c91a631f432fd603194fded5a7c14dc7329ae435`. Vitest has not been independently executed in CI.
+## 3. Latest merged work — PR #43
+PR: [#43](https://github.com/Anton-dot911/bend-cut/pull/43) — merged 2026-12-29.
 
-Proposed changes:
-- DrawingDocument V2 with exact `circularHoles` center/radius entities.
-- Cutting Geometry V2 with exact `CUT_CIRCLES`, not polygonized circle samples.
-- Circular-hole validation against outer contour, polygon inner openings, and other circles.
-- Local IndexedDB repository accepts V1 and V2 records in the existing object store; no DB upgrade and no silent migration.
-- Saved-document preview/list displays exact circles as SVG circles for display only.
-- Added V2 document and repository tests.
-- Updated model, persistence, cutting, and analytic-curve documentation.
+- DrawingDocument V2 adds exact circular through-holes as center/radius entities.
+- Cutting Geometry V2 adds exact `CUT_CIRCLES`; circles are not polygonized for manufacturing.
+- Circular-hole validation checks the outer boundary, polygon openings, and other circles.
+- IndexedDB supports V1/V2 records without rewriting older records.
+- Saved-document preview renders circles using SVG for display only.
+- Existing V1 documents remain unchanged; no silent migration.
+
+## 4. Current work — PR #44
+Branch: `feat/analytic-contour-segment-model`  
+PR: [#44](https://github.com/Anton-dot911/bend-cut/pull/44)  
+Status: open; documentation-only design contract. No runtime geometry changes.
+
+- Added `docs/analytic-contour-segment-model.md`.
+- Defines exact connected line/circular-arc segments and implicit contour closure.
+- Defines schema versioning and backward compatibility with DrawingDocument V1/V2.
+- Specifies analytic connectivity, line-arc/arc-arc intersection, tangency, coincident overlap, and curved-contour containment requirements.
+- Defines exact cutting representation and one-to-one source correspondence.
+- Requires display-only preview tessellation and a deterministic test matrix.
 
 ## 5. Important invariants
-- Cutting payload contains only validated outer/inner cutting contours and exact circular holes.
-- Bend lines, dimensions, notes, text, centerlines, and construction geometry are excluded from cutting geometry.
-- Circle manufacturing geometry is exact center/radius data. SVG rendering is display-only and must never be used as cutting geometry.
-- Analytic arcs are not yet connected contour segments and are not supported by DrawingDocument V2 cutting output. The proposed connected-segment contract is documented in `docs/analytic-contour-segment-model.md`.
-- V1 documents remain V1 and are not automatically migrated.
-- DXF export is not implemented; when added, it must preserve circles as native DXF CIRCLE entities.
+- Cutting payload contains only validated outer/inner cutting contours and exact circular holes or supported analytic segments.
+- Bend lines, bend zones, dimensions, notes, text, centerlines, and construction geometry are excluded from cutting geometry.
+- Manufacturing geometry remains exact. SVG tessellation is display-only and must never be used as cutting geometry or topology certification.
+- Polygon coordinates and analytic parameters are preserved; no coordinate snapping, normalization, or silent repair.
+- V1/V2 documents remain unchanged and are not automatically migrated.
+- DXF export is not implemented. Future output must preserve native LINE/ARC/CIRCLE entities and contain cutting geometry only.
 
 ## 6. Not implemented
-- Connected analytic arc/line contour segments and topology validation.
+- Connected analytic arc/line contour segments and exact topology validation.
+- New DrawingDocument version integrating analytic contours and corresponding cutting geometry.
 - General production flat-pattern generation with bend reliefs and bend-aware edge treatment.
 - Automatic mapping of outside-dimension calculator mode to contour coordinates.
 - Full mobile 2D editor: pan/zoom, selection, numeric editing, dimensions, notes, explicit bend lines, undo/redo.
@@ -58,7 +68,7 @@ Proposed changes:
 - Cloud sync and drawing-document backup/export.
 
 ## 7. Next development sequence
-1. Review and merge PR #44 after inspecting the design contract.
+1. Review PR #44 design contract.
 2. Implement analytic line/arc contour primitives and exact topology validation.
 3. Add versioned cutting geometry and DrawingDocument support while preserving V1/V2 records.
 4. Add robust geometry editing and stale-derived-geometry detection.
@@ -67,7 +77,6 @@ Proposed changes:
 
 ## 8. Engineering conventions and safeguards
 - Units are mm; polygon closure is implicit.
-- Polygon coordinates are preserved without normalization or silent repair.
 - Bend lines are explicit drawing-only entities with manual provenance; never inferred from contour edges or BA midpoint.
 - Cutting export may consume only validated cutting geometry.
 - DXF is not G-code.
