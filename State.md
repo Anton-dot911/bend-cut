@@ -26,8 +26,9 @@ A full technological bend-operation model is deferred.
 
 ## 3. Current work — PR #43
 Branch: `feat/circular-holes-document-v2`  
-Commit: `b4da1806f815a40637393eb8f283667c42ed8675`  
-Status: implementation pushed to branch; PR creation and CI/Vercel verification pending.
+Commit: `c91a631f432fd603194fded5a7c14dc7329ae435`  
+PR: [#43](https://github.com/Anton-dot911/bend-cut/pull/43)  
+Status: PR open; latest commit has no completed CI/Vercel status yet.
 
 Proposed changes:
 - DrawingDocument V2 with exact `circularHoles` center/radius entities.
@@ -57,7 +58,7 @@ Proposed changes:
 - Cloud sync and drawing-document backup/export.
 
 ## 6. Next development sequence
-1. Review and merge PR #43 only after build/tests and Vercel checks pass.
+1. Review and merge PR #43 only after build/tests and Vercel checks pass. Current status: waiting for verification.
 2. Integrate analytic arcs into a versioned connected contour-segment model; preserve exact arcs for manufacturing.
 3. Add robust geometry editing and stale-derived-geometry detection.
 4. Implement cutting-only DXF export with native CIRCLE/ARC entities and AutoCAD/CAM validation.
