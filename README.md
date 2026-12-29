@@ -20,7 +20,8 @@ The immediate focus is drawing and cutting, not a full technological bend-operat
 - Drawing Document Persistence: local IndexedDB repository supporting V1 and V2 without silent migration.
 - Saved Drawing Documents: list, open/reload, delete, polygon and exact-circle SVG preview.
 - Rectangular blank conversion and calculator-to-document workflow for tangent-to-tangent mode.
-- Analytic arc primitives and display-only preview sampling; connected arc contours are not yet integrated.
+- Analytic circle/arc primitives and display-only preview sampling.
+- Analytic contour segment contract documented: exact connected line/arc representation, topology requirements, versioning, and cutting-geometry safeguards. Runtime integration is the next implementation step.
 
 ## Current limitations
 The calculator currently creates a square-ended rectangular blank from tangent-to-tangent developed length and explicit width. It does not infer holes, reliefs, bend lines, or dimensions. General production flat-pattern generation, a full 2D editor, DXF serialization, and external AutoCAD/CAM validation remain future work.
@@ -42,6 +43,7 @@ Relevant project documents:
 - [Drawing document model](./docs/drawing-document-model.md)
 - [Drawing document persistence](./docs/drawing-document-persistence.md)
 - [Analytic curve geometry](./docs/analytic-curves.md)
+- [Analytic contour segment model](./docs/analytic-contour-segment-model.md)
 - [Geometry model](./docs/geometry-model.md)
 - [Contour model](./docs/contour-model.md)
 - [Cutting geometry](./docs/cutting-geometry.md)
