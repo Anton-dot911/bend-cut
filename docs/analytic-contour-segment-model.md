@@ -1,6 +1,6 @@
 # Analytic Contour Segment Model — Design Contract
 
-**Status:** design baseline for the next geometry increment. No runtime implementation is claimed by this document.
+**Status:** staged implementation in progress. PR #45 adds exact segment primitives, endpoint derivation, pairwise intersection predicates, and per-contour connectivity/self-intersection validation. Cross-contour containment and DrawingDocument integration remain pending.
 
 ## 1. Purpose
 
@@ -49,7 +49,7 @@ Validation must reject, not repair:
 
 Endpoint continuity is checked analytically. Coordinates are never snapped to close a contour. A tolerance is used only for predicates and reported validation; it must not mutate source geometry.
 
-A first implementation must include exact intersection predicates for line-line, line-circle/arc, and circle-circle/arc pairs. Point-in-contour classification must account for curved segments (for example, a deterministic horizontal-ray crossing algorithm with explicit tangent-vertex handling). Polygonizing arcs and reusing polygon topology checks is not acceptable for manufacturing validation.
+The first implementation stage provides exact pairwise intersection predicates for line-line, line-circle/arc, and circle-circle/arc pairs, including tangency and coincident-circle arc overlap. It validates each contour's connectivity and self-intersections. Cross-contour point-in-contour classification and nesting validation remain a separate required stage; they must account for curved segments (for example, a deterministic horizontal-ray crossing algorithm with explicit tangent-vertex handling). Polygonizing arcs and reusing polygon topology checks is not acceptable for manufacturing validation.
 
 ## 5. Cutting geometry contract
 
@@ -85,12 +85,13 @@ The UI may sample arcs into points for SVG display. Sampling must:
 
 ## 8. Implementation sequence
 
-1. Add analytic contour types and pure endpoint/intersection primitives.
-2. Add structural, connectivity, self-intersection, and containment validation with deterministic tests.
-3. Add versioned cutting geometry preserving exact segment entities and source correspondence.
-4. Add a new DrawingDocument version and IndexedDB read/write support without rewriting older records.
-5. Add preview rendering using display-only sampling.
-6. Only after geometry validation is stable, implement cutting-only DXF serialization and external CAD/CAM validation.
+1. [x] Add analytic contour types and pure endpoint/intersection primitives.
+2. [x] Add structural, connectivity, and self-intersection validation with deterministic tests.
+3. [ ] Add cross-contour containment and nesting validation using exact curved-boundary predicates.
+4. Add versioned cutting geometry preserving exact segment entities and source correspondence.
+5. Add a new DrawingDocument version and IndexedDB read/write support without rewriting older records.
+6. Add preview rendering using display-only sampling.
+7. Only after geometry validation is stable, implement cutting-only DXF serialization and external CAD/CAM validation.
 
 ## 9. Explicit exclusions
 
