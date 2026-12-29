@@ -39,15 +39,15 @@ Proposed changes:
 - Added V2 document and repository tests.
 - Updated model, persistence, cutting, and analytic-curve documentation.
 
-## 4. Important invariants
+## 5. Important invariants
 - Cutting payload contains only validated outer/inner cutting contours and exact circular holes.
 - Bend lines, dimensions, notes, text, centerlines, and construction geometry are excluded from cutting geometry.
 - Circle manufacturing geometry is exact center/radius data. SVG rendering is display-only and must never be used as cutting geometry.
-- Analytic arcs are not yet connected contour segments and are not supported by DrawingDocument V2 cutting output.
+- Analytic arcs are not yet connected contour segments and are not supported by DrawingDocument V2 cutting output. The proposed connected-segment contract is documented in `docs/analytic-contour-segment-model.md`.
 - V1 documents remain V1 and are not automatically migrated.
 - DXF export is not implemented; when added, it must preserve circles as native DXF CIRCLE entities.
 
-## 5. Not implemented
+## 6. Not implemented
 - Connected analytic arc/line contour segments and topology validation.
 - General production flat-pattern generation with bend reliefs and bend-aware edge treatment.
 - Automatic mapping of outside-dimension calculator mode to contour coordinates.
@@ -57,14 +57,15 @@ Proposed changes:
 - Full press-brake process planning, bend sequencing, collision analysis, tooling simulation, CNC G-code.
 - Cloud sync and drawing-document backup/export.
 
-## 6. Next development sequence
-1. Review and merge PR #43 only after build/tests and Vercel checks pass. Current status: waiting for verification.
-2. Integrate analytic arcs into a versioned connected contour-segment model; preserve exact arcs for manufacturing.
-3. Add robust geometry editing and stale-derived-geometry detection.
-4. Implement cutting-only DXF export with native CIRCLE/ARC entities and AutoCAD/CAM validation.
-5. Expand production flat-pattern generation and finished-part drawing.
+## 7. Next development sequence
+1. Review and merge PR #44 after inspecting the design contract.
+2. Implement analytic line/arc contour primitives and exact topology validation.
+3. Add versioned cutting geometry and DrawingDocument support while preserving V1/V2 records.
+4. Add robust geometry editing and stale-derived-geometry detection.
+5. Implement cutting-only DXF export with native LINE/ARC/CIRCLE entities and AutoCAD/CAM validation.
+6. Expand production flat-pattern generation and finished-part drawing.
 
-## 7. Engineering conventions and safeguards
+## 8. Engineering conventions and safeguards
 - Units are mm; polygon closure is implicit.
 - Polygon coordinates are preserved without normalization or silent repair.
 - Bend lines are explicit drawing-only entities with manual provenance; never inferred from contour edges or BA midpoint.
