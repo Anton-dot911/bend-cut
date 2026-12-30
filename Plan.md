@@ -1,6 +1,7 @@
 # Bend-Cut — Product and Implementation Plan
 
 **Planning baseline:** 2026-12-30  
+**Last implementation update:** 2026-12-31  
 **Repository:** `Anton-dot911/bend-cut`
 
 ## 1. Product goal
@@ -43,6 +44,7 @@ All drawings and DXF files produced by Bend-Cut represent and preserve the nomin
 - V1 cutting payload: `CUT_OUTER`, `CUT_INNER`.
 - V2 adds exact `CUT_CIRCLES`; circles are not converted into polygon vertices.
 - V3 carries validated analytic cutting geometry with exact LINE/ARC/CIRCLE source records and strict source correspondence.
+- V3 derived geometry status is computed read-only: `VALID` when the stored cutting projection exactly matches the current source, `STALE` when it differs, and `INVALID` when source/document geometry cannot be validated. No stored geometry is automatically repaired or regenerated.
 - `drawingEntities`: explicit bend lines, dimensions, and notes, always separate from cutting geometry.
 - All coordinates and offsets are millimetres.
 - Geometry stored and displayed as nominal geometry; no kerf/toolpath offset is applied.
@@ -72,7 +74,8 @@ All drawings and DXF files produced by Bend-Cut represent and preserve the nomin
 - [x] Add representative geometry regression tests that preserve exact rounded contours, obround openings, and native circular-hole parameters.
 - [x] Extend IndexedDB repository and saved-document preview for V3 without rewriting V1/V2 records.
 - [x] Integrate analytic contours into DrawingDocument V3 and IndexedDB without rewriting V1/V2 records.
-- [ ] Add manual corrections and stale-derived-geometry detection.
+- [x] Add read-only V3 stale-derived-geometry detection with explicit `VALID` / `STALE` / `INVALID` status; compare stored cutting geometry against a deterministic projection of current source geometry, without automatic repair or persistence changes.
+- [ ] Add manual geometry corrections and a user-facing stale-state/recompute workflow.
 - [x] Add a synthetic production-style rounded mounting-plate fixture: 100 × 60 mm nominal outline, four R5 corners, one obround opening, and two exact Ø6 holes.
 - [ ] Expand the fixture matrix with additional real-part cases, boundary clearances, and explicitly approved manufacturing tolerances.
 
