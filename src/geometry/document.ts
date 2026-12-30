@@ -207,8 +207,12 @@ export function validateDrawingDocument(document: DrawingDocument): DrawingDocum
     }
     const sourceResult = validateAnalyticContourSet(v3.analyticContourSet);
     if (!sourceResult.valid) errors.push(...sourceResult.errors.map(error => `Analytic contour set: ${error}`));
-    const topologyResult = validateAnalyticContourTopology(v3.analyticContourSet);
-    if (!topologyResult.valid) errors.push(...topologyResult.errors.map(error => `Analytic topology: ${error}`));
+    const topologyResult = sourceResult.valid
+      ? validateAnalyticContourTopology(v3.analyticContourSet)
+      : { valid: false, errors: ["Topology check skipped because source contours are invalid"] };
+    if (!topologyResult.valid && sourceResult.valid) {
+      errors.push(...topologyResult.errors.map(error => `Analytic topology: ${error}`));
+    }
     if (!Array.isArray(v3.circularHoles)) errors.push("V3 circularHoles must be an array");
     const safeHoles = Array.isArray(v3.circularHoles) ? v3.circularHoles : [];
     if (sourceResult.valid && topologyResult.valid) {
@@ -218,8 +222,10 @@ export function validateDrawingDocument(document: DrawingDocument): DrawingDocum
     if (!v3.cuttingGeometry || typeof v3.cuttingGeometry !== "object") {
       errors.push("V3 analytic cutting geometry is required");
     } else {
-      const cuttingResult = validateAnalyticCuttingGeometryV1(v3.cuttingGeometry, v3.analyticContourSet, safeHoles);
-      if (!cuttingResult.valid) errors.push(...cuttingResult.errors.map(error => `Analytic cutting geometry: ${error}`));
+      if (sourceResult.valid && topologyResult.valid) {
+        const cuttingResult = validateAnalyticCuttingGeometryV1(v3.cuttingGeometry, v3.analyticContourSet, safeHoles);
+        if (!cuttingResult.valid) errors.push(...cuttingResult.errors.map(error => `Analytic cutting geometry: ${error}`));
+      }
       if (v3.cuttingGeometry.id !== `${v3.id}:cutting`) errors.push("Cutting geometry ID must be derived from the document ID");
     }
     if (!Array.isArray(v3.drawingEntities)) {
