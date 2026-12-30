@@ -33,7 +33,7 @@ This invariant applies to outer contours, inner contours, holes, cutouts, dimens
 - Canonical Drawing Document V3: exact analytic LINE/ARC contours and native center/radius circular holes, with analytic topology, clearance, and cutting-source correspondence validation.
 - IndexedDB persists V1/V2/V3 documents in the existing object store; schema versions remain explicit and no records are rewritten or migrated.
 - Cutting Geometry V2: separate `CUT_OUTER`, `CUT_INNER`, and exact `CUT_CIRCLES` layers. Circle tessellation is not used for manufacturing geometry.
-- Drawing Document Persistence: local IndexedDB repository supporting V1 and V2 without silent migration.
+- Drawing Document Persistence: local IndexedDB repository supporting V1/V2/V3 without silent migration or rewriting existing records.
 - Saved Drawing Documents: list, open/reload, delete, polygon and exact-circle SVG preview.
 - Rectangular blank conversion and calculator-to-document workflow for tangent-to-tangent mode.
 - Analytic circle/arc primitives and display-only preview sampling.
