@@ -186,7 +186,8 @@ function validateCircularHolesAgainstAnalyticPart(
   }
   return errors;
 }
-\n/** Defensive validator for imported or persisted runtime data. */
+
+/** Defensive validator for imported or persisted runtime data. */
 export function validateDrawingDocument(document: DrawingDocument): DrawingDocumentValidationResult {
   const errors: string[] = [];
   if (!document || typeof document !== "object" || Array.isArray(document)) {
@@ -232,7 +233,12 @@ export function validateDrawingDocument(document: DrawingDocument): DrawingDocum
   if (document.schemaVersion === 2 && Array.isArray((document as DrawingDocumentV2).circularHoles)) {
     ids.push(...(document as DrawingDocumentV2).circularHoles.map(hole => hole?.id));
   }
-  validateDrawingEntities(document.drawingEntities, ids, errors);\n  return { valid: errors.length === 0, errors };\n}\n\nfunction validateDrawingEntities(entities: DrawingEntity[], ids: string[], errors: string[]): void {\n  entities.forEach((entity, index) => {
+  validateDrawingEntities(document.drawingEntities, ids, errors);
+  return { valid: errors.length === 0, errors };
+}
+
+function validateDrawingEntities(entities: DrawingEntity[], ids: string[], errors: string[]): void {
+  entities.forEach((entity, index) => {
     if (!entity || typeof entity !== "object" || Array.isArray(entity)) {
       errors.push(`Drawing entity ${index + 1} must be an object`);
       return;
