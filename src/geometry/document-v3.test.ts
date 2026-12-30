@@ -58,7 +58,9 @@ describe("DrawingDocument V3 analytic geometry", () => {
 
   it("classifies changed derived payload as stale without repairing it", () => {
     const document = buildDrawingDocumentV3(analytic, holes, [], "doc-derived-stale");
-    document.cuttingGeometry.contours[0].segments[0].kind = "LINE";
+    const derivedSegment = document.cuttingGeometry.contours[0].segments[0];
+    if (derivedSegment.kind !== "LINE") throw new Error("Expected derived LINE segment");
+    derivedSegment.start.x = 1;
     const original = structuredClone(document.cuttingGeometry);
     expect(getDerivedGeometryStatus(document).status).toBe("STALE");
     expect(document.cuttingGeometry).toEqual(original);
