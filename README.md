@@ -36,7 +36,7 @@ This invariant applies to outer contours, inner contours, holes, cutouts, dimens
 - Rectangular blank conversion and calculator-to-document workflow for tangent-to-tangent mode.
 - Analytic circle/arc primitives and display-only preview sampling.
 - Analytic contour segment primitives: exact line/arc entities, derived arc endpoints, directional sweep, pairwise line-line/line-arc/arc-arc intersection predicates, connectivity and self-intersection validation.
-- Analytic cross-contour topology validation: analytic point-in-contour classification, strict inner-contour containment, boundary contact/crossing detection, and rejection of touching, overlapping, or nested inner openings (PR #46).
+- Analytic cross-contour topology validation: analytic point-in-contour classification, strict inner-contour containment, boundary contact/crossing detection, and rejection of touching, overlapping, or nested inner openings (PR #46).\n- Analytic Cutting Geometry V1 runtime builder and strict source-correspondence validator: exact LINE/ARC parameters and native circle center/radius records are preserved; preview tessellation and CAM compensation are excluded (PR #52).
 
 ## Current limitations
 The calculator currently creates a square-ended rectangular blank from tangent-to-tangent developed length and explicit width. It does not infer holes, reliefs, bend lines, or dimensions. General production flat-pattern generation, a full 2D editor, DXF serialization, external AutoCAD/CAM validation, and cutting toolpath generation remain future work.
