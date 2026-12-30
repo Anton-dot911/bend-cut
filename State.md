@@ -6,7 +6,7 @@
 **Production URL:** https://bend-cut.vercel.app/
 
 ## 1. Product purpose
-Bend-Cut is a mobile-first sheet-metal assistant focused on 2D part geometry, flat patterns, technical drawings, and cutting DXF. Target use is iPhone/tablet with local offline work and later desktop continuation.
+Bend-Cut is a mobile-first sheet-metal assistant focused on 2D part geometry, flat patterns, technical drawings, and nominal cutting DXF. Target use is iPhone/tablet with local offline work and later desktop continuation.
 
 Immediate workflow:
 
@@ -14,7 +14,16 @@ Immediate workflow:
 
 A full technological bend-operation model is deferred.
 
-## 2. Implemented on main
+## 2. Fundamental geometry invariant
+All drawings and DXF files produced by Bend-Cut represent and preserve the **nominal geometry of the part and its exact specified dimensions**.
+
+- Current application behavior does not generate cutting toolpaths.
+- Current application behavior does not apply kerf compensation or offset contours.
+- Future DXF export must contain nominal 1:1 geometry in millimetres, with no kerf compensation.
+- Toolpath generation, cutting-side selection, lead-in/lead-out, and kerf compensation are separate future CAM-stage concerns.
+- If external CAM applies compensation, the DXF from Bend-Cut must remain nominal and uncompensated to prevent double compensation.
+
+## 3. Implemented on main
 - BA, OSSB, BD, multi-bend flat-pattern length, and measured K-factor calibration.
 - Local process profiles, punch/die catalogs, JSON backup/restore.
 - Offline-capable React/Vite PWA with IndexedDB.
@@ -25,55 +34,48 @@ A full technological bend-operation model is deferred.
 - Saved-document list/open/delete and SVG preview of polygon contours and exact circles.
 - Rectangular blank conversion and tangent-to-tangent calculator-to-document workflow.
 - Analytic circle/arc primitives and display-only arc sampling.
-- Analytic contour segment model contract documented.
+- Analytic contour segment model contract.
+- PR #45 merged: exact line/arc primitives, pairwise intersection predicates, connectivity, and per-contour self-intersection validation.
+- PR #46 merged: analytic point-in-contour classification and cross-contour containment/nesting validation, including boundary contact/crossing detection and rejection of touching, overlapping, or nested inner openings.
 
-## 3. Latest merged work — PR #45
-PR: [#45](https://github.com/Anton-dot911/bend-cut/pull/45) — merged 2026-12-30.
-- Adds typed analytic line and circular-arc segment entities, exact endpoint derivation and directional sweep.
-- Adds pairwise line-line, line-arc, and arc-arc intersection predicates plus per-contour connectivity/self-intersection validation.
-
-## 4. Current work — PR #46
-Branch: `feat/analytic-contour-topology`.
-- Adds a separate topology validator for analytic contour sets.
-- Classifies points using analytic line crossings and circle/arc intersections; arcs are not polygonized.
-- Rejects inner contours outside/touching/crossing the outer contour and inner openings that touch, overlap, or nest.
-- PR #46 tests and documentation updates are in progress; validation/build have not been run.
+## 4. Current work
+- PR #47: original documentation branch has conflicts because PR #46 merged changes to the same three documentation files. The replacement PR is being prepared from current `main` to preserve PR #46 changes and add the nominal-geometry invariant.
+- No application code is changed by this documentation task.
 
 ## 5. Important invariants
-PR: [#44](https://github.com/Anton-dot911/bend-cut/pull/44) — merged 2026-12-29.
-- Defines exact connected line/circular-arc contours, versioning, topology requirements, cutting representation, and test matrix.
-
-## 5. Important invariants
+- Cutting geometry is nominal geometry, not a compensated machine toolpath.
 - Cutting payload contains only validated outer/inner cutting contours and exact circular holes or supported analytic segments.
 - Bend lines, bend zones, dimensions, notes, text, centerlines, and construction geometry are excluded from cutting geometry.
 - Manufacturing geometry remains exact. SVG tessellation is display-only and must never be used as cutting geometry or topology certification.
 - Polygon coordinates and analytic parameters are preserved; no coordinate snapping, normalization, or silent repair.
 - V1/V2 documents remain unchanged and are not automatically migrated.
-- DXF export is not implemented. Future output must preserve native LINE/ARC/CIRCLE entities and contain cutting geometry only.
+- DXF export is not implemented. Future output must preserve nominal dimensions and native LINE/ARC/CIRCLE entities, without kerf compensation.
 
 ## 6. Not implemented
-- Cross-contour containment and nesting validation for analytic contours.
 - Versioned analytic cutting geometry and source correspondence.
 - DrawingDocument V3 integration and IndexedDB support for analytic contours.
 - Analytic contour preview integration.
 - General production flat-pattern generation with bend reliefs and bend-aware edge treatment.
 - Full mobile 2D editor: pan/zoom, selection, numeric editing, dimensions, notes, explicit bend lines, undo/redo.
-- Cutting DXF export and external AutoCAD/CAM validation.
+- Nominal cutting DXF serialization and external AutoCAD/CAM validation.
+- Cutting toolpath generation and kerf compensation.
 - Finished/bent-part drawing.
 - Full press-brake process planning, bend sequencing, collision analysis, tooling simulation, CNC G-code.
 - Cloud sync and drawing-document backup/export.
 
 ## 7. Next development sequence
-1. Review PR #46 and verify CI/build.
+1. Review the replacement documentation PR, then merge after checks.
 2. Add versioned cutting geometry preserving exact segment entities and source correspondence.
-4. Add DrawingDocument V3 and IndexedDB support without rewriting V1/V2 records.
-5. Add analytic contour preview using display-only tessellation.
-6. Implement cutting-only DXF export with native LINE/ARC/CIRCLE entities and AutoCAD/CAM validation.
+3. Add DrawingDocument V3 and IndexedDB support without rewriting V1/V2 records.
+4. Add analytic contour preview using display-only tessellation.
+5. Implement nominal cutting-only DXF export with native LINE/ARC/CIRCLE entities; validate dimensions in AutoCAD/CAM.
+6. Treat CAM toolpath generation and kerf compensation as a separate future scope.
 
 ## 8. Engineering conventions and safeguards
 - Units are mm; polygon closure is implicit.
 - Bend lines are explicit drawing-only entities with manual provenance; never inferred from contour edges or BA midpoint.
-- Cutting export may consume only validated cutting geometry.
+- Cutting export may consume only validated nominal cutting geometry.
+- No kerf compensation or toolpath offsets are applied by the current application.
 - DXF is not G-code.
 - Local browser data is not cloud-synchronized or automatically backed up.
 - User reviews and merges PRs manually; never merge without explicit approval.
