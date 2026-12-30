@@ -86,7 +86,7 @@ describe("AnalyticCuttingGeometryV1", () => {
     })).toThrow(/topology/i);
   });
 
-  it("does not mutate source geometry", () => {
+  it("rejects drawing-only or unknown fields in the cutting payload", () => {\n    const geometry = buildAnalyticCuttingGeometryV1(source);\n    const withAnnotation = structuredClone(geometry) as typeof geometry & { dimensions?: unknown[] };\n    withAnnotation.dimensions = [];\n    expect(validateAnalyticCuttingGeometryV1(withAnnotation, source).valid).toBe(false);\n    const withSegmentNote = structuredClone(geometry) as typeof geometry;\n    (withSegmentNote.contours[0].segments[0] as unknown as Record<string, unknown>).note = "not cutting geometry";\n    expect(validateAnalyticCuttingGeometryV1(withSegmentNote, source).valid).toBe(false);\n  });\n\n  it("does not mutate source geometry", () => {
     const original = structuredClone(source);
     buildAnalyticCuttingGeometryV1(source, holes);
     expect(source).toEqual(original);
