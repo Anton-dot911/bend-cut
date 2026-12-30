@@ -11,3 +11,4 @@ export * from "./rectangular-part";
 export * from "./calculator-document";
 export * from "./curves";
 export * from "./analytic-contours";
+export * from "./analytic-contour-topology";
