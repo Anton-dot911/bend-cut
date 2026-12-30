@@ -40,6 +40,7 @@ All drawings and DXF files produced by Bend-Cut represent and preserve the **nom
 - DrawingDocument V3 with exact analytic contours, native circular-hole records, analytic topology and clearance validation (PR #53).
 - IndexedDB repository supports V1/V2/V3 without changing the database version/object store and without migrating or rewriting existing records.
 - Saved-document panel previews V3 analytic arcs using display-only tessellation; tessellation is not used for manufacturing geometry.
+- Added a synthetic production-style rounded mounting-plate regression fixture: 100 × 60 mm outline with R5 corners, an obround opening, and two exact Ø6 through-holes. It verifies V3 validation and exact cutting-geometry preservation.
 
 ## 4. Current development position
 PR #53 is merged. The canonical drawing-document layer now supports three explicit schema versions:
@@ -62,7 +63,7 @@ No claim is made here that the full test suite, local production workflow, or ex
 
 ## 6. Not implemented
 - Manual geometry corrections and explicit stale-derived-geometry detection.
-- Representative production engineering test cases covering real-world profiles, holes, cutouts, radii, and boundary conditions.
+- Broader representative production engineering test cases covering multiple real-part profiles, varied holes/cutouts/radii, and manufacturing clearance boundary conditions. The current rounded-plate fixture is synthetic and does not replace validation against an actual production drawing.
 - General production flat-pattern generation with bend reliefs and bend-aware edge treatment.
 - Full mobile 2D editor: pan/zoom, selection, numeric editing, dimensions, notes, explicit bend lines, undo/redo.
 - Nominal cutting DXF serialization and external AutoCAD/CAM validation.
@@ -72,7 +73,7 @@ No claim is made here that the full test suite, local production workflow, or ex
 - Cloud sync and drawing-document backup/export.
 
 ## 7. Next development sequence
-1. Add representative production engineering test cases for analytic geometry and cutting contours. Establish expected geometry and tolerance rules before export.
+1. Expand representative geometry tests using actual, approved part dimensions and documented clearance/tolerance assumptions. The current synthetic rounded-plate fixture is only a baseline regression case.
 2. Add manual corrections and explicit stale-derived-geometry detection so edited source geometry cannot leave cutting geometry silently out of sync.
 3. Implement nominal cutting-only DXF serialization with native LINE/ARC/CIRCLE entities and strict exclusion of drawing-only entities.
 4. Validate DXF dimensions and entity semantics in AutoCAD/CAM using representative production parts.
