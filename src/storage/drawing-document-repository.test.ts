@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildDrawingDocument } from "../geometry/document";
+import { buildDrawingDocument, buildDrawingDocumentV3 } from "../geometry/document";\nimport type { AnalyticContourSet } from "../geometry/analytic-contours";
 import type { DrawingDocument } from "../geometry/document";
 import type { PartContourSet } from "../geometry/contours";
 import { createDrawingDocumentRepository, type DrawingDocumentStorage } from "./drawing-document-repository";
@@ -20,6 +20,15 @@ function memoryStorage(): DrawingDocumentStorage {
   };
 }
 const makeDocument = (id: string): DrawingDocument => buildDrawingDocument(contour, [], id);
+const analytic: AnalyticContourSet = {
+  schemaVersion: 1, id: "analytic-storage-part", unit: "mm",
+  contours: [{ id: "analytic-storage-outer", role: "outer", segments: [
+    {id:"as1",kind:"line",start:{x:0,y:0},end:{x:80,y:0}},
+    {id:"as2",kind:"line",start:{x:80,y:0},end:{x:80,y:40}},
+    {id:"as3",kind:"line",start:{x:80,y:40},end:{x:0,y:40}},
+    {id:"as4",kind:"line",start:{x:0,y:40},end:{x:0,y:0}}
+  ] }]
+};
 
 describe("drawing document repository", () => {
   it("saves, lists, and reopens a valid document", async () => {
@@ -57,6 +66,14 @@ describe("drawing document repository", () => {
     await repository.save(makeDocument("doc-delete"));
     await repository.delete("doc-delete");
     expect(await repository.get("doc-delete")).toBeUndefined();
+  });
+  it("persists and reopens V3 analytic documents without changing schema", async () => {
+    const repository = createDrawingDocumentRepository(memoryStorage());
+    const document = buildDrawingDocumentV3(analytic, [], [], "doc-v3-storage");
+    await repository.save(document);
+    const reopened = await repository.get(document.id);
+    expect(reopened).toEqual(document);
+    expect(reopened?.schemaVersion).toBe(3);
   });
   it("rejects blank identifiers", async () => {
     const repository = createDrawingDocumentRepository(memoryStorage());
