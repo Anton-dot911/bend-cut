@@ -64,7 +64,8 @@ All drawings and DXF files produced by Bend-Cut represent and preserve the nomin
 - [x] Implement connected line/arc contour types, exact endpoint derivation and pairwise intersection predicates.
 - [x] Implement per-contour connectivity and self-intersection validation.
 - [x] Implement cross-contour containment and nesting validation with curved boundaries using analytic line/arc ray crossings and exact inter-contour intersection predicates.
-- [ ] Add versioned cutting geometry preserving exact line/arc entities and source correspondence.
+- [x] Define the versioned analytic cutting-geometry contract, source correspondence rules, nominal-geometry semantics, DXF mapping requirements, and test matrix.
+- [ ] Implement versioned cutting geometry preserving exact line/arc entities and source correspondence.
 - [ ] Integrate analytic contours into a new DrawingDocument version and IndexedDB without rewriting V1/V2 records.
 - [ ] Add manual corrections and stale-derived-geometry detection.
 - [ ] Add representative production engineering test cases.
