@@ -41,7 +41,9 @@ describe("drawing document repository", () => {
     const repository = createDrawingDocumentRepository(memoryStorage()), document = makeDocument("doc-copy");
     await repository.save(document);
     document.contourSet.contours[0].vertices[0].x = 500;
-    expect((await repository.get("doc-copy"))?.contourSet.contours[0].vertices[0].x).toBe(0);
+    const stored = await repository.get("doc-copy");
+    if (!stored || stored.schemaVersion !== 1) throw new Error("Expected stored V1 document");
+    expect(stored.contourSet.contours[0].vertices[0].x).toBe(0);
     const reopened = await repository.get("doc-copy");
     if (!reopened || reopened.schemaVersion !== 1) throw new Error("Expected stored V1 document");
     reopened.contourSet.contours[0].vertices[0].x = 900;
