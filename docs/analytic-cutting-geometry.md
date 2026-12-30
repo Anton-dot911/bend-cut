@@ -1,6 +1,6 @@
 # Analytic Cutting Geometry — Versioned Contract
 
-**Status:** design contract; implementation not yet merged.
+**Status:** contract implemented in runtime builder/validator (PR #52); DrawingDocument V3 and persistence integration remain pending.
 
 ## 1. Purpose and boundary
 
