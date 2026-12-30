@@ -5,6 +5,11 @@ import type { CuttingGeometry, CuttingGeometryV2 } from "./cutting";
 import type { CircularHole } from "./curves";
 import { validateCircularHolesAgainstPart } from "./curves";
 import type { Point2D, BendDirection } from "./types";
+import { validateAnalyticContourSet, analyticSegmentStart, analyticSegmentEnd, analyticArcSweepDegrees } from "./analytic-contours";
+import type { AnalyticContourSet, AnalyticContourSegment, AnalyticArcSegment } from "./analytic-contours";
+import { validateAnalyticContourTopology, classifyPointInAnalyticContour } from "./analytic-contour-topology";
+import { buildAnalyticCuttingGeometryV1, validateAnalyticCuttingGeometryV1 } from "./analytic-cutting";
+import type { AnalyticCuttingGeometryV1 } from "./analytic-cutting";
 
 export interface DrawingBendLine {
   id: string; kind: "bend-line"; start: Point2D; end: Point2D;
@@ -32,7 +37,16 @@ export interface DrawingDocumentV2 extends DrawingDocumentBase {
   circularHoles: CircularHole[];
   cuttingGeometry: CuttingGeometryV2;
 }
-export type DrawingDocument = DrawingDocumentV1 | DrawingDocumentV2;
+export interface DrawingDocumentV3 {
+  schemaVersion: 3;
+  id: string;
+  unit: "mm";
+  analyticContourSet: AnalyticContourSet;
+  circularHoles: CircularHole[];
+  cuttingGeometry: AnalyticCuttingGeometryV1;
+  drawingEntities: DrawingEntity[];
+}
+export type DrawingDocument = DrawingDocumentV1 | DrawingDocumentV2 | DrawingDocumentV3;
 
 export interface DrawingDocumentValidationResult { valid: boolean; errors: string[] }
 const finitePoint = (point: Point2D): boolean =>
@@ -91,13 +105,94 @@ export function buildDrawingDocumentV2(
   return document;
 }
 
-/** Defensive validator for imported or persisted runtime data. */
+
+/** V3 stores analytic LINE/ARC source contours and exact circular holes without polygon conversion. */
+export function buildDrawingDocumentV3(
+  analyticContourSet: AnalyticContourSet,
+  circularHoles: CircularHole[] = [],
+  drawingEntities: DrawingEntity[] = [],
+  documentId = "drawing-document-v3"
+): DrawingDocumentV3 {
+  const document: DrawingDocumentV3 = {
+    schemaVersion: 3, id: documentId, unit: "mm",
+    analyticContourSet: structuredClone(analyticContourSet),
+    circularHoles: circularHoles.map(hole => ({ ...hole, center: { ...hole.center } })),
+    cuttingGeometry: buildAnalyticCuttingGeometryV1(analyticContourSet, circularHoles, `${documentId}:cutting`),
+    drawingEntities: cloneEntities(drawingEntities)
+  };
+  const result = validateDrawingDocument(document);
+  if (!result.valid) throw new Error(`Generated V3 drawing document failed validation: ${result.errors.join("; ")}`);
+  return document;
+}
+
+function distance(a: Point2D, b: Point2D): number {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+function angleOnArc(angle: number, arc: AnalyticArcSegment): boolean {
+  const norm = (value: number) => ((value % 360) + 360) % 360;
+  const travelled = arc.direction === "ccw"
+    ? norm(angle - arc.startAngleDeg) : norm(arc.startAngleDeg - angle);
+  return travelled <= analyticArcSweepDegrees(arc) + 1e-10;
+}
+function distanceToAnalyticSegment(point: Point2D, segment: AnalyticContourSegment): number {
+  if (segment.kind === "line") {
+    const dx = segment.end.x - segment.start.x, dy = segment.end.y - segment.start.y;
+    const length2 = dx * dx + dy * dy;
+    const t = Math.max(0, Math.min(1, ((point.x-segment.start.x)*dx+(point.y-segment.start.y)*dy)/length2));
+    return distance(point, { x: segment.start.x+t*dx, y: segment.start.y+t*dy });
+  }
+  const arc = segment;
+  const angle = Math.atan2(point.y-arc.center.y, point.x-arc.center.x) * 180 / Math.PI;
+  if (angleOnArc(angle, arc)) return Math.abs(distance(point, arc.center)-arc.radius);
+  return Math.min(distance(point, analyticSegmentStart(arc)), distance(point, analyticSegmentEnd(arc)));
+}
+function validateCircularHolesAgainstAnalyticPart(
+  set: AnalyticContourSet, holes: CircularHole[]
+): string[] {
+  const errors: string[] = [];
+  if (!Array.isArray(holes)) return ["Circular holes must be an array"];
+  const outer = set.contours.find(contour => contour.role === "outer");
+  const inners = set.contours.filter(contour => contour.role === "inner");
+  if (!outer) return ["An analytic outer contour is required"];
+  const ids = holes.map(hole => hole?.id);
+  holes.forEach((hole, index) => {
+    if (!hole || typeof hole !== "object" || hole.kind !== "circle-hole" ||
+        typeof hole.id !== "string" || !hole.id.trim() ||
+        !finitePoint(hole.center) || !Number.isFinite(hole.radius) || hole.radius <= 0) {
+      errors.push(`Circular hole ${index + 1} has invalid geometry or ID`);
+      return;
+    }
+    if (classifyPointInAnalyticContour(hole.center, outer) !== "inside" ||
+        outer.segments.some(segment => distanceToAnalyticSegment(hole.center, segment) <= hole.radius + 1e-9)) {
+      errors.push(`Circular hole ${index + 1} must lie strictly inside the analytic outer contour without touching it`);
+    }
+    inners.forEach((opening, openingIndex) => {
+      if (classifyPointInAnalyticContour(hole.center, opening) !== "outside" ||
+          opening.segments.some(segment => distanceToAnalyticSegment(hole.center, segment) <= hole.radius + 1e-9)) {
+        errors.push(`Circular hole ${index + 1} overlaps or touches analytic opening ${openingIndex + 1}`);
+      }
+    });
+  });
+  for (let i=0;i<holes.length;i++) for (let j=i+1;j<holes.length;j++) {
+    const a=holes[i], b=holes[j];
+    if (a && b && finitePoint(a.center) && finitePoint(b.center) &&
+        Number.isFinite(a.radius) && Number.isFinite(b.radius) &&
+        distance(a.center,b.center) <= a.radius+b.radius+1e-9) {
+      errors.push(`Circular holes ${i+1} and ${j+1} overlap or touch`);
+    }
+  }
+  if (ids.some(id => typeof id !== "string" || !id.trim()) || new Set(ids).size !== ids.length) {
+    errors.push("Circular-hole IDs must be non-empty and unique");
+  }
+  return errors;
+}
+\n/** Defensive validator for imported or persisted runtime data. */
 export function validateDrawingDocument(document: DrawingDocument): DrawingDocumentValidationResult {
   const errors: string[] = [];
   if (!document || typeof document !== "object" || Array.isArray(document)) {
     return { valid: false, errors: ["Drawing document must be an object"] };
   }
-  if (document.schemaVersion !== 1 && document.schemaVersion !== 2) {
+  if (document.schemaVersion !== 1 && document.schemaVersion !== 2 && document.schemaVersion !== 3) {
     return { valid: false, errors: ["Unsupported drawing document schema version"] };
   }
   if (document.unit !== "mm") errors.push("Drawing document unit must be mm");
@@ -137,7 +232,7 @@ export function validateDrawingDocument(document: DrawingDocument): DrawingDocum
   if (document.schemaVersion === 2 && Array.isArray((document as DrawingDocumentV2).circularHoles)) {
     ids.push(...(document as DrawingDocumentV2).circularHoles.map(hole => hole?.id));
   }
-  document.drawingEntities.forEach((entity, index) => {
+  validateDrawingEntities(document.drawingEntities, ids, errors);\n  return { valid: errors.length === 0, errors };\n}\n\nfunction validateDrawingEntities(entities: DrawingEntity[], ids: string[], errors: string[]): void {\n  entities.forEach((entity, index) => {
     if (!entity || typeof entity !== "object" || Array.isArray(entity)) {
       errors.push(`Drawing entity ${index + 1} must be an object`);
       return;
