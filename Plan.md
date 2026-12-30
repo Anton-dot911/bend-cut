@@ -69,10 +69,12 @@ All drawings and DXF files produced by Bend-Cut represent and preserve the nomin
 - [x] Define the versioned analytic cutting-geometry contract, source correspondence rules, nominal-geometry semantics, DXF mapping requirements, and test matrix.
 - [x] Implement versioned analytic cutting geometry builder and strict source-correspondence validator for exact line/arc/circle records.
 - [x] Add DrawingDocument V3 with analytic LINE/ARC contours, exact circular holes, analytic topology and circle-clearance validation.
+- [x] Add representative geometry regression tests that preserve exact rounded contours, obround openings, and native circular-hole parameters.
 - [x] Extend IndexedDB repository and saved-document preview for V3 without rewriting V1/V2 records.
 - [x] Integrate analytic contours into DrawingDocument V3 and IndexedDB without rewriting V1/V2 records.
 - [ ] Add manual corrections and stale-derived-geometry detection.
-- [ ] Add representative production engineering test cases.
+- [x] Add a synthetic production-style rounded mounting-plate fixture: 100 × 60 mm nominal outline, four R5 corners, one obround opening, and two exact Ø6 holes.
+- [ ] Expand the fixture matrix with additional real-part cases, boundary clearances, and explicitly approved manufacturing tolerances.
 
 ### Phase C — 2D drawing editor
 - [x] Add saved-document polygon and circular-hole preview.
