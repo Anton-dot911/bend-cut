@@ -1,6 +1,6 @@
 # Analytic Contour Segment Model — Design Contract
 
-**Status:** staged implementation in progress. PR #45 adds exact segment primitives and per-contour validation. PR #46 adds analytic point-in-contour classification and cross-contour containment/nesting validation. DrawingDocument integration remains pending.
+**Status:** implemented through PR #53. PR #45 adds exact segment primitives and per-contour validation; PR #46 adds analytic point-in-contour classification and cross-contour containment/nesting validation; PR #53 integrates the analytic source geometry into DrawingDocument V3 and IndexedDB persistence.
 
 ## 1. Purpose
 
@@ -12,7 +12,7 @@ The model is framework-independent. SVG sampling is a display concern; cutting g
 
 - Keep `PartContourSet` V1 and all existing DrawingDocument V1/V2 records unchanged.
 - Introduce a separately versioned analytic contour-set contract; do not reinterpret polygon vertices as arc segments.
-- A future DrawingDocument version must explicitly reference the analytic contour set and its corresponding cutting payload.
+- DrawingDocument V3 explicitly references the analytic contour set and its corresponding validated cutting payload.
 - No automatic migration or lossy conversion is permitted.
 - Until that document version is implemented, existing V1/V2 documents remain the only persisted production-document schemas.
 
@@ -89,8 +89,8 @@ The UI may sample arcs into points for SVG display. Sampling must:
 2. [x] Add structural, connectivity, and self-intersection validation with deterministic tests.
 3. [x] Add cross-contour containment and nesting validation using exact curved-boundary predicates.
 4. Add versioned cutting geometry preserving exact segment entities and source correspondence.
-5. Add a new DrawingDocument version and IndexedDB read/write support without rewriting older records.
-6. Add preview rendering using display-only sampling.
+5. [x] Add DrawingDocument V3 and IndexedDB read/write support without rewriting older records.
+6. [x] Add preview rendering using display-only sampling.
 7. Only after geometry validation is stable, implement cutting-only DXF serialization and external CAD/CAM validation.
 
 ## 9. Explicit exclusions
