@@ -1,6 +1,6 @@
 # Bend-Cut — Project State / Handoff
 
-**Last updated:** 2026-12-30  
+**Last updated:** 2026-12-31  
 **Repository:** `Anton-dot911/bend-cut`  
 **Default branch:** `main`  
 **Production URL:** https://bend-cut.vercel.app/
@@ -28,39 +28,41 @@ All drawings and DXF files produced by Bend-Cut represent and preserve the **nom
 - Local process profiles, punch/die catalogs, JSON backup/restore.
 - Offline-capable React/Vite PWA with IndexedDB.
 - Geometry Engine V1/V2: developed reference path, bend stations, validated polygon contours, topology validation, and polygon cutting paths.
-- Canonical Drawing Document V1 and V2 with local IndexedDB persistence.
+- Canonical Drawing Document V1/V2 with local IndexedDB persistence.
 - Exact circular through-holes in V2, represented by center/radius entities and a dedicated `CUT_CIRCLES` layer.
-- Circular-hole validation against the outer contour, polygon openings, and other circles.
+- Circular-hole validation against outer contours, polygon openings, and other circles.
 - Saved-document list/open/delete and SVG preview of polygon contours and exact circles.
 - Rectangular blank conversion and tangent-to-tangent calculator-to-document workflow.
 - Analytic circle/arc primitives and display-only arc sampling.
-- Analytic contour segment model contract.
-- PR #45 merged: exact line/arc primitives, pairwise intersection predicates, connectivity, and per-contour self-intersection validation.
-- PR #46 merged: analytic point-in-contour classification and cross-contour containment/nesting validation, including boundary contact/crossing detection and rejection of touching, overlapping, or nested inner openings.
-- PR #48 merged: documentation invariant requiring nominal geometry and exact dimensions in drawings and DXF; current application does not generate toolpaths or apply kerf compensation.
-- PR #49 merged: State.md handoff updated to record PR #48 and retain the nominal-geometry invariant.
-- PR #51 merged: versioned analytic cutting-geometry contract, source-correspondence rules, nominal geometry semantics, DXF mapping requirements, and test matrix documented.
-- PR #52 merged: analytic cutting geometry V1 runtime builder and strict correspondence validator for exact LINE/ARC/CIRCLE geometry.
-- PR #53 in progress: DrawingDocument V3, IndexedDB V3 compatibility, analytic preview, and regression tests.
+- Analytic contour segment model with exact LINE/ARC segments, derived arc endpoints, directional sweep, intersection predicates, connectivity, and self-intersection validation.
+- Analytic cross-contour containment/nesting validation, including boundary contact/crossing detection and rejection of touching, overlapping, or nested inner openings (PR #46).
+- Versioned Analytic Cutting Geometry V1 builder and strict source-correspondence validator for exact LINE/ARC/CIRCLE records (PR #52).
+- DrawingDocument V3 with exact analytic contours, native circular-hole records, analytic topology and clearance validation (PR #53).
+- IndexedDB repository supports V1/V2/V3 without changing the database version/object store and without migrating or rewriting existing records.
+- Saved-document panel previews V3 analytic arcs using display-only tessellation; tessellation is not used for manufacturing geometry.
 
-## 4. Current work
-- PR #50 is merged; it records PR #49 in the handoff.
-- PR #51 (current proposal): define the versioned analytic cutting-geometry contract before implementing its runtime builder and validator.
-- No application code is changed in PR #51; this is an explicit schema and validation contract to constrain the next code increment.
+## 4. Current development position
+PR #53 is merged. The canonical drawing-document layer now supports three explicit schema versions:
+- V1: polygon contours and drawing-only entities.
+- V2: V1 plus exact circular holes.
+- V3: exact analytic LINE/ARC contours, exact circular holes, and validated analytic cutting geometry.
+
+V1/V2 records remain compatible and are not silently migrated. V3 does not synthesize polygon approximations.
+
+No claim is made here that the full test suite, local production workflow, or external AutoCAD/CAM validation has passed. Verify these before treating the geometry/export pipeline as production-ready.
 
 ## 5. Important invariants
 - Cutting geometry is nominal geometry, not a compensated machine toolpath.
 - Cutting payload contains only validated outer/inner cutting contours and exact circular holes or supported analytic segments.
 - Bend lines, bend zones, dimensions, notes, text, centerlines, and construction geometry are excluded from cutting geometry.
 - Manufacturing geometry remains exact. SVG tessellation is display-only and must never be used as cutting geometry or topology certification.
-- Polygon coordinates and analytic parameters are preserved; no coordinate snapping, normalization, or silent repair.
-- V1/V2 documents remain unchanged and are not automatically migrated. V3 is a separate schema with analyticContourSet; it does not synthesize polygon contours.
+- Coordinates and analytic parameters are preserved; no coordinate snapping, normalization, or silent repair.
+- V1/V2 documents remain unchanged and are not automatically migrated. V3 is a separate schema with `analyticContourSet`; it does not synthesize polygon contours.
 - DXF export is not implemented. Future output must preserve nominal dimensions and native LINE/ARC/CIRCLE entities, without kerf compensation.
 
 ## 6. Not implemented
-- DrawingDocument V3 integration and IndexedDB support for analytic contours and cutting geometry.
-- DrawingDocument V3 integration and IndexedDB support for analytic contours.
-- Analytic contour preview integration.
+- Manual geometry corrections and explicit stale-derived-geometry detection.
+- Representative production engineering test cases covering real-world profiles, holes, cutouts, radii, and boundary conditions.
 - General production flat-pattern generation with bend reliefs and bend-aware edge treatment.
 - Full mobile 2D editor: pan/zoom, selection, numeric editing, dimensions, notes, explicit bend lines, undo/redo.
 - Nominal cutting DXF serialization and external AutoCAD/CAM validation.
@@ -70,17 +72,17 @@ All drawings and DXF files produced by Bend-Cut represent and preserve the **nom
 - Cloud sync and drawing-document backup/export.
 
 ## 7. Next development sequence
-1. Define and implement versioned cutting geometry that preserves exact LINE/ARC/CIRCLE entities and source correspondence.
-2. Add DrawingDocument V3 and IndexedDB support without rewriting V1/V2 records.
-3. Add analytic contour preview using display-only tessellation.
-4. Implement nominal cutting-only DXF export with native LINE/ARC/CIRCLE entities; validate dimensions in AutoCAD/CAM.
-5. Treat CAM toolpath generation and kerf compensation as a separate future scope.
+1. Add representative production engineering test cases for analytic geometry and cutting contours. Establish expected geometry and tolerance rules before export.
+2. Add manual corrections and explicit stale-derived-geometry detection so edited source geometry cannot leave cutting geometry silently out of sync.
+3. Implement nominal cutting-only DXF serialization with native LINE/ARC/CIRCLE entities and strict exclusion of drawing-only entities.
+4. Validate DXF dimensions and entity semantics in AutoCAD/CAM using representative production parts.
+5. Only after nominal DXF validation, consider broader editor workflows and further manufacturing features.
 
 ## 8. Engineering conventions and safeguards
 - Units are mm; polygon closure is implicit.
 - Bend lines are explicit drawing-only entities with manual provenance; never inferred from contour edges or BA midpoint.
 - Cutting export may consume only validated nominal cutting geometry.
-- No kerf compensation or toolpath offsets are applied by the current application.
+- No kerf compensation or toolpath offsets are applied in the current application.
 - DXF is not G-code.
 - Local browser data is not cloud-synchronized or automatically backed up.
 - User reviews and merges PRs manually; never merge without explicit approval.
