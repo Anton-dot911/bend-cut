@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { classifyPointInAnalyticContour, validateAnalyticContourTopology, type AnalyticContour, type AnalyticContourSegment } from "./analytic-contour-topology";
+import { classifyPointInAnalyticContour, validateAnalyticContourTopology } from "./analytic-contour-topology";
+import type { AnalyticContour, AnalyticContourSegment } from "./analytic-contours";
 
 const line = (id: string, x1: number, y1: number, x2: number, y2: number): AnalyticContourSegment => ({ id, kind: "line", start: {x:x1,y:y1}, end: {x:x2,y:y2} });
 const rectangle = (id: string, role: "outer" | "inner", x: number, y: number, w: number, h: number): AnalyticContour => ({
