@@ -63,6 +63,10 @@ const nonEmpty = (value: unknown): value is string =>
 const derivedId = (sourceSetId: string, sourceEntityId: string): string =>
   `cut:${sourceSetId}:${sourceEntityId}`;
 
+function hasOnlyKeys(value: object, allowed: string[]): boolean {
+  return Object.keys(value).every(key => allowed.includes(key));
+}
+
 function sourceCirclesAreValid(circles: CircularHole[]): boolean {
   return Array.isArray(circles) && circles.every(circle =>
     !!circle && typeof circle === "object" && !Array.isArray(circle) &&
@@ -198,6 +202,9 @@ export function validateAnalyticCuttingGeometryV1(
       errors.push(`Cutting contour ${index + 1} must be an object`);
       return;
     }
+    if (!hasOnlyKeys(contour, ["id", "role", "sourceContourId", "segments"])) {
+      errors.push(`Cutting contour ${index + 1} contains unsupported fields`);
+    }
     if (!sourceContour) {
       errors.push(`Cutting contour ${index + 1} has no source contour`);
       return;
@@ -220,6 +227,12 @@ export function validateAnalyticCuttingGeometryV1(
         errors.push(`Cutting segment ${index + 1}.${segmentIndex + 1} must be an object`);
         return;
       }
+      const allowedSegmentKeys = segment.kind === "LINE"
+        ? ["id", "sourceSegmentId", "kind", "start", "end"]
+        : ["id", "sourceSegmentId", "kind", "center", "radius", "startAngleDeg", "endAngleDeg", "direction"];
+      if (!hasOnlyKeys(segment, allowedSegmentKeys)) {
+        errors.push(`Cutting segment ${index + 1}.${segmentIndex + 1} contains unsupported fields`);
+      }
       if (!sourceSegment) {
         errors.push(`Cutting segment ${index + 1}.${segmentIndex + 1} has no source segment`);
         return;
@@ -234,6 +247,10 @@ export function validateAnalyticCuttingGeometryV1(
     errors.push("Analytic cutting circle count does not match source");
   }
   geometry.circles.forEach((circle, index) => {
+    if (circle && typeof circle === "object" && !Array.isArray(circle) &&
+        !hasOnlyKeys(circle, ["id", "sourceCircleId", "center", "radius"])) {
+      errors.push(`Cutting circle ${index + 1} contains unsupported fields`);
+    }
     const sourceCircle = sourceCircles[index];
     if (!circle || typeof circle !== "object" || Array.isArray(circle) ||
         !sourceCircle || circle.id !== derivedId(source.id, sourceCircle.id) ||
