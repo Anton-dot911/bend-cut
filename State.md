@@ -34,13 +34,14 @@ All drawings and DXF files produced by Bend-Cut represent and preserve the **nom
 - Saved-document list/open/delete and SVG preview of polygon contours and exact circles.
 - Rectangular blank conversion and tangent-to-tangent calculator-to-document workflow.
 - Analytic circle/arc primitives and display-only arc sampling.
-- Analytic contour segment model contract documented.
+- Analytic contour segment model contract.
 - PR #45 merged: exact line/arc primitives, pairwise intersection predicates, connectivity, and per-contour self-intersection validation.
+- PR #46 merged: analytic point-in-contour classification and cross-contour containment/nesting validation, including boundary contact/crossing detection and rejection of touching, overlapping, or nested inner openings.
 
 ## 4. Current work
-- PR #46: analytic contour containment and nesting validation; open for review, not merged (status recorded at this documentation update).
-- PR #46 adds analytic point-in-contour classification and cross-contour topology checks. It does not integrate analytic contours into DrawingDocument V3 or implement cutting toolpaths.
-- Tests/build status for PR #46 has not been independently verified here.
+- PR #47: documentation-only update defining nominal geometry and uncompensated DXF invariants; open for review, not merged.
+- PR #47 also aligns README, Plan, and State with PR #46 merged status.
+- No application code is changed by PR #47.
 
 ## 5. Important invariants
 - Cutting geometry is nominal geometry, not a compensated machine toolpath.
@@ -52,7 +53,6 @@ All drawings and DXF files produced by Bend-Cut represent and preserve the **nom
 - DXF export is not implemented. Future output must preserve nominal dimensions and native LINE/ARC/CIRCLE entities, without kerf compensation.
 
 ## 6. Not implemented
-- Cross-contour containment and nesting validation for analytic contours (proposed in PR #46; pending merge).
 - Versioned analytic cutting geometry and source correspondence.
 - DrawingDocument V3 integration and IndexedDB support for analytic contours.
 - Analytic contour preview integration.
@@ -65,13 +65,12 @@ All drawings and DXF files produced by Bend-Cut represent and preserve the **nom
 - Cloud sync and drawing-document backup/export.
 
 ## 7. Next development sequence
-1. Review PR #46 and verify CI/build.
-2. Merge cross-contour containment/nesting validation for analytic contours after review.
-3. Add versioned cutting geometry preserving exact segment entities and source correspondence.
-4. Add DrawingDocument V3 and IndexedDB support without rewriting V1/V2 records.
-5. Add analytic contour preview using display-only tessellation.
-6. Implement nominal cutting-only DXF export with native LINE/ARC/CIRCLE entities; validate dimensions in AutoCAD/CAM.
-7. Treat CAM toolpath generation and kerf compensation as a separate future scope.
+1. Review and merge PR #47 after documentation review.
+2. Add versioned cutting geometry preserving exact segment entities and source correspondence.
+3. Add DrawingDocument V3 and IndexedDB support without rewriting V1/V2 records.
+4. Add analytic contour preview using display-only tessellation.
+5. Implement nominal cutting-only DXF export with native LINE/ARC/CIRCLE entities; validate dimensions in AutoCAD/CAM.
+6. Treat CAM toolpath generation and kerf compensation as a separate future scope.
 
 ## 8. Engineering conventions and safeguards
 - Units are mm; polygon closure is implicit.
