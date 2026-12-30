@@ -38,7 +38,7 @@ All drawings and DXF files produced by Bend-Cut represent and preserve the **nom
 - PR #45 merged: exact line/arc primitives, pairwise intersection predicates, connectivity, and per-contour self-intersection validation.
 - PR #46 merged: analytic point-in-contour classification and cross-contour containment/nesting validation, including boundary contact/crossing detection and rejection of touching, overlapping, or nested inner openings.
 - PR #48 merged: documentation invariant requiring nominal geometry and exact dimensions in drawings and DXF; current application does not generate toolpaths or apply kerf compensation.
-- PR #49 merged: State.md handoff updated to record PR #48 and retain the nominal-geometry invariant.
+- PR #49 merged: State.md handoff updated to record PR #48 and retain the nominal-geometry invariant.\n- PR #51 merged: versioned analytic cutting-geometry contract, source-correspondence rules, nominal geometry semantics, DXF mapping requirements, and test matrix documented.
 
 ## 4. Current work
 - PR #50 is merged; it records PR #49 in the handoff.
@@ -55,7 +55,7 @@ All drawings and DXF files produced by Bend-Cut represent and preserve the **nom
 - DXF export is not implemented. Future output must preserve nominal dimensions and native LINE/ARC/CIRCLE entities, without kerf compensation.
 
 ## 6. Not implemented
-- Runtime implementation of versioned analytic cutting geometry and source correspondence (contract documented in `docs/analytic-cutting-geometry.md`).
+- DrawingDocument V3 integration and IndexedDB support for analytic contours and cutting geometry.
 - DrawingDocument V3 integration and IndexedDB support for analytic contours.
 - Analytic contour preview integration.
 - General production flat-pattern generation with bend reliefs and bend-aware edge treatment.
