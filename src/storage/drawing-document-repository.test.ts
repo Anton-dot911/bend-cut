@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildDrawingDocument, buildDrawingDocumentV3 } from "../geometry/document";\nimport type { AnalyticContourSet } from "../geometry/analytic-contours";
+import { buildDrawingDocument, buildDrawingDocumentV3 } from "../geometry/document";
+import type { AnalyticContourSet } from "../geometry/analytic-contours";
 import type { DrawingDocument } from "../geometry/document";
 import type { PartContourSet } from "../geometry/contours";
 import { createDrawingDocumentRepository, type DrawingDocumentStorage } from "./drawing-document-repository";
