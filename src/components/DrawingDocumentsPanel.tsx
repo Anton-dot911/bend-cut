@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import type { DrawingDocument } from "../geometry/document";
+import type { DrawingDocument, DrawingDocumentV3 } from "../geometry/document";\nimport { sampleArcForPreview } from "../geometry/curves";
 import { createIndexedDbDrawingDocumentRepository } from "../storage/drawing-document-repository";
 
 function circularHoles(document: DrawingDocument) {
   return document.schemaVersion === 2 ? document.circularHoles : [];
 }
 function bounds(document: DrawingDocument) {
-  const points = document.contourSet.contours.flatMap(contour => contour.vertices);
+  const points = polygonPoints(document).flatMap(contour => contour.points);
   const circles = circularHoles(document);
   const xs = [...points.map(point => point.x), ...circles.flatMap(circle => [circle.center.x-circle.radius, circle.center.x+circle.radius])];
   const ys = [...points.map(point => point.y), ...circles.flatMap(circle => [circle.center.y-circle.radius, circle.center.y+circle.radius])];
@@ -86,14 +86,14 @@ export default function DrawingDocumentsPanel() {
         const b = bounds(document), width = b.maxX - b.minX, height = b.maxY - b.minY;
         const circleCount = circularHoles(document).length;
         return <article className={selected?.id === document.id ? "drawing-document-item selected" : "drawing-document-item"} key={document.id}>
-          <div className="drawing-document-meta"><strong>{document.id}</strong><span>{width.toFixed(2)} × {height.toFixed(2)} мм · {document.contourSet.contours.length} полігон(и){circleCount ? ` · ${circleCount} круг(и)` : ""}</span></div>
+          <div className="drawing-document-meta"><strong>{document.id}</strong><span>{width.toFixed(2)} × {height.toFixed(2)} мм · {(document.schemaVersion === 3 ? document.analyticContourSet.contours.length : document.contourSet.contours.length)} контур(и){circleCount ? ` · ${circleCount} круг(и)` : ""}</span></div>
           <div className="drawing-document-actions"><button className="secondary-button" type="button" onClick={() => void openDocument(document.id)}>Відкрити</button><button className="text-button danger" type="button" onClick={() => void deleteDocument(document)}>Видалити</button></div>
         </article>;
       })}</div>}
     {selected && <div className="drawing-document-detail">
       <div className="section-heading"><div><h3>Перегляд документа</h3><small>{selected.id} · schema v{selected.schemaVersion} · мм</small></div><button className="text-button" type="button" onClick={() => setSelected(null)}>Закрити</button></div>
       <DocumentPreview document={selected}/>
-      <div className="drawing-document-summary"><span>Зовнішній контур: <strong>{selected.contourSet.contours.filter(contour => contour.role === "outer").length}</strong></span><span>Полігональні внутрішні: <strong>{selected.contourSet.contours.filter(contour => contour.role === "inner").length}</strong></span><span>Круглі отвори: <strong>{circularHoles(selected).length}</strong></span><span>Елементи креслення: <strong>{selected.drawingEntities.length}</strong></span></div>
+      <div className="drawing-document-summary"><span>Зовнішній контур: <strong>{(selected.schemaVersion === 3 ? selected.analyticContourSet.contours : selected.contourSet.contours).filter(contour => contour.role === "outer").length}</strong></span><span>Полігональні внутрішні: <strong>{(selected.schemaVersion === 3 ? selected.analyticContourSet.contours : selected.contourSet.contours).filter(contour => contour.role === "inner").length}</strong></span><span>Круглі отвори: <strong>{circularHoles(selected).length}</strong></span><span>Елементи креслення: <strong>{selected.drawingEntities.length}</strong></span></div>
       <p className="caption">Круглі отвори показані як SVG-кола лише для перегляду. Виробнича геометрія зберігає точні центр і радіус; розмірні лінії, примітки та лінії згину ще не візуалізуються.</p>
     </div>}
   </section>;
