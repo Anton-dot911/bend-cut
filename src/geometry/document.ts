@@ -198,46 +198,85 @@ export function validateDrawingDocument(document: DrawingDocument): DrawingDocum
   }
   if (document.unit !== "mm") errors.push("Drawing document unit must be mm");
   if (typeof document.id !== "string" || !document.id.trim()) errors.push("Drawing document ID is required");
-  if (!document.contourSet || !document.cuttingGeometry) {
+
+  if (document.schemaVersion === 3) {
+    const v3 = document as DrawingDocumentV3;
+    if (!v3.analyticContourSet || typeof v3.analyticContourSet !== "object" ||
+        !Array.isArray(v3.analyticContourSet.contours)) {
+      return { valid: false, errors: [...errors, "V3 analytic contour set is required and must contain a contour array"] };
+    }
+    const sourceResult = validateAnalyticContourSet(v3.analyticContourSet);
+    if (!sourceResult.valid) errors.push(...sourceResult.errors.map(error => `Analytic contour set: ${error}`));
+    const topologyResult = validateAnalyticContourTopology(v3.analyticContourSet);
+    if (!topologyResult.valid) errors.push(...topologyResult.errors.map(error => `Analytic topology: ${error}`));
+    if (!Array.isArray(v3.circularHoles)) errors.push("V3 circularHoles must be an array");
+    const safeHoles = Array.isArray(v3.circularHoles) ? v3.circularHoles : [];
+    if (sourceResult.valid && topologyResult.valid) {
+      errors.push(...validateCircularHolesAgainstAnalyticPart(v3.analyticContourSet, safeHoles)
+        .map(error => `Circular holes: ${error}`));
+    }
+    if (!v3.cuttingGeometry || typeof v3.cuttingGeometry !== "object") {
+      errors.push("V3 analytic cutting geometry is required");
+    } else {
+      const cuttingResult = validateAnalyticCuttingGeometryV1(v3.cuttingGeometry, v3.analyticContourSet, safeHoles);
+      if (!cuttingResult.valid) errors.push(...cuttingResult.errors.map(error => `Analytic cutting geometry: ${error}`));
+      if (v3.cuttingGeometry.id !== `${v3.id}:cutting`) errors.push("Cutting geometry ID must be derived from the document ID");
+    }
+    if (!Array.isArray(v3.drawingEntities)) {
+      return { valid: false, errors: [...errors, "Drawing entities must be an array"] };
+    }
+    const ids: unknown[] = [v3.id, v3.analyticContourSet.id, v3.cuttingGeometry?.id];
+    v3.analyticContourSet.contours.forEach(contour => {
+      if (contour && typeof contour === "object") {
+        ids.push(contour.id);
+        if (Array.isArray(contour.segments)) contour.segments.forEach(segment => ids.push(segment?.id));
+      }
+    });
+    safeHoles.forEach(hole => ids.push(hole?.id));
+    validateDrawingEntities(v3.drawingEntities, ids, errors);
+    return { valid: errors.length === 0, errors };
+  }
+
+  const legacy = document as DrawingDocumentV1 | DrawingDocumentV2;
+  if (!legacy.contourSet || !legacy.cuttingGeometry) {
     return { valid: false, errors: [...errors, "Contour set and cutting geometry are required"] };
   }
-  const contourResult = validatePartContourSet(document.contourSet);
+  const contourResult = validatePartContourSet(legacy.contourSet);
   if (!contourResult.valid) errors.push(...contourResult.errors.map(error => `Contour set: ${error}`));
 
-  if (document.schemaVersion === 1) {
-    const cuttingResult = validateCuttingGeometry(document.cuttingGeometry as CuttingGeometry, document.contourSet);
+  if (legacy.schemaVersion === 1) {
+    const cuttingResult = validateCuttingGeometry(legacy.cuttingGeometry as CuttingGeometry, legacy.contourSet);
     if (!cuttingResult.valid) errors.push(...cuttingResult.errors.map(error => `Cutting geometry: ${error}`));
-    if (document.cuttingGeometry.schemaVersion !== 1) errors.push("V1 document requires V1 cutting geometry");
+    if (legacy.cuttingGeometry.schemaVersion !== 1) errors.push("V1 document requires V1 cutting geometry");
   } else {
-    const holes = (document as DrawingDocumentV2).circularHoles;
+    const holes = (legacy as DrawingDocumentV2).circularHoles;
     if (!Array.isArray(holes)) errors.push("V2 document circularHoles must be an array");
     else {
-      const holeResult = validateCircularHolesAgainstPart(document.contourSet, holes);
+      const holeResult = validateCircularHolesAgainstPart(legacy.contourSet, holes);
       if (!holeResult.valid) errors.push(...holeResult.errors.map(error => `Circular holes: ${error}`));
     }
     const cuttingResult = validateCuttingGeometryV2(
-      document.cuttingGeometry as CuttingGeometryV2, document.contourSet,
+      legacy.cuttingGeometry as CuttingGeometryV2, legacy.contourSet,
       Array.isArray(holes) ? holes : []
     );
     if (!cuttingResult.valid) errors.push(...cuttingResult.errors.map(error => `Cutting geometry: ${error}`));
   }
-
-  if (document.cuttingGeometry.id !== `${document.id}:cutting`) {
+  if (legacy.cuttingGeometry.id !== `${legacy.id}:cutting`) {
     errors.push("Cutting geometry ID must be derived from the document ID");
   }
-  if (!Array.isArray(document.drawingEntities)) {
+  if (!Array.isArray(legacy.drawingEntities)) {
     return { valid: false, errors: [...errors, "Drawing entities must be an array"] };
   }
-  const ids = [document.id, document.contourSet.id, document.cuttingGeometry.id,
-    ...document.contourSet.contours.map(contour => contour.id)];
-  if (document.schemaVersion === 2 && Array.isArray((document as DrawingDocumentV2).circularHoles)) {
-    ids.push(...(document as DrawingDocumentV2).circularHoles.map(hole => hole?.id));
+  const ids: unknown[] = [legacy.id, legacy.contourSet.id, legacy.cuttingGeometry.id,
+    ...legacy.contourSet.contours.map(contour => contour.id)];
+  if (legacy.schemaVersion === 2 && Array.isArray((legacy as DrawingDocumentV2).circularHoles)) {
+    ids.push(...(legacy as DrawingDocumentV2).circularHoles.map(hole => hole?.id));
   }
-  validateDrawingEntities(document.drawingEntities, ids, errors);
+  validateDrawingEntities(legacy.drawingEntities, ids, errors);
   return { valid: errors.length === 0, errors };
 }
 
-function validateDrawingEntities(entities: DrawingEntity[], ids: string[], errors: string[]): void {
+function validateDrawingEntities(entities: DrawingEntity[], ids: unknown[], errors: string[]): void {
   entities.forEach((entity, index) => {
     if (!entity || typeof entity !== "object" || Array.isArray(entity)) {
       errors.push(`Drawing entity ${index + 1} must be an object`);
@@ -266,5 +305,4 @@ function validateDrawingEntities(entities: DrawingEntity[], ids: string[], error
   if (ids.some(id => typeof id !== "string" || !id.trim()) || new Set(ids).size !== ids.length) {
     errors.push("Drawing document entity IDs must be non-empty and unique");
   }
-  return { valid: errors.length === 0, errors };
 }
