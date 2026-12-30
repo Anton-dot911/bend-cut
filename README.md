@@ -7,7 +7,19 @@ Deliver a reliable workflow:
 
 `Part geometry → Flat pattern → Technical drawing → Cutting DXF → AutoCAD / CAM`
 
-The immediate focus is drawing and cutting, not a full technological bend-operation model. The application is intended for iPhone/tablet use with local offline work and later continuation on desktop.
+The application is intended for iPhone/tablet use with local offline work and later continuation on desktop. Manufacturing correctness and deterministic nominal geometry take priority.
+
+## Nominal geometry and dimensions — fundamental invariant
+
+All drawings and DXF files produced by Bend-Cut represent and preserve the **nominal geometry of the part and its exact specified dimensions**.
+
+- Geometry and dimensions in the application describe the designed part, not the centerline of a cutting tool.
+- The current application does **not** generate CNC/laser/plasma cutting toolpaths and does not apply kerf compensation or offset contours.
+- DXF output, when implemented, must contain nominal 1:1 geometry in millimetres. It must not silently offset contours to account for kerf.
+- Cutting-side selection, lead-in/lead-out generation, toolpath offsets, and kerf compensation belong to a separate future CAM/toolpath stage. If compensation is performed by external CAM software, Bend-Cut's nominal DXF must remain uncompensated to prevent double compensation.
+- Any future feature that generates compensated toolpaths must be explicitly separated from nominal drawing geometry and clearly identified as such.
+
+This invariant applies to outer contours, inner contours, holes, cutouts, dimensions, previews, saved drawing documents, and exported files.
 
 ## Implemented foundation
 - Sheet-metal bend calculations: BA, OSSB, BD, multi-bend flat-pattern length, and measured K-factor calibration.
@@ -24,10 +36,10 @@ The immediate focus is drawing and cutting, not a full technological bend-operat
 - Analytic contour segment primitives: exact line/arc entities, derived arc endpoints, directional sweep, pairwise line-line/line-arc/arc-arc intersection predicates, connectivity and self-intersection validation. Cross-contour containment and document/cutting integration remain pending.
 
 ## Current limitations
-The calculator currently creates a square-ended rectangular blank from tangent-to-tangent developed length and explicit width. It does not infer holes, reliefs, bend lines, or dimensions. General production flat-pattern generation, a full 2D editor, DXF serialization, and external AutoCAD/CAM validation remain future work.
+The calculator currently creates a square-ended rectangular blank from tangent-to-tangent developed length and explicit width. It does not infer holes, reliefs, bend lines, or dimensions. General production flat-pattern generation, a full 2D editor, DXF serialization, external AutoCAD/CAM validation, and cutting toolpath generation remain future work.
 
 ## Cutting DXF invariant
-Cutting DXF must contain only validated outer and inner cutting contours, including holes and cutouts. Bend lines, dimensions, text, notes, centerlines, and construction geometry must never enter the cutting export. Exact circles must eventually serialize as native DXF CIRCLE entities, not polygon approximations.
+Cutting DXF must contain only validated nominal outer and inner cutting contours, including holes and cutouts. It must preserve the exact nominal dimensions and must not include kerf compensation or toolpath offsets. Bend lines, dimensions, text, notes, centerlines, and construction geometry must never enter the cutting export. Exact circles must eventually serialize as native DXF CIRCLE entities, not polygon approximations.
 
 ## Development
 ```bash
