@@ -37,10 +37,12 @@ All drawings and DXF files produced by Bend-Cut represent and preserve the **nom
 - Analytic contour segment model contract.
 - PR #45 merged: exact line/arc primitives, pairwise intersection predicates, connectivity, and per-contour self-intersection validation.
 - PR #46 merged: analytic point-in-contour classification and cross-contour containment/nesting validation, including boundary contact/crossing detection and rejection of touching, overlapping, or nested inner openings.
+- PR #48 merged: documentation invariant requiring nominal geometry and exact dimensions in drawings and DXF; current application does not generate toolpaths or apply kerf compensation.
 
 ## 4. Current work
-- PR #47: original documentation branch has conflicts because PR #46 merged changes to the same three documentation files. The replacement PR is being prepared from current `main` to preserve PR #46 changes and add the nominal-geometry invariant.
-- No application code is changed by this documentation task.
+- PR #48 is merged.
+- This follow-up updates State.md to reflect PR #48 as merged.
+- No application code is changed by this follow-up.
 
 ## 5. Important invariants
 - Cutting geometry is nominal geometry, not a compensated machine toolpath.
@@ -64,12 +66,11 @@ All drawings and DXF files produced by Bend-Cut represent and preserve the **nom
 - Cloud sync and drawing-document backup/export.
 
 ## 7. Next development sequence
-1. Review the replacement documentation PR, then merge after checks.
-2. Add versioned cutting geometry preserving exact segment entities and source correspondence.
-3. Add DrawingDocument V3 and IndexedDB support without rewriting V1/V2 records.
-4. Add analytic contour preview using display-only tessellation.
-5. Implement nominal cutting-only DXF export with native LINE/ARC/CIRCLE entities; validate dimensions in AutoCAD/CAM.
-6. Treat CAM toolpath generation and kerf compensation as a separate future scope.
+1. Define and implement versioned cutting geometry that preserves exact LINE/ARC/CIRCLE entities and source correspondence.
+2. Add DrawingDocument V3 and IndexedDB support without rewriting V1/V2 records.
+3. Add analytic contour preview using display-only tessellation.
+4. Implement nominal cutting-only DXF export with native LINE/ARC/CIRCLE entities; validate dimensions in AutoCAD/CAM.
+5. Treat CAM toolpath generation and kerf compensation as a separate future scope.
 
 ## 8. Engineering conventions and safeguards
 - Units are mm; polygon closure is implicit.
