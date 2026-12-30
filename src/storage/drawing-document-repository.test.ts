@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildDrawingDocument, buildDrawingDocumentV3 } from "../geometry/document";
 import type { AnalyticContourSet } from "../geometry/analytic-contours";
-import type { DrawingDocument } from "../geometry/document";
 import type { PartContourSet } from "../geometry/contours";
 import { createDrawingDocumentRepository, type DrawingDocumentStorage } from "./drawing-document-repository";
 
@@ -20,7 +19,7 @@ function memoryStorage(): DrawingDocumentStorage {
     async delete(id) { records.delete(id); }
   };
 }
-const makeDocument = (id: string): DrawingDocument => buildDrawingDocument(contour, [], id);
+const makeDocument = (id: string) => buildDrawingDocument(contour, [], id);
 const analytic: AnalyticContourSet = {
   schemaVersion: 1, id: "analytic-storage-part", unit: "mm",
   contours: [{ id: "analytic-storage-outer", role: "outer", segments: [
