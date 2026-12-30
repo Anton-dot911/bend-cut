@@ -42,7 +42,9 @@ describe("DrawingDocument V3 analytic geometry", () => {
 
   it("rejects stale analytic cutting geometry after source mutation", () => {
     const document = buildDrawingDocumentV3(analytic, holes, [], "doc-stale");
-    document.analyticContourSet.contours[0].segments[0].end.x = 99;
+    const firstSegment = document.analyticContourSet.contours[0].segments[0];
+    if (firstSegment.kind !== "line") throw new Error("Expected first segment to be a line");
+    firstSegment.end.x = 99;
     expect(validateDrawingDocument(document).valid).toBe(false);
   });
 
