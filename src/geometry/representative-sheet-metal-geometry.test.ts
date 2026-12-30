@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildDrawingDocumentV3, validateDrawingDocument } from "./document";
 import type { AnalyticContourSet, AnalyticContourSegment } from "./analytic-contours";
+import type { AnalyticCuttingArc } from "./analytic-cutting";
 
 /**
  * Synthetic production-style reference part:
