@@ -1,6 +1,6 @@
 # Bend-Cut — Product and Implementation Plan
 
-**Planning baseline:** 2026-12-29  
+**Planning baseline:** 2026-12-30  
 **Repository:** `Anton-dot911/bend-cut`
 
 ## 1. Product goal
@@ -8,23 +8,34 @@ Build a mobile-first 2D sheet-metal workflow:
 
 `Part geometry → Flat pattern → Technical drawing → Cutting DXF → AutoCAD / CAM`
 
-The user must be able to work on iPhone/tablet, save locally, and continue on desktop. Manufacturing correctness and deterministic geometry take priority. A full technological bend-operation model is deferred.
+The user must be able to work on iPhone/tablet, save locally, and continue on desktop. Manufacturing correctness and deterministic nominal geometry take priority. A full technological bend-operation model is deferred.
 
-## 2. Implemented foundations
+## 2. Fundamental invariant: nominal geometry
+All drawings and DXF files produced by Bend-Cut represent and preserve the nominal geometry of the part and its exact specified dimensions.
+
+- The application's geometry is the designed part geometry, not the cutting-tool centerline.
+- The current application does not generate CNC/laser/plasma cutting toolpaths and does not apply kerf compensation or contour offsets.
+- Future DXF export must be 1:1 nominal geometry in millimetres, without kerf compensation.
+- Toolpath generation, cutting-side selection, lead-in/lead-out, and kerf compensation are separate future CAM-stage concerns.
+- When external CAM applies kerf compensation, the nominal DXF must remain uncompensated to avoid double compensation.
+- Any future compensated output must be explicitly distinguished from nominal drawings and source geometry.
+
+## 3. Implemented foundations
 - BA, OSSB, BD, multi-bend flat-pattern length, and measured K-factor calibration.
 - Local process profiles and punch/die catalogs with JSON backup/restore.
 - Offline-capable React/Vite PWA with IndexedDB.
 - Geometry Engine V1/V2: developed reference path, bend stations, validated polygon contours, topology checks, and polygon cutting paths.
 - Drawing Document V1: polygon contour set, cutting payload, explicit drawing-only bend lines, dimensions, and notes.
-- Drawing Document V2: exact circular through-holes as center/radius entities; validates against outer contour, polygon openings, and other circles.
+- Drawing Document V2: exact circular through-holes as center/radius source entities; validates against outer contour, polygon openings, and other circles.
 - Cutting Geometry V2: exact `CUT_CIRCLES` layer alongside polygon `CUT_OUTER` and `CUT_INNER`.
 - Local IndexedDB repository supporting V1 and V2 records with clone isolation and no silent migration.
 - Saved-document list/open/delete and SVG preview of polygon contours and exact circular holes.
 - Rectangular blank conversion and tangent-to-tangent calculator-to-document workflow.
 - Analytic circle/arc foundation and display-only arc sampling.
-- Defined the versioned analytic contour segment contract in `docs/analytic-contour-segment-model.md`; runtime integration remains pending.
+- Analytic contour segment contract and runtime primitives for connected line/arc contours, exact endpoints, directional sweep, pairwise intersections, connectivity, and self-intersection validation.
+- PR #46 merged: analytic point-in-contour classification and cross-contour containment/nesting validation, including rejection of boundary contact/crossing and touching, overlapping, or nested inner openings.
 
-## 3. Canonical document contract
+## 4. Canonical document contract
 `DrawingDocument` is the shared data boundary for editor, preview, persistence, and export.
 - V1 `contourSet`: polygon outer boundary and polygon inner openings.
 - V2 adds `circularHoles` as exact center/radius source entities.
@@ -32,10 +43,11 @@ The user must be able to work on iPhone/tablet, save locally, and continue on de
 - V2 adds exact `CUT_CIRCLES`; circles are not converted into polygon vertices.
 - `drawingEntities`: explicit bend lines, dimensions, and notes, always separate from cutting geometry.
 - All coordinates and offsets are millimetres.
+- Geometry stored and displayed as nominal geometry; no kerf/toolpath offset is applied.
 - No bend line is inferred from perimeter edges or provisional BA midpoint.
 - Unsupported versions and malformed data are rejected; no silent repair or migration.
 
-## 4. Implementation roadmap
+## 5. Implementation roadmap
 ### Phase A — Canonical geometry and drawing document
 - [x] Audit existing contour, cutting, and part-drawing modules.
 - [x] Introduce canonical V1 document and validation boundary.
@@ -67,33 +79,37 @@ The user must be able to work on iPhone/tablet, save locally, and continue on de
 
 ### Phase D — Cutting DXF
 - [ ] Choose a DXF version based on compatibility testing.
-- [ ] Export 1:1 in millimetres.
-- [ ] Export only validated outer/inner contours and exact circles/cutouts.
+- [ ] Export nominal geometry 1:1 in millimetres, without kerf compensation or toolpath offsets.
+- [ ] Export only validated nominal outer/inner contours and exact circles/cutouts.
 - [ ] Preserve circles as native DXF CIRCLE entities; never approximate for manufacturing.
 - [ ] Exclude all bend/dimension/text/annotation/construction entities.
-- [ ] Validate in AutoCAD/CAM.
+- [ ] Validate nominal dimensions in AutoCAD/CAM.
+- [ ] Document that CAM/toolpath software is responsible for any kerf compensation unless a separate, explicit Bend-Cut toolpath feature is introduced.
 
 ### Phase E — Finished-part drawing
 - Generate a formed-part technical view after flat-pattern and drawing foundations are reliable.
 
-## 5. Engineering constraints
+## 6. Engineering constraints
 1. Deterministic calculation logic is the numerical source of truth.
 2. Never invent or silently insert production parameters.
 3. Preserve explicit units and dimension conventions.
-4. Keep geometry independent of UI rendering and DXF serialization.
-5. Preserve existing IndexedDB records and process-profile behavior.
-6. No cloud sync or backup claims.
-7. Deliver small, reviewable PRs; repository owner reviews and merges manually.
+4. All drawings and DXF outputs preserve nominal geometry and exact specified dimensions.
+5. Keep nominal geometry independent of UI rendering, CAM toolpaths, and DXF serialization.
+6. Do not apply kerf compensation or toolpath offsets in the current application.
+7. Preserve existing IndexedDB records and process-profile behavior.
+8. No cloud sync or backup claims.
+9. Deliver small, reviewable PRs; repository owner reviews and merges manually.
 
-## 6. Deferred scope
+## 7. Deferred scope
+- CNC/laser/plasma toolpath generation, kerf compensation, lead-in/lead-out, and nesting optimization.
 - Full press-brake operation model, process association, bend sequencing, collision analysis, and tooling simulation.
 - General-purpose CAD replacement, 3D assembly, CNC G-code.
 - AI-generated engineering values and unreviewed process-profile changes.
 
-## 7. Definition of done
+## 8. Definition of done
 - Supported geometry and assumptions documented.
 - Deterministic, independently tested geometry.
-- Cutting and drawing-only entities structurally separated.
+- Nominal drawing geometry and drawing-only entities structurally separated from cutting geometry.
 - Existing local data remains compatible.
 - Invalid data is explicit; no silent repair.
 - Relevant tests/build are run and reported accurately.
