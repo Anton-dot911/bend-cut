@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildAnalyticCuttingGeometryV1, validateAnalyticCuttingGeometryV1 } from "./analytic-cutting";
+import type { AnalyticCuttingSegment } from "./analytic-cutting";
 import type { AnalyticContour, AnalyticContourSegment, AnalyticContourSet } from "./analytic-contours";
 import type { CircularHole } from "./curves";
 
