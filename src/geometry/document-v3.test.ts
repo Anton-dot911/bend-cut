@@ -51,7 +51,10 @@ describe("DrawingDocument V3 analytic geometry", () => {
     const document = buildDrawingDocumentV3(analytic, holes, [], "doc-stale");
     const firstSegment = document.analyticContourSet.contours[0].segments[0];
     if (firstSegment.kind !== "line") throw new Error("Expected first segment to be a line");
-    firstSegment.end.x = 99;
+    firstSegment.end.x = 101;
+    const nextSegment = document.analyticContourSet.contours[0].segments[1];
+    if (nextSegment.kind !== "line") throw new Error("Expected second segment to be a line");
+    nextSegment.start.x = 101;
     expect(validateDrawingDocument(document).valid).toBe(false);
     expect(getDerivedGeometryStatus(document).status).toBe("STALE");
   });
