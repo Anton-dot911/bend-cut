@@ -41,9 +41,9 @@ All drawings and DXF files produced by Bend-Cut represent and preserve the **nom
 - PR #49 merged: State.md handoff updated to record PR #48 and retain the nominal-geometry invariant.
 
 ## 4. Current work
-- PR #49 is merged.
-- This follow-up updates State.md to reflect PR #49 as merged.
-- No application code is changed by this follow-up.
+- PR #50 is merged; it records PR #49 in the handoff.
+- PR #51 (current proposal): define the versioned analytic cutting-geometry contract before implementing its runtime builder and validator.
+- No application code is changed in PR #51; this is an explicit schema and validation contract to constrain the next code increment.
 
 ## 5. Important invariants
 - Cutting geometry is nominal geometry, not a compensated machine toolpath.
@@ -55,7 +55,7 @@ All drawings and DXF files produced by Bend-Cut represent and preserve the **nom
 - DXF export is not implemented. Future output must preserve nominal dimensions and native LINE/ARC/CIRCLE entities, without kerf compensation.
 
 ## 6. Not implemented
-- Versioned analytic cutting geometry and source correspondence.
+- Runtime implementation of versioned analytic cutting geometry and source correspondence (contract documented in `docs/analytic-cutting-geometry.md`).
 - DrawingDocument V3 integration and IndexedDB support for analytic contours.
 - Analytic contour preview integration.
 - General production flat-pattern generation with bend reliefs and bend-aware edge treatment.

@@ -59,6 +59,7 @@ Relevant project documents:
 - [Drawing document persistence](./docs/drawing-document-persistence.md)
 - [Analytic curve geometry](./docs/analytic-curves.md)
 - [Analytic contour segment model](./docs/analytic-contour-segment-model.md)
+- [Analytic cutting geometry contract](./docs/analytic-cutting-geometry.md)
 - [Geometry model](./docs/geometry-model.md)
 - [Contour model](./docs/contour-model.md)
 - [Cutting geometry](./docs/cutting-geometry.md)
