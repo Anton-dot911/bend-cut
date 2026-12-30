@@ -49,6 +49,11 @@ export interface DrawingDocumentV3 {
 export type DrawingDocument = DrawingDocumentV1 | DrawingDocumentV2 | DrawingDocumentV3;
 
 export interface DrawingDocumentValidationResult { valid: boolean; errors: string[] }
+export type DerivedGeometryStatus = "VALID" | "STALE" | "INVALID";
+export interface DerivedGeometryStatusResult {
+  status: DerivedGeometryStatus;
+  errors: string[];
+}
 const finitePoint = (point: Point2D): boolean =>
   !!point && typeof point === "object" && Number.isFinite(point.x) && Number.isFinite(point.y);
 function validLine(start: Point2D, end: Point2D): boolean {
@@ -280,6 +285,74 @@ export function validateDrawingDocument(document: DrawingDocument): DrawingDocum
   }
   validateDrawingEntities(legacy.drawingEntities, ids, errors);
   return { valid: errors.length === 0, errors };
+}
+
+/**
+ * Reports whether stored derived cutting geometry still matches the current
+ * V3 source geometry. It never repairs or regenerates persisted data.
+ * V1/V2 retain their existing validation semantics.
+ */
+export function getDerivedGeometryStatus(document: DrawingDocument): DerivedGeometryStatusResult {
+  const currentValidation = validateDrawingDocument(document);
+  if (!currentValidation.valid && document?.schemaVersion !== 3) {
+    return { status: "INVALID", errors: currentValidation.errors };
+  }
+  if (!document || document.schemaVersion !== 3) {
+    return { status: currentValidation.valid ? "VALID" : "INVALID", errors: currentValidation.errors };
+  }
+
+  const sourceValidation = validateAnalyticContourSet(document.analyticContourSet);
+  if (!sourceValidation.valid) {
+    return { status: "INVALID", errors: sourceValidation.errors };
+  }
+  const topologyValidation = validateAnalyticContourTopology(document.analyticContourSet);
+  if (!topologyValidation.valid) {
+    return { status: "INVALID", errors: topologyValidation.errors };
+  }
+
+  let expected: AnalyticCuttingGeometryV1;
+  try {
+    expected = buildAnalyticCuttingGeometryV1(
+      document.analyticContourSet,
+      document.circularHoles,
+      `${document.id}:cutting`
+    );
+  } catch (cause) {
+    return {
+      status: "INVALID",
+      errors: [cause instanceof Error ? cause.message : "Source geometry cannot produce valid cutting geometry"]
+    };
+  }
+
+  const candidate: DrawingDocumentV3 = { ...document, cuttingGeometry: expected };
+  const candidateValidation = validateDrawingDocument(candidate);
+  if (!candidateValidation.valid) {
+    return { status: "INVALID", errors: candidateValidation.errors };
+  }
+  if (sameValue(document.cuttingGeometry, expected)) {
+    return { status: "VALID", errors: [] };
+  }
+  return {
+    status: "STALE",
+    errors: currentValidation.errors.length > 0
+      ? currentValidation.errors
+      : ["Stored cutting geometry differs from the deterministic projection of current source geometry"]
+  };
+}
+
+function sameValue(left: unknown, right: unknown): boolean {
+  if (Object.is(left, right)) return true;
+  if (!left || !right || typeof left !== "object" || typeof right !== "object") return false;
+  if (Array.isArray(left) || Array.isArray(right)) {
+    return Array.isArray(left) && Array.isArray(right) &&
+      left.length === right.length && left.every((value, index) => sameValue(value, right[index]));
+  }
+  const leftRecord = left as Record<string, unknown>;
+  const rightRecord = right as Record<string, unknown>;
+  const leftKeys = Object.keys(leftRecord).sort();
+  const rightKeys = Object.keys(rightRecord).sort();
+  return leftKeys.length === rightKeys.length &&
+    leftKeys.every((key, index) => key === rightKeys[index] && sameValue(leftRecord[key], rightRecord[key]));
 }
 
 function validateDrawingEntities(entities: DrawingEntity[], ids: unknown[], errors: string[]): void {
