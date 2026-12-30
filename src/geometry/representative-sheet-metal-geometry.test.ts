@@ -76,7 +76,7 @@ describe("representative sheet-metal cutting geometry", () => {
 
   it("does not alter exact source arc parameters when deriving cutting geometry", () => {
     const document = buildDrawingDocumentV3(roundedPlate, throughHoles, [], "fixture-arc-roundtrip");
-    const sourceArcs: AnalyticContourSegment[] = roundedPlate.contours.flatMap(contour =>
+    const sourceArcs = roundedPlate.contours.flatMap(contour =>
       contour.segments.filter((segment): segment is Extract<AnalyticContourSegment, { kind: "arc" }> => segment.kind === "arc")
     );
     const cuttingArcs = document.cuttingGeometry.contours.flatMap(contour =>
