@@ -4,7 +4,7 @@ import { sampleArcForPreview } from "../geometry/curves";
 import { createIndexedDbDrawingDocumentRepository } from "../storage/drawing-document-repository";
 
 function circularHoles(document: DrawingDocument) {
-  return document.schemaVersion >= 2 ? document.circularHoles : [];
+  return document.schemaVersion === 1 ? [] : document.circularHoles;
 }
 function contoursForPreview(document: DrawingDocument) {
   if (document.schemaVersion === 3) {
