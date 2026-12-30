@@ -51,7 +51,7 @@ The user must be able to work on iPhone/tablet, save locally, and continue on de
 - [x] Define the analytic contour segment contract, versioning, topology requirements, and test matrix.
 - [x] Implement connected line/arc contour types, exact endpoint derivation and pairwise intersection predicates.
 - [x] Implement per-contour connectivity and self-intersection validation.
-- [ ] Implement cross-contour containment and nesting validation with curved boundaries.
+- [x] Implement cross-contour containment and nesting validation with curved boundaries using analytic line/arc ray crossings and exact inter-contour intersection predicates.
 - [ ] Add versioned cutting geometry preserving exact line/arc entities and source correspondence.
 - [ ] Integrate analytic contours into a new DrawingDocument version and IndexedDB without rewriting V1/V2 records.
 - [ ] Add manual corrections and stale-derived-geometry detection.
