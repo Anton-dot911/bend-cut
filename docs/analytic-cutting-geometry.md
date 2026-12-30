@@ -1,6 +1,6 @@
 # Analytic Cutting Geometry — Versioned Contract
 
-**Status:** contract implemented in runtime builder/validator (PR #52); DrawingDocument V3 and persistence integration remain pending.
+**Status:** contract and runtime builder/validator implemented in PR #52; DrawingDocument V3 and IndexedDB persistence integration completed in PR #53.
 
 ## 1. Purpose and boundary
 
@@ -12,7 +12,7 @@ The canonical source remains the analytic contour set. Cutting geometry is a val
 
 - Introduce `AnalyticCuttingGeometryV1` independently of legacy polygon CuttingGeometry V1/V2.
 - Do not reinterpret, migrate, or rewrite existing V1/V2 records.
-- A future DrawingDocument V3 must explicitly contain/reference both the analytic source contour set and its matching cutting payload.
+- DrawingDocument V3 explicitly contains both the analytic source contour set and its matching cutting payload.
 - Reject unknown versions, malformed records, duplicate IDs, and unsupported entity kinds.
 - No silent repair, snapping, normalization, or fallback to preview tessellation.
 
@@ -98,9 +98,9 @@ The builder should create the payload deterministically from validated source ge
 
 1. Implement types and deterministic builder from validated analytic source contours.
 2. Implement strict source-correspondence validator and unit tests.
-3. Add independent versioned persistence support for the cutting payload.
-4. Integrate the payload into DrawingDocument V3 and IndexedDB with V1/V2 compatibility tests.
-5. Add analytic preview, using tessellation strictly for display.
+3. [x] Add versioned cutting geometry to DrawingDocument V3 and persist it with the V3 document.
+4. [x] Integrate the payload into DrawingDocument V3 and IndexedDB with V1/V2 compatibility tests.
+5. [x] Add analytic preview, using tessellation strictly for display.
 6. Implement cutting-only DXF serialization and external CAD/CAM validation.
 
 ## 9. Explicit exclusions
