@@ -9,6 +9,20 @@ Deliver a reliable workflow:
 
 The immediate focus is drawing and cutting, not a full technological bend-operation model. The application is intended for iPhone/tablet use with local offline work and later continuation on desktop.
 
+## Fundamental invariant: nominal geometry
+
+All drawings and DXF files produced by Bend-Cut represent and preserve the **nominal geometry of the part and its exact specified dimensions**.
+
+- Geometry in Bend-Cut describes the designed part, not a cutting-tool centerline.
+- The current application does **not** generate CNC/laser/plasma cutting toolpaths.
+- The current application does **not** apply kerf compensation or offset contours.
+- Future DXF export must preserve nominal geometry at 1:1 scale in millimetres, without kerf compensation.
+- Cutting-side selection, lead-in/lead-out, toolpath offsets, and kerf compensation are separate future CAM/toolpath-stage concerns.
+- If external CAM applies kerf compensation, Bend-Cut's nominal DXF must remain uncompensated to prevent double compensation.
+- Any future compensated output must be explicitly distinguished from nominal drawings and source geometry.
+
+This invariant applies to outer contours, inner contours, holes, cutouts, dimensions, previews, saved drawing documents, and exported files.
+
 ## Implemented foundation
 - Sheet-metal bend calculations: BA, OSSB, BD, multi-bend flat-pattern length, and measured K-factor calibration.
 - Local process profiles and punch/die catalogs with backup/restore.
@@ -21,13 +35,14 @@ The immediate focus is drawing and cutting, not a full technological bend-operat
 - Saved Drawing Documents: list, open/reload, delete, polygon and exact-circle SVG preview.
 - Rectangular blank conversion and calculator-to-document workflow for tangent-to-tangent mode.
 - Analytic circle/arc primitives and display-only preview sampling.
-- Analytic contour segment primitives: exact line/arc entities, derived arc endpoints, directional sweep, pairwise line-line/line-arc/arc-arc intersection predicates, connectivity and self-intersection validation. Cross-contour containment/nesting validation now has an analytic point-in-contour and inter-contour intersection implementation; document/cutting integration remains pending.
+- Analytic contour segment primitives: exact line/arc entities, derived arc endpoints, directional sweep, pairwise line-line/line-arc/arc-arc intersection predicates, connectivity and self-intersection validation.
+- Analytic cross-contour topology validation: analytic point-in-contour classification, strict inner-contour containment, boundary contact/crossing detection, and rejection of touching, overlapping, or nested inner openings (PR #46).
 
 ## Current limitations
-The calculator currently creates a square-ended rectangular blank from tangent-to-tangent developed length and explicit width. It does not infer holes, reliefs, bend lines, or dimensions. General production flat-pattern generation, a full 2D editor, DXF serialization, and external AutoCAD/CAM validation remain future work.
+The calculator currently creates a square-ended rectangular blank from tangent-to-tangent developed length and explicit width. It does not infer holes, reliefs, bend lines, or dimensions. General production flat-pattern generation, a full 2D editor, DXF serialization, external AutoCAD/CAM validation, and cutting toolpath generation remain future work.
 
 ## Cutting DXF invariant
-Cutting DXF must contain only validated outer and inner cutting contours, including holes and cutouts. Bend lines, dimensions, text, notes, centerlines, and construction geometry must never enter the cutting export. Exact circles must eventually serialize as native DXF CIRCLE entities, not polygon approximations.
+Cutting DXF must contain only validated **nominal** outer and inner cutting contours, including holes and cutouts. It must preserve exact nominal dimensions and must not include kerf compensation or toolpath offsets. Bend lines, dimensions, text, notes, centerlines, and construction geometry must never enter the cutting export. Exact circles must eventually serialize as native DXF CIRCLE entities, not polygon approximations.
 
 ## Development
 ```bash
