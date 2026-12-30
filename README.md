@@ -21,7 +21,7 @@ The immediate focus is drawing and cutting, not a full technological bend-operat
 - Saved Drawing Documents: list, open/reload, delete, polygon and exact-circle SVG preview.
 - Rectangular blank conversion and calculator-to-document workflow for tangent-to-tangent mode.
 - Analytic circle/arc primitives and display-only preview sampling.
-- Analytic contour segment primitives: exact line/arc entities, derived arc endpoints, directional sweep, pairwise line-line/line-arc/arc-arc intersection predicates, connectivity and self-intersection validation. Cross-contour containment and document/cutting integration remain pending.
+- Analytic contour segment primitives: exact line/arc entities, derived arc endpoints, directional sweep, pairwise line-line/line-arc/arc-arc intersection predicates, connectivity and self-intersection validation. Cross-contour containment/nesting validation now has an analytic point-in-contour and inter-contour intersection implementation; document/cutting integration remains pending.
 
 ## Current limitations
 The calculator currently creates a square-ended rectangular blank from tangent-to-tangent developed length and explicit width. It does not infer holes, reliefs, bend lines, or dimensions. General production flat-pattern generation, a full 2D editor, DXF serialization, and external AutoCAD/CAM validation remain future work.

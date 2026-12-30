@@ -1,6 +1,6 @@
 # Bend-Cut — Project State / Handoff
 
-**Last updated:** 2026-12-29  
+**Last updated:** 2026-12-30  
 **Repository:** `Anton-dot911/bend-cut`  
 **Default branch:** `main`  
 **Production URL:** https://bend-cut.vercel.app/
@@ -27,20 +27,21 @@ A full technological bend-operation model is deferred.
 - Analytic circle/arc primitives and display-only arc sampling.
 - Analytic contour segment model contract documented.
 
-## 3. Latest merged work — PR #44
+## 3. Latest merged work — PR #45
+PR: [#45](https://github.com/Anton-dot911/bend-cut/pull/45) — merged 2026-12-30.
+- Adds typed analytic line and circular-arc segment entities, exact endpoint derivation and directional sweep.
+- Adds pairwise line-line, line-arc, and arc-arc intersection predicates plus per-contour connectivity/self-intersection validation.
+
+## 4. Current work — PR #46
+Branch: `feat/analytic-contour-topology`.
+- Adds a separate topology validator for analytic contour sets.
+- Classifies points using analytic line crossings and circle/arc intersections; arcs are not polygonized.
+- Rejects inner contours outside/touching/crossing the outer contour and inner openings that touch, overlap, or nest.
+- PR #46 tests and documentation updates are in progress; validation/build have not been run.
+
+## 5. Important invariants
 PR: [#44](https://github.com/Anton-dot911/bend-cut/pull/44) — merged 2026-12-29.
 - Defines exact connected line/circular-arc contours, versioning, topology requirements, cutting representation, and test matrix.
-
-## 4. Current work — PR #45
-Branch: `feat/analytic-contour-primitives`  
-PR: [#45](https://github.com/Anton-dot911/bend-cut/pull/45) — open, not merged.
-- Adds typed analytic line and circular-arc contour segment entities.
-- Derives arc endpoints analytically from center/radius/angles/direction.
-- Adds exact pairwise line-line, line-arc, and arc-arc intersection predicates, including tangency and coincident-circle overlap.
-- Validates per-contour segment structure, endpoint continuity, globally unique IDs, and self-intersections.
-- Keeps tolerance predicate-only; source coordinates are never snapped or rewritten.
-- Does not yet implement cross-contour containment/nesting, cutting geometry, DrawingDocument V3, persistence, or UI preview integration.
-- Tests added; execution/build status pending.
 
 ## 5. Important invariants
 - Cutting payload contains only validated outer/inner cutting contours and exact circular holes or supported analytic segments.
@@ -63,9 +64,8 @@ PR: [#45](https://github.com/Anton-dot911/bend-cut/pull/45) — open, not merged
 - Cloud sync and drawing-document backup/export.
 
 ## 7. Next development sequence
-1. Review PR #45 and verify CI/build.
-2. Implement cross-contour containment/nesting validation for curved boundaries.
-3. Add versioned cutting geometry preserving exact segment entities and source correspondence.
+1. Review PR #46 and verify CI/build.
+2. Add versioned cutting geometry preserving exact segment entities and source correspondence.
 4. Add DrawingDocument V3 and IndexedDB support without rewriting V1/V2 records.
 5. Add analytic contour preview using display-only tessellation.
 6. Implement cutting-only DXF export with native LINE/ARC/CIRCLE entities and AutoCAD/CAM validation.

@@ -1,6 +1,6 @@
 # Analytic Contour Segment Model — Design Contract
 
-**Status:** staged implementation in progress. PR #45 adds exact segment primitives, endpoint derivation, pairwise intersection predicates, and per-contour connectivity/self-intersection validation. Cross-contour containment and DrawingDocument integration remain pending.
+**Status:** staged implementation in progress. PR #45 adds exact segment primitives and per-contour validation. PR #46 adds analytic point-in-contour classification and cross-contour containment/nesting validation. DrawingDocument integration remains pending.
 
 ## 1. Purpose
 
@@ -49,7 +49,7 @@ Validation must reject, not repair:
 
 Endpoint continuity is checked analytically. Coordinates are never snapped to close a contour. A tolerance is used only for predicates and reported validation; it must not mutate source geometry.
 
-The first implementation stage provides exact pairwise intersection predicates for line-line, line-circle/arc, and circle-circle/arc pairs, including tangency and coincident-circle arc overlap. It validates each contour's connectivity and self-intersections. Cross-contour point-in-contour classification and nesting validation remain a separate required stage; they must account for curved segments (for example, a deterministic horizontal-ray crossing algorithm with explicit tangent-vertex handling). Polygonizing arcs and reusing polygon topology checks is not acceptable for manufacturing validation.
+The first implementation stage provides exact pairwise intersection predicates for line-line, line-circle/arc, and circle-circle/arc pairs, including tangency and coincident-circle arc overlap. PR #46 adds a deterministic horizontal-ray classifier for line and circular-arc boundaries, with half-open endpoint handling and tangency exclusion, then checks inner containment, boundary contact/crossing, and nested/overlapping inner openings. Arcs are not polygonized for manufacturing validation.
 
 ## 5. Cutting geometry contract
 
@@ -87,7 +87,7 @@ The UI may sample arcs into points for SVG display. Sampling must:
 
 1. [x] Add analytic contour types and pure endpoint/intersection primitives.
 2. [x] Add structural, connectivity, and self-intersection validation with deterministic tests.
-3. [ ] Add cross-contour containment and nesting validation using exact curved-boundary predicates.
+3. [x] Add cross-contour containment and nesting validation using exact curved-boundary predicates.
 4. Add versioned cutting geometry preserving exact segment entities and source correspondence.
 5. Add a new DrawingDocument version and IndexedDB read/write support without rewriting older records.
 6. Add preview rendering using display-only sampling.
