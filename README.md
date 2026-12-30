@@ -30,13 +30,16 @@ This invariant applies to outer contours, inner contours, holes, cutouts, dimens
 - Geometry Engine V1/V2: deterministic developed reference path, bend stations, validated polygon contours, topology validation, and cutting-only polygon paths.
 - Canonical Drawing Document V1: versioned mm-based polygon document with separate drawing-only bend lines, dimensions, and notes.
 - Canonical Drawing Document V2: exact circular through-holes stored as center/radius entities, with strict topology and clearance validation.
+- Canonical Drawing Document V3: exact analytic LINE/ARC contours and native center/radius circular holes, with analytic topology, clearance, and cutting-source correspondence validation.
+- IndexedDB persists V1/V2/V3 documents in the existing object store; schema versions remain explicit and no records are rewritten or migrated.
 - Cutting Geometry V2: separate `CUT_OUTER`, `CUT_INNER`, and exact `CUT_CIRCLES` layers. Circle tessellation is not used for manufacturing geometry.
 - Drawing Document Persistence: local IndexedDB repository supporting V1 and V2 without silent migration.
 - Saved Drawing Documents: list, open/reload, delete, polygon and exact-circle SVG preview.
 - Rectangular blank conversion and calculator-to-document workflow for tangent-to-tangent mode.
 - Analytic circle/arc primitives and display-only preview sampling.
 - Analytic contour segment primitives: exact line/arc entities, derived arc endpoints, directional sweep, pairwise line-line/line-arc/arc-arc intersection predicates, connectivity and self-intersection validation.
-- Analytic cross-contour topology validation: analytic point-in-contour classification, strict inner-contour containment, boundary contact/crossing detection, and rejection of touching, overlapping, or nested inner openings (PR #46).\n- Analytic Cutting Geometry V1 runtime builder and strict source-correspondence validator: exact LINE/ARC parameters and native circle center/radius records are preserved; preview tessellation and CAM compensation are excluded (PR #52).
+- Analytic cross-contour topology validation: analytic point-in-contour classification, strict inner-contour containment, boundary contact/crossing detection, and rejection of touching, overlapping, or nested inner openings (PR #46).
+- Analytic Cutting Geometry V1 runtime builder and strict source-correspondence validator: exact LINE/ARC parameters and native circle center/radius records are preserved; preview tessellation and CAM compensation are excluded (PR #52).
 
 ## Current limitations
 The calculator currently creates a square-ended rectangular blank from tangent-to-tangent developed length and explicit width. It does not infer holes, reliefs, bend lines, or dimensions. General production flat-pattern generation, a full 2D editor, DXF serialization, external AutoCAD/CAM validation, and cutting toolpath generation remain future work.

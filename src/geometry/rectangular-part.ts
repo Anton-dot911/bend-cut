@@ -1,7 +1,7 @@
 import type { FlatPatternBlank } from "./blank";
 import { validateFlatPatternBlank } from "./blank";
 import { buildDrawingDocument } from "./document";
-import type { DrawingDocument } from "./document";
+import type { DrawingDocumentV1 } from "./document";
 import { validatePartContourSet } from "./contours";
 import type { PartContourSet, PolygonContour } from "./contours";
 
@@ -29,7 +29,7 @@ export interface RectangularBlankDocumentInput {
  */
 export function buildRectangularBlankDocument(
   input: RectangularBlankDocumentInput
-): DrawingDocument {
+): DrawingDocumentV1 {
   const blankValidation = validateFlatPatternBlank(input.blank);
   if (!blankValidation.valid) {
     throw new Error(`Source rectangular blank is invalid: ${blankValidation.errors.join("; ")}`);

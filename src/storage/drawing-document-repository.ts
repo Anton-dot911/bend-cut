@@ -25,7 +25,7 @@ function validateStored(value: unknown, context: string): DrawingDocument {
   return value as DrawingDocument;
 }
 
-/** Strict V1/V2 validation boundary; no silent schema migration. */
+/** Strict V1/V2/V3 validation boundary; no silent schema migration. */
 export function createDrawingDocumentRepository(storage: DrawingDocumentStorage): DrawingDocumentRepository {
   return {
     async list() {

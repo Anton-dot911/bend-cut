@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildDrawingDocument } from "../geometry/document";
-import type { DrawingDocument } from "../geometry/document";
+import { buildDrawingDocument, buildDrawingDocumentV3 } from "../geometry/document";
+import type { AnalyticContourSet } from "../geometry/analytic-contours";
 import type { PartContourSet } from "../geometry/contours";
 import { createDrawingDocumentRepository, type DrawingDocumentStorage } from "./drawing-document-repository";
 
@@ -19,7 +19,16 @@ function memoryStorage(): DrawingDocumentStorage {
     async delete(id) { records.delete(id); }
   };
 }
-const makeDocument = (id: string): DrawingDocument => buildDrawingDocument(contour, [], id);
+const makeDocument = (id: string) => buildDrawingDocument(contour, [], id);
+const analytic: AnalyticContourSet = {
+  schemaVersion: 1, id: "analytic-storage-part", unit: "mm",
+  contours: [{ id: "analytic-storage-outer", role: "outer", segments: [
+    {id:"as1",kind:"line",start:{x:0,y:0},end:{x:80,y:0}},
+    {id:"as2",kind:"line",start:{x:80,y:0},end:{x:80,y:40}},
+    {id:"as3",kind:"line",start:{x:80,y:40},end:{x:0,y:40}},
+    {id:"as4",kind:"line",start:{x:0,y:40},end:{x:0,y:0}}
+  ] }]
+};
 
 describe("drawing document repository", () => {
   it("saves, lists, and reopens a valid document", async () => {
@@ -32,11 +41,15 @@ describe("drawing document repository", () => {
     const repository = createDrawingDocumentRepository(memoryStorage()), document = makeDocument("doc-copy");
     await repository.save(document);
     document.contourSet.contours[0].vertices[0].x = 500;
-    expect((await repository.get("doc-copy"))?.contourSet.contours[0].vertices[0].x).toBe(0);
+    const stored = await repository.get("doc-copy");
+    if (!stored || stored.schemaVersion !== 1) throw new Error("Expected stored V1 document");
+    expect(stored.contourSet.contours[0].vertices[0].x).toBe(0);
     const reopened = await repository.get("doc-copy");
-    if (!reopened) throw new Error("Expected stored document");
+    if (!reopened || reopened.schemaVersion !== 1) throw new Error("Expected stored V1 document");
     reopened.contourSet.contours[0].vertices[0].x = 900;
-    expect((await repository.get("doc-copy"))?.contourSet.contours[0].vertices[0].x).toBe(0);
+    const reopenedAgain = await repository.get("doc-copy");
+    if (!reopenedAgain || reopenedAgain.schemaVersion !== 1) throw new Error("Expected stored V1 document");
+    expect(reopenedAgain.contourSet.contours[0].vertices[0].x).toBe(0);
   });
   it("rejects invalid documents before writing", async () => {
     const repository = createDrawingDocumentRepository(memoryStorage()), invalid = makeDocument("doc-invalid");
@@ -57,6 +70,14 @@ describe("drawing document repository", () => {
     await repository.save(makeDocument("doc-delete"));
     await repository.delete("doc-delete");
     expect(await repository.get("doc-delete")).toBeUndefined();
+  });
+  it("persists and reopens V3 analytic documents without changing schema", async () => {
+    const repository = createDrawingDocumentRepository(memoryStorage());
+    const document = buildDrawingDocumentV3(analytic, [], [], "doc-v3-storage");
+    await repository.save(document);
+    const reopened = await repository.get(document.id);
+    expect(reopened).toEqual(document);
+    expect(reopened?.schemaVersion).toBe(3);
   });
   it("rejects blank identifiers", async () => {
     const repository = createDrawingDocumentRepository(memoryStorage());
