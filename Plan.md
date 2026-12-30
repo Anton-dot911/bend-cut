@@ -49,7 +49,9 @@ The user must be able to work on iPhone/tablet, save locally, and continue on de
 - [x] Map tangent-to-tangent calculation results to a constant-width rectangular blank with explicit square ends.
 - [x] Implement exact circle/arc primitives and exact circular-hole validation.
 - [x] Define the analytic contour segment contract, versioning, topology requirements, and test matrix.
-- [ ] Implement connected line/arc contour types, exact intersection and containment validation.
+- [x] Implement connected line/arc contour types, exact endpoint derivation and pairwise intersection predicates.
+- [x] Implement per-contour connectivity and self-intersection validation.
+- [ ] Implement cross-contour containment and nesting validation with curved boundaries.
 - [ ] Add versioned cutting geometry preserving exact line/arc entities and source correspondence.
 - [ ] Integrate analytic contours into a new DrawingDocument version and IndexedDB without rewriting V1/V2 records.
 - [ ] Add manual corrections and stale-derived-geometry detection.
