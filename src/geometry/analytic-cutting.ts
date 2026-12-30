@@ -164,7 +164,10 @@ export function validateAnalyticCuttingGeometryV1(
   if (!geometry || typeof geometry !== "object" || Array.isArray(geometry)) {
     return { valid: false, errors: ["Analytic cutting geometry must be an object"] };
   }
-  if (!hasOnlyKeys(geometry, ["schemaVersion", "units", "geometryKind", "id", "sourceContourSetId", "contours", "circles"])) {\n    errors.push("Analytic cutting geometry contains unsupported fields");\n  }\n  if (geometry.schemaVersion !== 1) errors.push("Unsupported analytic cutting geometry schema version");
+  if (!hasOnlyKeys(geometry, ["schemaVersion", "units", "geometryKind", "id", "sourceContourSetId", "contours", "circles"])) {
+    errors.push("Analytic cutting geometry contains unsupported fields");
+  }
+  if (geometry.schemaVersion !== 1) errors.push("Unsupported analytic cutting geometry schema version");
   if (geometry.units !== "mm") errors.push("Analytic cutting geometry units must be mm");
   if (geometry.geometryKind !== "nominal") errors.push("Analytic cutting geometry must be nominal");
   if (!nonEmpty(geometry.id) || !nonEmpty(geometry.sourceContourSetId)) {
