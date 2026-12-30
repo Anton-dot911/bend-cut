@@ -11,7 +11,6 @@ Build a mobile-first 2D sheet-metal workflow:
 The user must be able to work on iPhone/tablet, save locally, and continue on desktop. Manufacturing correctness and deterministic nominal geometry take priority. A full technological bend-operation model is deferred.
 
 ## 2. Fundamental invariant: nominal geometry
-
 All drawings and DXF files produced by Bend-Cut represent and preserve the nominal geometry of the part and its exact specified dimensions.
 
 - The application's geometry is the designed part geometry, not a cutting-tool centerline.
@@ -33,7 +32,8 @@ All drawings and DXF files produced by Bend-Cut represent and preserve the nomin
 - Saved-document list/open/delete and SVG preview of polygon contours and exact circular holes.
 - Rectangular blank conversion and tangent-to-tangent calculator-to-document workflow.
 - Analytic circle/arc foundation and display-only arc sampling.
-- Defined the versioned analytic contour segment contract in `docs/analytic-contour-segment-model.md`; runtime integration remains pending.
+- Analytic contour segment contract and runtime primitives for connected line/arc contours, exact endpoints, directional sweep, pairwise intersections, connectivity, and self-intersection validation.
+- PR #46 merged: analytic point-in-contour classification and cross-contour containment/nesting validation, including rejection of boundary contact/crossing and touching, overlapping, or nested inner openings.
 
 ## 4. Canonical document contract
 `DrawingDocument` is the shared data boundary for editor, preview, persistence, and export.
@@ -63,7 +63,7 @@ All drawings and DXF files produced by Bend-Cut represent and preserve the nomin
 - [x] Define the analytic contour segment contract, versioning, topology requirements, and test matrix.
 - [x] Implement connected line/arc contour types, exact endpoint derivation and pairwise intersection predicates.
 - [x] Implement per-contour connectivity and self-intersection validation.
-- [ ] Implement cross-contour containment and nesting validation with curved boundaries.
+- [x] Implement analytic cross-contour containment and nesting validation, including curved boundaries.
 - [ ] Add versioned cutting geometry preserving exact line/arc entities and source correspondence.
 - [ ] Integrate analytic contours into a new DrawingDocument version and IndexedDB without rewriting V1/V2 records.
 - [ ] Add manual corrections and stale-derived-geometry detection.
