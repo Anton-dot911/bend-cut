@@ -31,9 +31,10 @@ This invariant applies to outer contours, inner contours, holes, cutouts, dimens
 - Cutting Geometry V2: separate `CUT_OUTER`, `CUT_INNER`, and exact `CUT_CIRCLES` layers. Circle tessellation is not used for manufacturing geometry.
 - Drawing Document Persistence: local IndexedDB repository supporting V1 and V2 without silent migration.
 - Saved Drawing Documents: list, open/reload, delete, polygon and exact-circle SVG preview.
-- Rectangular blank conversion and calculator-to-document workflow for tangent-to-tangent mode.
+- Rectangular blank conversion and calculator integration, saved documents, and SVG preview.
 - Analytic circle/arc primitives and display-only preview sampling.
-- Analytic contour segment primitives: exact line/arc entities, derived arc endpoints, directional sweep, pairwise line-line/line-arc/arc-arc intersection predicates, connectivity and self-intersection validation. Cross-contour containment and document/cutting integration remain pending.
+- Analytic contour segment primitives: exact line/arc entities, derived arc endpoints, directional sweep, pairwise intersections, connectivity, and self-intersection validation.
+- Analytic cross-contour topology validation: strict inner-contour containment, boundary contact/crossing detection, and rejection of touching, overlapping, or nested inner openings.
 
 ## Current limitations
 The calculator currently creates a square-ended rectangular blank from tangent-to-tangent developed length and explicit width. It does not infer holes, reliefs, bend lines, or dimensions. General production flat-pattern generation, a full 2D editor, DXF serialization, external AutoCAD/CAM validation, and cutting toolpath generation remain future work.
