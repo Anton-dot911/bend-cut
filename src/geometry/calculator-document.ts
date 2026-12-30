@@ -1,7 +1,7 @@
 import { buildRectangularBlank } from "./blank";
 import type { GeometryDocument } from "./types";
 import { buildRectangularBlankDocument } from "./rectangular-part";
-import type { DrawingDocument } from "./document";
+import type { DrawingDocumentV1 } from "./document";
 
 export interface CalculatorDrawingDocumentInput {
   developedGeometry: GeometryDocument;
@@ -17,7 +17,7 @@ export interface CalculatorDrawingDocumentInput {
  */
 export function buildCalculatorDrawingDocument(
   input: CalculatorDrawingDocumentInput
-): DrawingDocument {
+): DrawingDocumentV1 {
   if (!input || typeof input !== "object") {
     throw new Error("Calculator drawing input is required");
   }
