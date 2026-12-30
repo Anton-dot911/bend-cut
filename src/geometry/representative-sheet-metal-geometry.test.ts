@@ -80,7 +80,7 @@ describe("representative sheet-metal cutting geometry", () => {
       contour.segments.filter((segment): segment is Extract<AnalyticContourSegment, { kind: "arc" }> => segment.kind === "arc")
     );
     const cuttingArcs = document.cuttingGeometry.contours.flatMap(contour =>
-      contour.segments.filter(segment => segment.kind === "ARC")
+      contour.segments.filter((segment): segment is AnalyticCuttingArc => segment.kind === "ARC")
     );
 
     expect(cuttingArcs).toHaveLength(sourceArcs.length);
