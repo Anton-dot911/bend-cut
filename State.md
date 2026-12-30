@@ -38,10 +38,11 @@ All drawings and DXF files produced by Bend-Cut represent and preserve the **nom
 - PR #45 merged: exact line/arc primitives, pairwise intersection predicates, connectivity, and per-contour self-intersection validation.
 - PR #46 merged: analytic point-in-contour classification and cross-contour containment/nesting validation, including boundary contact/crossing detection and rejection of touching, overlapping, or nested inner openings.
 - PR #48 merged: documentation invariant requiring nominal geometry and exact dimensions in drawings and DXF; current application does not generate toolpaths or apply kerf compensation.
+- PR #49 merged: State.md handoff updated to record PR #48 and retain the nominal-geometry invariant.
 
 ## 4. Current work
-- PR #48 is merged.
-- This follow-up updates State.md to reflect PR #48 as merged.
+- PR #49 is merged.
+- This follow-up updates State.md to reflect PR #49 as merged.
 - No application code is changed by this follow-up.
 
 ## 5. Important invariants
