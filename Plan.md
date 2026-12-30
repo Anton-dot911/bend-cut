@@ -28,7 +28,7 @@ All drawings and DXF files produced by Bend-Cut represent and preserve the nomin
 - Drawing Document V1: polygon contour set, cutting payload, explicit drawing-only bend lines, dimensions, and notes.
 - Drawing Document V2: exact circular through-holes as center/radius source entities; validates against outer contour, polygon openings, and other circles.
 - Cutting Geometry V2: exact `CUT_CIRCLES` layer alongside polygon `CUT_OUTER` and `CUT_INNER`.
-- Local IndexedDB repository supporting V1 and V2 records with clone isolation and no silent migration.
+- Local IndexedDB repository supporting V1/V2/V3 records with clone isolation and no silent migration.
 - Saved-document list/open/delete and SVG preview of polygon contours and exact circular holes.
 - Rectangular blank conversion and tangent-to-tangent calculator-to-document workflow.
 - Analytic circle/arc foundation and display-only arc sampling.
@@ -39,8 +39,10 @@ All drawings and DXF files produced by Bend-Cut represent and preserve the nomin
 `DrawingDocument` is the shared data boundary for editor, preview, persistence, and export.
 - V1 `contourSet`: polygon outer boundary and polygon inner openings.
 - V2 adds `circularHoles` as exact center/radius source entities.
+- V3 adds `analyticContourSet` with exact LINE/ARC segments and keeps circular holes as exact center/radius entities; it does not synthesize polygon approximations.
 - V1 cutting payload: `CUT_OUTER`, `CUT_INNER`.
 - V2 adds exact `CUT_CIRCLES`; circles are not converted into polygon vertices.
+- V3 carries validated analytic cutting geometry with exact LINE/ARC/CIRCLE source records and strict source correspondence.
 - `drawingEntities`: explicit bend lines, dimensions, and notes, always separate from cutting geometry.
 - All coordinates and offsets are millimetres.
 - Geometry stored and displayed as nominal geometry; no kerf/toolpath offset is applied.
