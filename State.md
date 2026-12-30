@@ -38,7 +38,10 @@ All drawings and DXF files produced by Bend-Cut represent and preserve the **nom
 - PR #45 merged: exact line/arc primitives, pairwise intersection predicates, connectivity, and per-contour self-intersection validation.
 - PR #46 merged: analytic point-in-contour classification and cross-contour containment/nesting validation, including boundary contact/crossing detection and rejection of touching, overlapping, or nested inner openings.
 - PR #48 merged: documentation invariant requiring nominal geometry and exact dimensions in drawings and DXF; current application does not generate toolpaths or apply kerf compensation.
-- PR #49 merged: State.md handoff updated to record PR #48 and retain the nominal-geometry invariant.\n- PR #51 merged: versioned analytic cutting-geometry contract, source-correspondence rules, nominal geometry semantics, DXF mapping requirements, and test matrix documented.
+- PR #49 merged: State.md handoff updated to record PR #48 and retain the nominal-geometry invariant.
+- PR #51 merged: versioned analytic cutting-geometry contract, source-correspondence rules, nominal geometry semantics, DXF mapping requirements, and test matrix documented.
+- PR #52 merged: analytic cutting geometry V1 runtime builder and strict correspondence validator for exact LINE/ARC/CIRCLE geometry.
+- PR #53 in progress: DrawingDocument V3, IndexedDB V3 compatibility, analytic preview, and regression tests.
 
 ## 4. Current work
 - PR #50 is merged; it records PR #49 in the handoff.
@@ -51,7 +54,7 @@ All drawings and DXF files produced by Bend-Cut represent and preserve the **nom
 - Bend lines, bend zones, dimensions, notes, text, centerlines, and construction geometry are excluded from cutting geometry.
 - Manufacturing geometry remains exact. SVG tessellation is display-only and must never be used as cutting geometry or topology certification.
 - Polygon coordinates and analytic parameters are preserved; no coordinate snapping, normalization, or silent repair.
-- V1/V2 documents remain unchanged and are not automatically migrated.
+- V1/V2 documents remain unchanged and are not automatically migrated. V3 is a separate schema with analyticContourSet; it does not synthesize polygon contours.
 - DXF export is not implemented. Future output must preserve nominal dimensions and native LINE/ARC/CIRCLE entities, without kerf compensation.
 
 ## 6. Not implemented
