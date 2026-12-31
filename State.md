@@ -45,10 +45,10 @@ All drawings and DXF files produced by Bend-Cut represent and preserve the **nom
 - PR #57 merged: repository reads allow stale V3 records while rejecting invalid source/document data; saved-document list displays `VALID` / `STALE` status. Save operations remain strict and require `VALID`. No automatic regeneration, repair, or persistence mutation.
 - PR #58 merged: `replaceAnalyticContourSegments` creates an immutable candidate for a single contour, preserving the contour ID and requiring complete contour-set and cross-contour topology validation. Invalid candidates are rejected; the source object is never mutated.
 - PR #59 merged: document-level V3 contour editing returns an immutable candidate while retaining the prior cutting projection (`STALE`); explicit recompute rebuilds the projection and requires full document validation. Neither operation persists data.
-- PR #60 implementation on branch `feat/v3-contour-editor-ui`: saved-document UI provides V3 contour and segment selection, numeric LINE endpoint and ARC center/radius/angle/direction editing, validated candidate application, explicit recompute, and a separate save action enabled only for `VALID` status. Awaiting review and CI.
+- PR #60 merged on 2026-12-31 (merge commit `a9dad24755e977d86283e5a7eff52f5eefc843f2`): saved-document UI provides V3 contour and segment selection, numeric LINE endpoint and ARC center/radius/angle/direction editing, validated candidate application, explicit recompute, and a separate save action enabled only for `VALID` status.
 
 ## 4. Current development position
-PRs #53 and #55–#59 are merged. PR #60 is prepared on branch `feat/v3-contour-editor-ui` and is awaiting review/CI. The canonical drawing-document layer supports three explicit schema versions:
+PRs #53 and #55–#60 are merged. The current `main` head is `a9dad24755e977d86283e5a7eff52f5eefc843f2`. PR #60 is complete; its V3 contour editor UI is part of `main`. The canonical drawing-document layer supports three explicit schema versions:
 - V1: polygon contours and drawing-only entities.
 - V2: V1 plus exact circular holes.
 - V3: exact analytic LINE/ARC contours, exact circular holes, and validated analytic cutting geometry.
@@ -86,10 +86,10 @@ No claim is made here that the full test suite, local production workflow, or ex
 
 ## 7. Next development sequence
 1. Expand representative geometry tests using actual, approved part dimensions and documented clearance/tolerance assumptions. The current synthetic rounded-plate fixture is only a baseline regression case.
-2. Extend the V3 editor with graphical point/handle manipulation and undo/redo; keep the V3 status detector and strict repository save as safety gates.
-3. Implement nominal cutting-only DXF serialization with native LINE/ARC/CIRCLE entities and strict exclusion of drawing-only entities.
-4. Validate DXF dimensions and entity semantics in AutoCAD/CAM using representative production parts.
-5. Only after nominal DXF validation, consider broader editor workflows and further manufacturing features.
+2. Add mobile viewport pan/zoom and graphical selection/inspection while preserving exact source geometry; keep SVG tessellation strictly display-only.
+3. Add graphical point/handle manipulation and undo/redo with immutable edit candidates, explicit recompute, and VALID-only persistence.
+4. Implement nominal cutting-only DXF serialization with native LINE/ARC/CIRCLE entities and strict exclusion of drawing-only entities.
+5. Validate DXF dimensions, units, scale, and entity semantics in AutoCAD/CAM using representative production parts.
 
 ## 8. Engineering conventions and safeguards
 - Units are mm; polygon closure is implicit.
