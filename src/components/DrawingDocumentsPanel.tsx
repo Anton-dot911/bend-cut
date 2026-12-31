@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { getDerivedGeometryStatus } from "../geometry/document";
 import type { DrawingDocument } from "../geometry/document";
 import { sampleArcForPreview } from "../geometry/curves";
 import { createIndexedDbDrawingDocumentRepository } from "../storage/drawing-document-repository";
@@ -102,17 +103,18 @@ export default function DrawingDocumentsPanel() {
     {error && <div className="alert error-box" role="alert">{error}</div>}
     {loading ? <p className="muted">Завантаження документів…</p> : documents.length === 0 ? <div className="empty-state"><strong>Збережених документів немає</strong><span>Створіть документ у калькуляторі розгортки.</span></div> :
       <div className="drawing-document-list">{documents.map(document => {
+        const status = getDerivedGeometryStatus(document);
         const b = bounds(document), width = b.maxX - b.minX, height = b.maxY - b.minY;
         const contourCount = contoursForPreview(document).length;
         const circleCount = circularHoles(document).length;
         return <article className={selected?.id === document.id ? "drawing-document-item selected" : "drawing-document-item"} key={document.id}>
-          <div className="drawing-document-meta"><strong>{document.id}</strong><span>{width.toFixed(2)} × {height.toFixed(2)} мм · {contourCount} контур(и){circleCount ? ` · ${circleCount} круг(и)` : ""}</span></div>
+          <div className="drawing-document-meta"><strong>{document.id}</strong><span>{width.toFixed(2)} × {height.toFixed(2)} мм · {contourCount} контур(и){circleCount ? ` · ${circleCount} круг(и)` : ""}</span><span role="status" className={`geometry-status geometry-status-${status.status.toLowerCase()}`}>Геометрія: {status.status === "VALID" ? "актуальна" : status.status === "STALE" ? "застаріла" : "некоректна"}</span></div>
           <div className="drawing-document-actions"><button className="secondary-button" type="button" onClick={() => void openDocument(document.id)}>Відкрити</button><button className="text-button danger" type="button" onClick={() => void deleteDocument(document)}>Видалити</button></div>
         </article>;
       })}</div>}
     {selected && <div className="drawing-document-detail">
       <div className="section-heading"><div><h3>Перегляд документа</h3><small>{selected.id} · schema v{selected.schemaVersion} · мм</small></div><button className="text-button" type="button" onClick={() => setSelected(null)}>Закрити</button></div>
-      <DocumentPreview document={selected}/>
+      {getDerivedGeometryStatus(selected).status === "INVALID" ? <div className="alert error-box">Геометрія документа некоректна. Перегляд заблоковано.</div> : <><DocumentPreview document={selected}/>{getDerivedGeometryStatus(selected).status === "STALE" && <div className="alert">Похідна геометрія застаріла. Документ відкрито без автоматичного перерахунку або виправлення.</div>}</>}
       <div className="drawing-document-summary"><span>Зовнішній контур: <strong>{contoursForPreview(selected).filter(contour => contour.role === "outer").length}</strong></span><span>Внутрішні контури: <strong>{contoursForPreview(selected).filter(contour => contour.role === "inner").length}</strong></span><span>Круглі отвори: <strong>{circularHoles(selected).length}</strong></span><span>Елементи креслення: <strong>{selected.drawingEntities.length}</strong></span></div>
       <p className="caption">Дуги апроксимуються лише для SVG-перегляду. Виробнича геометрія зберігає точні параметри LINE, ARC і CIRCLE.</p>
     </div>}
