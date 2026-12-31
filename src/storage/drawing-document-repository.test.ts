@@ -79,6 +79,20 @@ describe("drawing document repository", () => {
     expect(reopened).toEqual(document);
     expect(reopened?.schemaVersion).toBe(3);
   });
+  it("reads stale V3 records without changing stored geometry, but refuses to save them", async () => {
+    const storage = memoryStorage(), repository = createDrawingDocumentRepository(storage);
+    const document = buildDrawingDocumentV3(analytic, [], [], "doc-stale-read");
+    const first = document.analyticContourSet.contours[0].segments[0];
+    if (first.kind !== "line") throw new Error("Expected line");
+    first.end.x = 81;
+    const staleStored = structuredClone(document);
+    await storage.put(staleStored);
+    const reopened = await repository.get(document.id);
+    expect(reopened).toEqual(staleStored);
+    expect(await repository.list()).toHaveLength(1);
+    await expect(repository.save(document)).rejects.toThrow("stale derived geometry");
+    expect(await storage.get(document.id)).toEqual(staleStored);
+  });
   it("rejects blank identifiers", async () => {
     const repository = createDrawingDocumentRepository(memoryStorage());
     await expect(repository.get(" ")).rejects.toThrow("ID is required");
