@@ -41,10 +41,11 @@ All drawings and DXF files produced by Bend-Cut represent and preserve the **nom
 - IndexedDB repository supports V1/V2/V3 without changing the database version/object store and without migrating or rewriting existing records.
 - Saved-document panel previews V3 analytic arcs using display-only tessellation; tessellation is not used for manufacturing geometry.
 - Added a synthetic production-style rounded mounting-plate regression fixture: 100 × 60 mm outline with R5 corners, an obround opening, and two exact Ø6 through-holes. It verifies V3 validation and exact cutting-geometry preservation.
-- PR #56 implementation: read-only derived-geometry status API for V3. It deterministically rebuilds the expected analytic cutting projection in memory and compares it with the stored payload; no source or persisted geometry is modified.
+- PR #56 merged: read-only derived-geometry status API for V3. It deterministically rebuilds the expected analytic cutting projection in memory and compares it with the stored payload; no source or persisted geometry is modified.
+- PR #57 implementation: repository reads allow stale V3 records while rejecting invalid source/document data; saved-document list displays `VALID` / `STALE` status. Save operations remain strict and require `VALID`. No automatic regeneration, repair, or persistence mutation.
 
 ## 4. Current development position
-PR #53 and PR #55 are merged. PR #56 is prepared on branch `feat/stale-derived-geometry` and is awaiting review/merge. The canonical drawing-document layer supports three explicit schema versions:
+PR #53 and PR #55 are merged. PR #56 is merged. PR #57 is prepared on branch `feat/stale-document-read-workflow` and is awaiting review/merge. The canonical drawing-document layer supports three explicit schema versions:
 - V1: polygon contours and drawing-only entities.
 - V2: V1 plus exact circular holes.
 - V3: exact analytic LINE/ARC contours, exact circular holes, and validated analytic cutting geometry.
@@ -70,7 +71,7 @@ No claim is made here that the full test suite, local production workflow, or ex
 - DXF export is not implemented. Future output must preserve nominal dimensions and native LINE/ARC/CIRCLE entities, without kerf compensation.
 
 ## 6. Not implemented
-- Manual geometry corrections and a user-facing stale-state/recompute workflow. The V3 core status detector is implemented in PR #56, pending merge.
+- Manual geometry corrections and a user-controlled recompute workflow. Stale records are readable and visibly flagged by PR #57; no automatic repair is performed.
 - Broader representative production engineering test cases covering multiple real-part profiles, varied holes/cutouts/radii, and manufacturing clearance boundary conditions. The current rounded-plate fixture is synthetic and does not replace validation against an actual production drawing.
 - General production flat-pattern generation with bend reliefs and bend-aware edge treatment.
 - Full mobile 2D editor: pan/zoom, selection, numeric editing, dimensions, notes, explicit bend lines, undo/redo.
@@ -82,7 +83,7 @@ No claim is made here that the full test suite, local production workflow, or ex
 
 ## 7. Next development sequence
 1. Expand representative geometry tests using actual, approved part dimensions and documented clearance/tolerance assumptions. The current synthetic rounded-plate fixture is only a baseline regression case.
-2. Add manual geometry corrections and a user-facing stale-state/recompute workflow; use the V3 status detector from PR #56 as the safety gate.
+2. Add manual geometry corrections and an explicit user-controlled recompute workflow; use the V3 status detector as the safety gate.
 3. Implement nominal cutting-only DXF serialization with native LINE/ARC/CIRCLE entities and strict exclusion of drawing-only entities.
 4. Validate DXF dimensions and entity semantics in AutoCAD/CAM using representative production parts.
 5. Only after nominal DXF validation, consider broader editor workflows and further manufacturing features.
