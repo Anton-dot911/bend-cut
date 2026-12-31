@@ -1,4 +1,4 @@
-import { validateDrawingDocument } from "../geometry/document";
+import { getDerivedGeometryStatus, validateDrawingDocument } from "../geometry/document";
 import type { DrawingDocument } from "../geometry/document";
 
 const DATABASE_NAME = "bend-cut-drawing-documents";
@@ -20,12 +20,15 @@ export interface DrawingDocumentRepository {
 const cloneDocument = (document: DrawingDocument): DrawingDocument => structuredClone(document);
 
 function validateStored(value: unknown, context: string): DrawingDocument {
-  const result = validateDrawingDocument(value as DrawingDocument);
-  if (!result.valid) throw new Error(`Stored drawing document ${context} is invalid: ${result.errors.join("; ")}`);
-  return value as DrawingDocument;
+  const document = value as DrawingDocument;
+  const status = getDerivedGeometryStatus(document);
+  if (status.status === "INVALID") {
+    throw new Error(`Stored drawing document ${context} is invalid: ${status.errors.join("; ")}`);
+  }
+  return document;
 }
 
-/** Strict V1/V2/V3 validation boundary; no silent schema migration. */
+/** Reads valid and stale records without mutation; rejects invalid source/document data. Writes remain strict. */
 export function createDrawingDocumentRepository(storage: DrawingDocumentStorage): DrawingDocumentRepository {
   return {
     async list() {
@@ -39,8 +42,10 @@ export function createDrawingDocumentRepository(storage: DrawingDocumentStorage)
       return record === undefined ? undefined : cloneDocument(validateStored(record, `"${id}"`));
     },
     async save(document) {
-      const result = validateDrawingDocument(document);
-      if (!result.valid) throw new Error(`Cannot save invalid drawing document: ${result.errors.join("; ")}`);
+      const status = getDerivedGeometryStatus(document);
+      if (status.status !== "VALID") {
+        throw new Error(`Cannot save drawing document with ${status.status.toLowerCase()} derived geometry: ${status.errors.join("; ")}`);
+      }
       await storage.put(cloneDocument(document));
     },
     async delete(id) {
