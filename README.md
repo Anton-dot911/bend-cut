@@ -7,7 +7,7 @@ Deliver a reliable workflow:
 
 `Part geometry → Flat pattern → Technical drawing → Cutting DXF → AutoCAD / CAM`
 
-The immediate focus is drawing and cutting, not a full technological bend-operation model. The application is intended for iPhone/tablet use with local offline work and later continuation on desktop.
+The immediate milestone is manual parameter-driven development of a rectangular part with up to four perimeter flanges. A full technological bend-operation model remains deferred. The application is intended for iPhone/tablet use with local offline work and later continuation on desktop.
 
 ## Fundamental invariant: nominal geometry
 
@@ -70,3 +70,21 @@ Relevant project documents:
 - [Geometry model](./docs/geometry-model.md)
 - [Contour model](./docs/contour-model.md)
 - [Cutting geometry](./docs/cutting-geometry.md)
+
+## Approved next milestone — parameter-driven perimeter flanges
+
+User approved the limited rectangular-base perimeter-flange MVP on 2026-12-31. The user must be able to reproduce a real sheet-metal drawing manually on iPhone, without importing the drawing. The drawing is a reference for independent verification.
+
+Use one formed-part parameter model as source of truth, not two independent profiles or a precomputed flat blank. Profiles are optional derived cross-sections. Start with a rectangular base and up to four independently enabled edge flanges, one bend per edge. Shared thickness; per-bend internal radius, K-factor, bend angle and direction; explicit flange dimensions and dimension reference convention. Define the base reference convention and bend-angle convention before implementing calculations. Do not assume outside dimensions equal tangent lengths. Explicit corner relief geometry and clearance inputs are required where adjacent flanges meet; reject unsupported or ambiguous combinations rather than silently repairing them. No automatic bend sequencing or collision certification.
+
+Derive nominal flat-pattern geometry deterministically from the formed-part parameters, using existing bend calculations where compatible. Project into validated DrawingDocument V3 with exact LINE/ARC/CIRCLE geometry; drawing-only bend axes must be explicitly defined by the new model and kept separate from cutting entities. Preserve existing V1–V3 records and workflows; do not silently migrate or overwrite manual edits. Define source/derived ownership and stale handling before persistence integration.
+
+Target sequence (approximately 5–8 implementation PRs, preliminary estimate, not a deadline):
+1. Audit existing calculation and geometry modules; define versioned formed-part parameter contract, supported cases, dimension conventions, corner rules and independent test matrix.
+2. Implement deterministic per-edge development and validation with unit tests.
+3. Construct exact flat contour and explicit corner reliefs; validate topology and integrate V3 projection.
+4. Add mobile manual input for base, thickness, enabled edges, flange dimensions, per-bend parameters and corner reliefs.
+5. Add preview, explicit calculate/recalculate, validation and local save/reopen with clear source/derived ownership.
+6. Validate against a real user-provided drawing, including parameter variations and comparison of expected dimensions. Add regression tests. Split PRs as needed.
+
+Acceptance: user can enter all required parameters directly in the app, obtain one unified flat pattern, change individual bend parameters, recalculate and compare against the drawing. Unsupported geometry must be clearly rejected. Real drawing dimensions and corner conventions have not yet been supplied; do not invent them. Use explicitly synthetic fixtures until supplied. General multi-bend flanges, arbitrary base shapes, full 3D, and process simulation remain deferred. After this milestone resume mobile editor enhancements and cutting-only DXF, with external CAD/CAM verification.
