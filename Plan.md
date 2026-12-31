@@ -1,6 +1,6 @@
 # Bend-Cut — Product and Implementation Plan
 
-**Planning baseline:** 2026-12-30  
+**Planning baseline:** 2026-12-31  
 **Last implementation update:** 2026-12-31  
 **Repository:** `Anton-dot911/bend-cut`
 
@@ -35,6 +35,13 @@ All drawings and DXF files produced by Bend-Cut represent and preserve the nomin
 - Analytic circle/arc foundation and display-only arc sampling.
 - Analytic contour segment contract and runtime primitives for connected line/arc contours, exact endpoints, directional sweep, pairwise intersections, connectivity, and self-intersection validation.
 - PR #46 merged: analytic point-in-contour classification and cross-contour containment/nesting validation, including rejection of boundary contact/crossing and touching, overlapping, or nested inner openings.
+- PR #52 merged: versioned Analytic Cutting Geometry V1 builder and strict source-correspondence validator preserving exact LINE/ARC/CIRCLE records.
+- PR #53 merged: DrawingDocument V3 with exact analytic contours, native circular-hole records, analytic topology and clearance validation.
+- PR #56 merged: read-only V3 derived-geometry status detection (`VALID` / `STALE` / `INVALID`) using deterministic source projection comparison.
+- PR #57 merged: stale V3 records remain readable and are visibly identified; repository writes remain strict and require valid derived geometry.
+- PR #58 merged: immutable validated analytic contour segment replacement with complete contour-set and cross-contour topology checks.
+- PR #59 merged: document-level V3 edit/recompute workflow; edits become `STALE`, explicit recompute rebuilds validated nominal cutting geometry, and neither domain operation persists.
+- PR #60 merged: saved-document V3 contour editor UI with contour/segment selection, numeric LINE/ARC editing, validated candidate application, explicit recompute, and VALID-only save.
 
 ## 4. Canonical document contract
 `DrawingDocument` is the shared data boundary for editor, preview, persistence, and export.
