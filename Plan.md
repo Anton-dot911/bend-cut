@@ -87,6 +87,7 @@ All drawings and DXF files produced by Bend-Cut represent and preserve the nomin
 - [ ] Drawing dimensions, notes, and explicitly entered bend lines.
 - [ ] Undo/redo and local save/reopen.
 - [ ] Keep generated geometry distinct from manual overrides.
+- [x] Provide domain-level V3 source edit and explicit recompute operations; graphical controls and save interaction remain pending (PR #59).
 
 ### Phase D — Cutting DXF
 - [ ] Choose a DXF version based on compatibility testing.
