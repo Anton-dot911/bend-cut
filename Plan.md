@@ -75,7 +75,8 @@ All drawings and DXF files produced by Bend-Cut represent and preserve the nomin
 - [x] Extend IndexedDB repository and saved-document preview for V3 without rewriting V1/V2 records.
 - [x] Integrate analytic contours into DrawingDocument V3 and IndexedDB without rewriting V1/V2 records.
 - [x] Add read-only V3 stale-derived-geometry detection with explicit `VALID` / `STALE` / `INVALID` status; compare stored cutting geometry against a deterministic projection of current source geometry, without automatic repair or persistence changes.
-- [ ] Add manual geometry corrections and a user-facing stale-state/recompute workflow.
+- [x] Allow safe reading of stale V3 records and display their derived-geometry status in the saved-document list; keep writes strict and perform no automatic repair (PR #57).
+- [ ] Add manual geometry corrections and an explicit user-controlled recompute workflow.
 - [x] Add a synthetic production-style rounded mounting-plate fixture: 100 × 60 mm nominal outline, four R5 corners, one obround opening, and two exact Ø6 holes.
 - [ ] Expand the fixture matrix with additional real-part cases, boundary clearances, and explicitly approved manufacturing tolerances.
 
