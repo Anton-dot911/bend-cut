@@ -3,6 +3,7 @@ import { getDerivedGeometryStatus } from "../geometry/document";
 import type { DrawingDocument } from "../geometry/document";
 import { sampleArcForPreview } from "../geometry/curves";
 import { createIndexedDbDrawingDocumentRepository } from "../storage/drawing-document-repository";
+import V3ContourEditor from "./V3ContourEditor";
 
 function circularHoles(document: DrawingDocument) {
   return document.schemaVersion === 1 ? [] : document.circularHoles;
@@ -116,7 +117,7 @@ export default function DrawingDocumentsPanel() {
       <div className="section-heading"><div><h3>Перегляд документа</h3><small>{selected.id} · schema v{selected.schemaVersion} · мм</small></div><button className="text-button" type="button" onClick={() => setSelected(null)}>Закрити</button></div>
       {getDerivedGeometryStatus(selected).status === "INVALID" ? <div className="alert error-box">Геометрія документа некоректна. Перегляд заблоковано.</div> : <><DocumentPreview document={selected}/>{getDerivedGeometryStatus(selected).status === "STALE" && <div className="alert">Похідна геометрія застаріла. Документ відкрито без автоматичного перерахунку або виправлення.</div>}</>}
       <div className="drawing-document-summary"><span>Зовнішній контур: <strong>{contoursForPreview(selected).filter(contour => contour.role === "outer").length}</strong></span><span>Внутрішні контури: <strong>{contoursForPreview(selected).filter(contour => contour.role === "inner").length}</strong></span><span>Круглі отвори: <strong>{circularHoles(selected).length}</strong></span><span>Елементи креслення: <strong>{selected.drawingEntities.length}</strong></span></div>
-      <p className="caption">Дуги апроксимуються лише для SVG-перегляду. Виробнича геометрія зберігає точні параметри LINE, ARC і CIRCLE.</p>
+      {selected.schemaVersion === 3 && getDerivedGeometryStatus(selected).status !== "INVALID" && <V3ContourEditor document={selected} onDocumentChange={setSelected} onSave={async document => { if (!repository) throw new Error("IndexedDB недоступна"); await repository.save(document); await refresh(document.id); }}/>}\n      <p className="caption">Дуги апроксимуються лише для SVG-перегляду. Виробнича геометрія зберігає точні параметри LINE, ARC і CIRCLE.</p>
     </div>}
   </section>;
 }

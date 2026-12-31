@@ -35,3 +35,16 @@
 .drawing-document-summary{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:11px;color:#64748b}
 .drawing-document-summary strong{color:#334155}
 @media(max-width:600px){.drawing-document-item{align-items:flex-start;flex-direction:column}.drawing-document-actions{width:100%;justify-content:flex-start}.drawing-document-preview{height:220px}}
+
+
+.contour-editor{margin-top:18px;padding-top:16px;border-top:1px solid #edf1f6}
+.contour-editor h4{margin:0 0 7px;font-size:14px;color:#253247}
+.editor-kind{font-size:11px;color:#64748b;margin:14px 0 8px}
+.editor-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:13px}
+.editor-workflow{padding-top:13px;border-top:1px solid #edf1f6}
+.editor-workflow .geometry-status{margin-left:auto}
+.geometry-status{display:inline-flex;align-items:center;width:max-content;border-radius:20px;padding:5px 8px;font-size:10px;font-weight:700}
+.geometry-status-valid{background:#e8f7ee;color:#16703b}
+.geometry-status-stale{background:#fff5dc;color:#946200}
+.geometry-status-invalid{background:#fff1f2;color:#9f1239}
+@media(max-width:600px){.editor-workflow{align-items:stretch;flex-direction:column}.editor-workflow .geometry-status{margin-left:0}}

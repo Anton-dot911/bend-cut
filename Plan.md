@@ -78,18 +78,19 @@ All drawings and DXF files produced by Bend-Cut represent and preserve the nomin
 - [x] Allow safe reading of stale V3 records and display their derived-geometry status in the saved-document list; keep writes strict and perform no automatic repair (PR #57).
 - [x] Add a validated immutable domain primitive for replacing one analytic contour's ordered segments; validate full contour-set structure and cross-contour topology before returning a candidate (PR #58).
 - [x] Add document-level V3 contour editing that retains the old cutting projection and exposes the candidate as `STALE` until an explicit recompute; recompute rebuilds and validates the nominal cutting projection without persisting it (PR #59).
-- [ ] Add UI-driven manual geometry corrections and an explicit user-controlled recompute workflow.
+- [x] Add UI-driven V3 contour/segment selection and numeric LINE/ARC parameter editing with validated candidate application, explicit recompute, and VALID-only save (PR #60).
 - [x] Add a synthetic production-style rounded mounting-plate fixture: 100 × 60 mm nominal outline, four R5 corners, one obround opening, and two exact Ø6 holes.
 - [ ] Expand the fixture matrix with additional real-part cases, boundary clearances, and explicitly approved manufacturing tolerances.
 
 ### Phase C — 2D drawing editor
 - [x] Add saved-document polygon and circular-hole preview.
-- [ ] Mobile pan, zoom, selection, and inspection.
+- [ ] Mobile pan, zoom, graphical point/handle selection, and inspection.
 - [ ] Numeric coordinate/dimension editing.
 - [ ] Drawing dimensions, notes, and explicitly entered bend lines.
 - [ ] Undo/redo and local save/reopen.
 - [ ] Keep generated geometry distinct from manual overrides.
-- [x] Provide domain-level V3 source edit and explicit recompute operations; graphical controls and save interaction remain pending (PR #59).
+- [x] Provide domain-level V3 source edit and explicit recompute operations (PR #59).
+- [x] Integrate V3 edit/recompute into saved-document UI with numeric segment editing and strict VALID-only save (PR #60).
 
 ### Phase D — Cutting DXF
 - [ ] Choose a DXF version based on compatibility testing.
