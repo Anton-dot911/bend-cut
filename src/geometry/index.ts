@@ -13,4 +13,5 @@ export * from "./curves";
 export * from "./analytic-contours";
 export * from "./analytic-contour-topology";
 export * from "./analytic-contour-editing";
+export * from "./drawing-document-v3-editing";
 export * from "./analytic-cutting";
