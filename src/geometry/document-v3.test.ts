@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { buildDrawingDocument, buildDrawingDocumentV2, buildDrawingDocumentV3, validateDrawingDocument } from "./document";
+import {
+  buildDrawingDocument,
+  buildDrawingDocumentV2,
+  buildDrawingDocumentV3,
+  getDerivedGeometryStatus,
+  validateDrawingDocument
+} from "./document";
 import type { AnalyticContourSet } from "./analytic-contours";
 import type { PartContourSet } from "./contours";
 
@@ -32,6 +38,7 @@ describe("DrawingDocument V3 analytic geometry", () => {
       id:"cut:analytic-part:hole-1",sourceCircleId:"hole-1",center:{x:40,y:30},radius:5
     });
     expect(validateDrawingDocument(document).valid).toBe(true);
+    expect(getDerivedGeometryStatus(document)).toEqual({ status: "VALID", errors: [] });
   });
 
   it("rejects a circle that touches the analytic outer boundary", () => {
@@ -40,12 +47,34 @@ describe("DrawingDocument V3 analytic geometry", () => {
     ])).toThrow(/outer contour/);
   });
 
-  it("rejects stale analytic cutting geometry after source mutation", () => {
+  it("classifies derived geometry as stale after a source geometry edit", () => {
     const document = buildDrawingDocumentV3(analytic, holes, [], "doc-stale");
     const firstSegment = document.analyticContourSet.contours[0].segments[0];
     if (firstSegment.kind !== "line") throw new Error("Expected first segment to be a line");
-    firstSegment.end.x = 99;
+    firstSegment.end.x = 101;
+    const nextSegment = document.analyticContourSet.contours[0].segments[1];
+    if (nextSegment.kind !== "line") throw new Error("Expected second segment to be a line");
+    nextSegment.start.x = 101;
     expect(validateDrawingDocument(document).valid).toBe(false);
+    expect(getDerivedGeometryStatus(document).status).toBe("STALE");
+  });
+
+  it("classifies changed derived payload as stale without repairing it", () => {
+    const document = buildDrawingDocumentV3(analytic, holes, [], "doc-derived-stale");
+    const derivedSegment = document.cuttingGeometry.contours[0].segments[0];
+    if (derivedSegment.kind !== "LINE") throw new Error("Expected derived LINE segment");
+    derivedSegment.start.x = 1;
+    const original = structuredClone(document.cuttingGeometry);
+    expect(getDerivedGeometryStatus(document).status).toBe("STALE");
+    expect(document.cuttingGeometry).toEqual(original);
+  });
+
+  it("classifies invalid source geometry separately from stale derived geometry", () => {
+    const document = buildDrawingDocumentV3(analytic, [], [], "doc-invalid-source");
+    const firstSegment = document.analyticContourSet.contours[0].segments[0];
+    if (firstSegment.kind !== "line") throw new Error("Expected first segment to be a line");
+    firstSegment.end.x = Number.NaN;
+    expect(getDerivedGeometryStatus(document).status).toBe("INVALID");
   });
 
   it("retains V1 and V2 document construction and validation", () => {
@@ -53,6 +82,8 @@ describe("DrawingDocument V3 analytic geometry", () => {
     const v2 = buildDrawingDocumentV2(polygon, holes, [], "doc-v2-compat");
     expect(validateDrawingDocument(v1).valid).toBe(true);
     expect(validateDrawingDocument(v2).valid).toBe(true);
+    expect(getDerivedGeometryStatus(v1).status).toBe("VALID");
+    expect(getDerivedGeometryStatus(v2).status).toBe("VALID");
     expect(v1.schemaVersion).toBe(1);
     expect(v2.schemaVersion).toBe(2);
   });
@@ -62,5 +93,6 @@ describe("DrawingDocument V3 analytic geometry", () => {
     const malformed = {...document, circularHoles: null} as never;
     expect(() => validateDrawingDocument(malformed)).not.toThrow();
     expect(validateDrawingDocument(malformed).valid).toBe(false);
+    expect(getDerivedGeometryStatus(malformed).status).toBe("INVALID");
   });
 });

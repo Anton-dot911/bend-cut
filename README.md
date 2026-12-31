@@ -40,12 +40,13 @@ This invariant applies to outer contours, inner contours, holes, cutouts, dimens
 - Analytic contour segment primitives: exact line/arc entities, derived arc endpoints, directional sweep, pairwise line-line/line-arc/arc-arc intersection predicates, connectivity and self-intersection validation.
 - Analytic cross-contour topology validation: analytic point-in-contour classification, strict inner-contour containment, boundary contact/crossing detection, and rejection of touching, overlapping, or nested inner openings (PR #46).
 - Analytic Cutting Geometry V1 runtime builder and strict source-correspondence validator: exact LINE/ARC parameters and native circle center/radius records are preserved; preview tessellation and CAM compensation are excluded (PR #52).
+- Derived-geometry status detection for V3: reports `VALID`, `STALE`, or `INVALID` by comparing persisted cutting geometry with a deterministic projection of current source geometry. Detection is read-only; it does not regenerate or repair stored data (PR #56).
 
 ## Current limitations
-The calculator currently creates a square-ended rectangular blank from tangent-to-tangent developed length and explicit width. It does not infer holes, reliefs, bend lines, or dimensions. General production flat-pattern generation, a full 2D editor, DXF serialization, external AutoCAD/CAM validation, and cutting toolpath generation remain future work.
+The calculator currently creates a square-ended rectangular blank from tangent-to-tangent developed length and explicit width. It does not infer holes, reliefs, bend lines, or dimensions. General production flat-pattern generation, a full 2D editor, DXF serialization, external AutoCAD/CAM validation, and cutting toolpath generation remain future work. Manual geometry correction and a user-facing stale-state workflow are not implemented.
 
 ## Cutting DXF invariant
-Cutting DXF must contain only validated **nominal** outer and inner cutting contours, including holes and cutouts. It must preserve exact nominal dimensions and must not include kerf compensation or toolpath offsets. Bend lines, dimensions, text, notes, centerlines, and construction geometry must never enter the cutting export. Exact circles must eventually serialize as native DXF CIRCLE entities, not polygon approximations.
+Cutting DXF must contain only validated **nominal** outer and inner cutting contours, including holes and cutouts. It must preserve exact nominal dimensions and must not include kerf compensation or toolpath offsets. Bend lines, dimensions, text, notes, centerlines, and construction geometry must never enter the cutting export. Exact circles must eventually serialize as native DXF CIRCLE entities, not polygon approximations. Future export must reject stale or invalid derived geometry.
 
 ## Development
 ```bash
