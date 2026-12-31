@@ -48,7 +48,7 @@ All drawings and DXF files produced by Bend-Cut represent and preserve the **nom
 - PR #60 merged on 2026-12-31 (merge commit `a9dad24755e977d86283e5a7eff52f5eefc843f2`): saved-document UI provides V3 contour and segment selection, numeric LINE endpoint and ARC center/radius/angle/direction editing, validated candidate application, explicit recompute, and a separate save action enabled only for `VALID` status.
 
 ## 4. Current development position
-PRs #53 and #55–#60 are merged. The current `main` head is `a9dad24755e977d86283e5a7eff52f5eefc843f2`. PR #60 is complete; its V3 contour editor UI is part of `main`. The canonical drawing-document layer supports three explicit schema versions:
+PRs #53 and #55–#61 are merged (PR #61 is the documentation handoff after PR #60). Verify the current main head before implementation. PR #60 is complete; its V3 contour editor UI is part of `main`. The canonical drawing-document layer supports three explicit schema versions:
 - V1: polygon contours and drawing-only entities.
 - V2: V1 plus exact circular holes.
 - V3: exact analytic LINE/ARC contours, exact circular holes, and validated analytic cutting geometry.
@@ -84,7 +84,7 @@ No claim is made here that the full test suite, local production workflow, or ex
 - Full press-brake process planning, bend sequencing, collision analysis, tooling simulation, CNC G-code.
 - Cloud sync and drawing-document backup/export.
 
-## 7. Next development sequence
+## 7. Next development sequence (after the approved perimeter-flange milestone below)
 1. Expand representative geometry tests using actual, approved part dimensions and documented clearance/tolerance assumptions. The current synthetic rounded-plate fixture is only a baseline regression case.
 2. Add mobile viewport pan/zoom and graphical selection/inspection while preserving exact source geometry; keep SVG tessellation strictly display-only.
 3. Add graphical point/handle manipulation and undo/redo with immutable edit candidates, explicit recompute, and VALID-only persistence.
@@ -100,3 +100,21 @@ No claim is made here that the full test suite, local production workflow, or ex
 - Local browser data is not cloud-synchronized or automatically backed up.
 - User reviews and merges PRs manually; never merge without explicit approval.
 - Do not claim tests/build/deployment passed unless verified.
+
+## Approved next milestone — parameter-driven perimeter flanges
+
+User approved the limited rectangular-base perimeter-flange MVP on 2026-12-31. The user must be able to reproduce a real sheet-metal drawing manually on iPhone, without importing the drawing. The drawing is a reference for independent verification.
+
+Use one formed-part parameter model as source of truth, not two independent profiles or a precomputed flat blank. Profiles are optional derived cross-sections. Start with a rectangular base and up to four independently enabled edge flanges, one bend per edge. Shared thickness; per-bend internal radius, K-factor, bend angle and direction; explicit flange dimensions and dimension reference convention. Define the base reference convention and bend-angle convention before implementing calculations. Do not assume outside dimensions equal tangent lengths. Explicit corner relief geometry and clearance inputs are required where adjacent flanges meet; reject unsupported or ambiguous combinations rather than silently repairing them. No automatic bend sequencing or collision certification.
+
+Derive nominal flat-pattern geometry deterministically from the formed-part parameters, using existing bend calculations where compatible. Project into validated DrawingDocument V3 with exact LINE/ARC/CIRCLE geometry; drawing-only bend axes must be explicitly defined by the new model and kept separate from cutting entities. Preserve existing V1–V3 records and workflows; do not silently migrate or overwrite manual edits. Define source/derived ownership and stale handling before persistence integration.
+
+Target sequence (approximately 5–8 implementation PRs, preliminary estimate, not a deadline):
+1. Audit existing calculation and geometry modules; define versioned formed-part parameter contract, supported cases, dimension conventions, corner rules and independent test matrix.
+2. Implement deterministic per-edge development and validation with unit tests.
+3. Construct exact flat contour and explicit corner reliefs; validate topology and integrate V3 projection.
+4. Add mobile manual input for base, thickness, enabled edges, flange dimensions, per-bend parameters and corner reliefs.
+5. Add preview, explicit calculate/recalculate, validation and local save/reopen with clear source/derived ownership.
+6. Validate against a real user-provided drawing, including parameter variations and comparison of expected dimensions. Add regression tests. Split PRs as needed.
+
+Acceptance: user can enter all required parameters directly in the app, obtain one unified flat pattern, change individual bend parameters, recalculate and compare against the drawing. Unsupported geometry must be clearly rejected. Real drawing dimensions and corner conventions have not yet been supplied; do not invent them. Use explicitly synthetic fixtures until supplied. General multi-bend flanges, arbitrary base shapes, full 3D, and process simulation remain deferred. After this milestone resume mobile editor enhancements and cutting-only DXF, with external CAD/CAM verification.
