@@ -5,6 +5,10 @@ import type { EndpointReference } from "../core/perimeter-normalization";
 import { normalizePerimeter } from "../core/perimeter-normalization";
 import type { PerimeterEdge } from "../core/perimeter-part";
 import { buildSteppedPerimeter } from "../geometry/perimeter-stepped";
+import { buildPerimeterCutoutDocument } from "../geometry/perimeter-cutouts";
+import type { PerimeterCutout } from "../geometry/perimeter-cutouts";
+import PerimeterCutoutFields, { parseCutoutDrafts } from "./PerimeterCutoutFields";
+import type { CutoutDraft } from "./PerimeterCutoutFields";
 import "./perimeter-calculator.css";
 
 const edges = ["bottom", "right", "top", "left"] as const;
@@ -32,6 +36,7 @@ function Trim({ label, value, change }: { label: string; value: TrimDraft; chang
 }
 export default function PerimeterCalculator() {
   const [draft, setDraft] = useState(createPerimeterDraft);
+  const [cutoutDrafts, setCutoutDrafts] = useState<CutoutDraft[]>([]);
   function update(edge: PerimeterEdge, index: number, value: BendDraft) {
     setDraft(current => ({ ...current, edges: { ...current.edges, [edge]: current.edges[edge].map((bend, i) => i === index ? value : bend) } }));
   }
@@ -45,11 +50,14 @@ export default function PerimeterCalculator() {
     try {
       const { formed, trims } = parsePerimeterDraft(draft);
       const normalized = normalizePerimeter(formed);
-      return { value: buildSteppedPerimeter(normalized, trims), error: "" };
+      const perimeter = buildSteppedPerimeter(normalized, trims);
+      const cutouts = parseCutoutDrafts(cutoutDrafts);
+      const validated = buildPerimeterCutoutDocument(perimeter, cutouts);
+      return { value: { perimeter, cutouts, netArea: validated.netArea }, error: "" };
     } catch (cause) {
       return { value: null, error: cause instanceof Error ? cause.message : "Не вдалося побудувати розгортку" };
     }
-  }, [draft]);
+  }, [draft, cutoutDrafts]);
   return <section className="card perimeter-calculator">
     <div className="section-heading"><div><p className="eyebrow">ПАРАМЕТРИЧНА ДЕТАЛЬ</p><h2>Згини по периметру</h2></div><span className="mode-badge">Preview</span></div>
     <p className="section-help">Введіть розміри основи та послідовність згинів кожної сторони від основи назовні. Початкові числа — демонстраційні, не розміри деталі «Дно».</p>
@@ -74,12 +82,13 @@ export default function PerimeterCalculator() {
       </div>)}
       <div className="perimeter-actions"><button className="secondary-button" type="button" onClick={() => add(edge)} disabled={draft.edges[edge].length >= 12}>＋ Згин</button><button className="text-button" type="button" onClick={() => remove(edge)} disabled={!draft.edges[edge].length}>Видалити останній</button></div>
     </details>)}
-    {result.value ? <Preview value={result.value}/> : <div className="alert error-box" role="alert">{result.error}</div>}
-    <p className="caption">Попередній перегляд номінальної розгортки. Не перевіряє зіткнення під час згинання. Отвори, збереження параметрів та експорт з цього розділу ще не реалізовані. Штрихові лінії — осі BA, не вектори різу.</p>
+    <PerimeterCutoutFields drafts={cutoutDrafts} change={setCutoutDrafts}/>
+    {result.value ? <Preview value={result.value.perimeter} cutouts={result.value.cutouts} netArea={result.value.netArea}/> : <div className="alert error-box" role="alert">{result.error}</div>}
+    <p className="caption">Попередній перегляд номінальної розгортки. Не перевіряє зіткнення під час згинання. Збереження параметрів та експорт з цього розділу ще не реалізовані. Штрихові лінії — осі BA, не вектори різу.</p>
   </section>;
 }
 
-function Preview({ value }: { value: ReturnType<typeof buildSteppedPerimeter> }) {
+function Preview({ value, cutouts, netArea }: { value: ReturnType<typeof buildSteppedPerimeter>; cutouts: PerimeterCutout[]; netArea: number }) {
   const points = value.contourSet.contours[0].segments.map(segment => {
     if (segment.kind !== "line") throw new Error("Очікується прямолінійний контур");
     return segment.start;
@@ -89,10 +98,13 @@ function Preview({ value }: { value: ReturnType<typeof buildSteppedPerimeter> })
   const pad = Math.max(value.width, value.height) * 0.06;
   return <div className="perimeter-preview">
     <div className="metric"><span>Габарит розгортки X × Y</span><strong>{value.width.toFixed(3)} × {value.height.toFixed(3)} <small>мм</small></strong></div>
-    <p>Площа: {value.area.toFixed(2)} мм² · Згинів: {value.bendAxes.length}</p>
+    <p>Чиста площа: {netArea.toFixed(2)} мм² · Згинів: {value.bendAxes.length} · Вирізів: {cutouts.length}</p>
     <svg className="perimeter-svg" viewBox={`${minX-pad} ${-maxY-pad} ${maxX-minX+2*pad} ${maxY-minY+2*pad}`} role="img" aria-label="Номінальна розгортка, вид згори">
       <g transform="scale(1 -1)">
         <polygon points={points.map(p => `${p.x},${p.y}`).join(" ")} fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke"/>
+        {cutouts.map((cutout, i) => cutout.kind === "circle"
+          ? <circle key={i} cx={cutout.x} cy={cutout.y} r={cutout.diameter / 2} fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke"/>
+          : <rect key={i} x={cutout.x} y={cutout.y} width={cutout.width} height={cutout.height} rx={cutout.radius} ry={cutout.radius} fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke"/>)}
         {value.bendAxes.map(axis => <line key={axis.edge + axis.bendIndex} x1={axis.start.x} y1={axis.start.y} x2={axis.end.x} y2={axis.end.y} stroke={axis.direction === "up" ? "#2563eb" : "#ea580c"} strokeDasharray="4 3" strokeWidth="1.5" vectorEffect="non-scaling-stroke"/>)}
       </g>
     </svg>
