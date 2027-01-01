@@ -18,7 +18,10 @@ export function serializeCuttingDxf(document: DrawingDocumentV3): string {
     pair(100, kind === "LINE" ? "AcDbLine" : "AcDbCircle");
   };
   const center = (x: number, y: number) => { pair(10, x); pair(20, y); pair(30, 0); };
-  const angle = (value: number) => ((value % 360) + 360) % 360;
+  const angle = (value: number) => {
+    const remainder = value % 360;
+    return remainder < 0 ? remainder + 360 : remainder;
+  };
   pair(0, "SECTION"); pair(2, "HEADER");
   pair(9, "$ACADVER"); pair(1, "AC1015");
   pair(9, "$INSUNITS"); pair(70, 4);
