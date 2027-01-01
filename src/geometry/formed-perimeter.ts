@@ -19,14 +19,13 @@ const normal = (theta: number): Point2D => ({ x: -Math.sin(theta), y: Math.cos(t
 const along = (p: Point2D, v: Point2D, length: number): Point2D => ({ x: p.x + v.x * length, y: p.y + v.y * length });
 const line = (start: Point2D, end: Point2D): SectionCurve => ({ kind: "line", start, end });
 const mod = (a: number) => (a % TAU + TAU) % TAU;
-type Strip = { upper: SectionCurve; lower: SectionCurve; present: boolean };
+export type FormedFaceStrip = { upper: SectionCurve; lower: SectionCurve };
 
-function edgeStrips(input: PerimeterChainInput, edge: PerimeterEdge, trims: PerimeterBandTrims, station: number, span: number): Strip[] {
+export function buildEdgeFaceStrips(input: PerimeterChainInput, edge: PerimeterEdge): FormedFaceStrip[] {
   const half = input.thickness / 2;
   let p: Point2D = { x: 0, y: 0 }, theta = 0;
-  const strips: Strip[] = [];
-  const present = (index: number) => station >= trims[edge][index].startTrim && station <= span - trims[edge][index].endTrim;
-  input.edges[edge].bends.forEach((bend, index) => {
+  const strips: FormedFaceStrip[] = [];
+  input.edges[edge].bends.forEach(bend => {
     const sign = bend.direction === "up" ? 1 : -1;
     const sweepRad = sign * bend.angleDeg * Math.PI / 180;
     // Physical mid-surface is R+t/2, not the neutral axis used for BA.
@@ -38,14 +37,13 @@ function edgeStrips(input: PerimeterChainInput, edge: PerimeterEdge, trims: Peri
       kind: "arc", start: along(p, normal(theta), offset), end: along(next, normal(nextTheta), offset),
       center: { ...center }, radius: midRadius - sign * offset, sweepRad
     });
-    strips.push({ upper: arc(half), lower: arc(-half), present: present(2 * index) });
+    strips.push({ upper: arc(half), lower: arc(-half) });
     p = next;
     theta = nextTheta;
     const straightEnd = along(p, { x: Math.cos(theta), y: Math.sin(theta) }, bend.straightLength);
     strips.push({
       upper: line(along(p, normal(theta), half), along(straightEnd, normal(theta), half)),
-      lower: line(along(p, normal(theta), -half), along(straightEnd, normal(theta), -half)),
-      present: present(2 * index + 1)
+      lower: line(along(p, normal(theta), -half), along(straightEnd, normal(theta), -half))
     });
     p = straightEnd;
   });
@@ -88,7 +86,8 @@ export function buildFormedPerimeterSections(input: PerimeterChainInput, trims: 
       line({ x: 0, y: -half }, { x: length, y: -half })
     ];
     for (const [edge, origin, sign] of [[negative, 0, -1], [positive, length, 1]] as const) {
-      const strips = edgeStrips(input, edge, trims, station, span);
+      const strips = buildEdgeFaceStrips(input, edge).map((strip, i) => ({ ...strip,
+        present: station >= trims[edge][i].startTrim && station <= span - trims[edge][i].endTrim }));
       if (!strips[0]?.present) curves.push(line({ x: origin, y: -half }, { x: origin, y: half }));
       strips.forEach((strip, i) => {
         if (!strip.present) return;
