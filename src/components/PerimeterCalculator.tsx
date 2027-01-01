@@ -1,0 +1,101 @@
+import { useMemo, useState } from "react";
+import { createBendDraft, createPerimeterDraft, parsePerimeterDraft } from "../core/perimeter-draft";
+import type { BendDraft, DimensionDraft, TrimDraft } from "../core/perimeter-draft";
+import type { EndpointReference } from "../core/perimeter-normalization";
+import { normalizePerimeter } from "../core/perimeter-normalization";
+import type { PerimeterEdge } from "../core/perimeter-part";
+import { buildSteppedPerimeter } from "../geometry/perimeter-stepped";
+import "./perimeter-calculator.css";
+
+const edges = ["bottom", "right", "top", "left"] as const;
+const names: Record<PerimeterEdge, string> = { bottom: "Нижня", right: "Права", top: "Верхня", left: "Ліва" };
+const traversal: Record<PerimeterEdge, string> = { bottom: "зліва → направо", right: "знизу → вгору", top: "справа → наліво", left: "зверху → вниз" };
+const refs: Record<EndpointReference, string> = { tangent: "Дотична / вільний край", "inside-sharp": "Внутрішній гострий", "outside-sharp": "Зовнішній гострий" };
+function Num({ label, value, change }: { label: string; value: string; change: (v: string) => void }) {
+  return <label className="form-field"><span>{label}</span><input type="text" inputMode="decimal" value={value} onChange={e => change(e.target.value)}/></label>;
+}
+function Ref({ label, value, change }: { label: string; value: EndpointReference; change: (v: EndpointReference) => void }) {
+  return <label className="form-field"><span>{label}</span><select value={value} onChange={e => change(e.target.value as EndpointReference)}>{Object.entries(refs).map(([key, text]) => <option key={key} value={key}>{text}</option>)}</select></label>;
+}
+function Dimension({ label, value, change, startLabel, endLabel }: { label: string; value: DimensionDraft; change: (v: DimensionDraft) => void; startLabel: string; endLabel: string }) {
+  return <fieldset className="perimeter-fieldset"><legend>{label}</legend><div className="perimeter-fields">
+    <Num label="Довжина, мм" value={value.length} change={length => change({ ...value, length })}/>
+    <Ref label={startLabel} value={value.start} change={start => change({ ...value, start })}/>
+    <Ref label={endLabel} value={value.end} change={end => change({ ...value, end })}/>
+  </div></fieldset>;
+}
+function Trim({ label, value, change }: { label: string; value: TrimDraft; change: (v: TrimDraft) => void }) {
+  return <fieldset className="perimeter-fieldset"><legend>{label}</legend><div className="perimeter-fields">
+    <Num label="Початок, мм" value={value.startTrim} change={startTrim => change({ ...value, startTrim })}/>
+    <Num label="Кінець, мм" value={value.endTrim} change={endTrim => change({ ...value, endTrim })}/>
+  </div></fieldset>;
+}
+export default function PerimeterCalculator() {
+  const [draft, setDraft] = useState(createPerimeterDraft);
+  function update(edge: PerimeterEdge, index: number, value: BendDraft) {
+    setDraft(current => ({ ...current, edges: { ...current.edges, [edge]: current.edges[edge].map((bend, i) => i === index ? value : bend) } }));
+  }
+  function add(edge: PerimeterEdge) {
+    setDraft(current => ({ ...current, edges: { ...current.edges, [edge]: [...current.edges[edge], createBendDraft()] } }));
+  }
+  function remove(edge: PerimeterEdge) {
+    setDraft(current => ({ ...current, edges: { ...current.edges, [edge]: current.edges[edge].slice(0, -1) } }));
+  }
+  const result = useMemo(() => {
+    try {
+      const { formed, trims } = parsePerimeterDraft(draft);
+      const normalized = normalizePerimeter(formed);
+      return { value: buildSteppedPerimeter(normalized, trims), error: "" };
+    } catch (cause) {
+      return { value: null, error: cause instanceof Error ? cause.message : "Не вдалося побудувати розгортку" };
+    }
+  }, [draft]);
+  return <section className="card perimeter-calculator">
+    <div className="section-heading"><div><p className="eyebrow">ПАРАМЕТРИЧНА ДЕТАЛЬ</p><h2>Згини по периметру</h2></div><span className="mode-badge">Preview</span></div>
+    <p className="section-help">Введіть розміри основи та послідовність згинів кожної сторони від основи назовні. Початкові числа — демонстраційні, не розміри деталі «Дно».</p>
+    <Num label="Товщина листа, мм" value={draft.thickness} change={thickness => setDraft(current => ({ ...current, thickness }))}/>
+    <Dimension label="Основа X" value={draft.baseWidth} startLabel="Лівий край" endLabel="Правий край" change={baseWidth => setDraft(current => ({ ...current, baseWidth }))}/>
+    <Dimension label="Основа Y" value={draft.baseHeight} startLabel="Нижній край" endLabel="Верхній край" change={baseHeight => setDraft(current => ({ ...current, baseHeight }))}/>
+    <p className="caption">Гострий розмір — до теоретичного перетину відповідних граней, не загальний габарит. Для вільного краю обирайте дотичну. Напрям згину локальний від попередньої ділянки. Відступи задаються від кутів дотичної основи; сусідні активні сторони потребують додатних кутових відступів у перших зонах згину.</p>
+    {edges.map(edge => <details key={edge} className="perimeter-edge">
+      <summary>{names[edge]} сторона · згинів: {draft.edges[edge].length}</summary>
+      <p className="caption">Відлік відступів: {traversal[edge]}.</p>
+      {draft.edges[edge].map((bend, index) => <div key={index} className="perimeter-bend">
+        <h3>Згин {index + 1}</h3>
+        <div className="perimeter-fields">
+          <Num label="R, мм" value={bend.insideRadius} change={insideRadius => update(edge, index, { ...bend, insideRadius })}/>
+          <Num label="K-factor" value={bend.kFactor} change={kFactor => update(edge, index, { ...bend, kFactor })}/>
+          <Num label="Кут повороту, ° (до 90)" value={bend.angleDeg} change={angleDeg => update(edge, index, { ...bend, angleDeg })}/>
+          <label className="form-field"><span>Напрям</span><select value={bend.direction} onChange={e => update(edge, index, { ...bend, direction: e.target.value as BendDraft["direction"] })}><option value="up">Вгору (+)</option><option value="down">Вниз (−)</option></select></label>
+        </div>
+        <Dimension label="Ділянка після згину" value={bend.segment} startLabel="Поточний згин" endLabel="Наступний згин / край" change={segment => update(edge, index, { ...bend, segment })}/>
+        <Trim label="Відступи зони згину" value={bend.bendTrim} change={bendTrim => update(edge, index, { ...bend, bendTrim })}/>
+        <Trim label="Відступи прямої ділянки" value={bend.straightTrim} change={straightTrim => update(edge, index, { ...bend, straightTrim })}/>
+      </div>)}
+      <div className="perimeter-actions"><button className="secondary-button" type="button" onClick={() => add(edge)} disabled={draft.edges[edge].length >= 12}>＋ Згин</button><button className="text-button" type="button" onClick={() => remove(edge)} disabled={!draft.edges[edge].length}>Видалити останній</button></div>
+    </details>)}
+    {result.value ? <Preview value={result.value}/> : <div className="alert error-box" role="alert">{result.error}</div>}
+    <p className="caption">Попередній перегляд номінальної розгортки. Не перевіряє зіткнення під час згинання. Отвори, збереження параметрів та експорт з цього розділу ще не реалізовані. Штрихові лінії — осі BA, не вектори різу.</p>
+  </section>;
+}
+
+function Preview({ value }: { value: ReturnType<typeof buildSteppedPerimeter> }) {
+  const points = value.contourSet.contours[0].segments.map(segment => {
+    if (segment.kind !== "line") throw new Error("Очікується прямолінійний контур");
+    return segment.start;
+  });
+  const minX = Math.min(...points.map(p => p.x)), maxX = Math.max(...points.map(p => p.x));
+  const minY = Math.min(...points.map(p => p.y)), maxY = Math.max(...points.map(p => p.y));
+  const pad = Math.max(value.width, value.height) * 0.06;
+  return <div className="perimeter-preview">
+    <div className="metric"><span>Габарит розгортки X × Y</span><strong>{value.width.toFixed(3)} × {value.height.toFixed(3)} <small>мм</small></strong></div>
+    <p>Площа: {value.area.toFixed(2)} мм² · Згинів: {value.bendAxes.length}</p>
+    <svg className="perimeter-svg" viewBox={`${minX-pad} ${-maxY-pad} ${maxX-minX+2*pad} ${maxY-minY+2*pad}`} role="img" aria-label="Номінальна розгортка, вид згори">
+      <g transform="scale(1 -1)">
+        <polygon points={points.map(p => `${p.x},${p.y}`).join(" ")} fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke"/>
+        {value.bendAxes.map(axis => <line key={axis.edge + axis.bendIndex} x1={axis.start.x} y1={axis.start.y} x2={axis.end.x} y2={axis.end.y} stroke={axis.direction === "up" ? "#2563eb" : "#ea580c"} strokeDasharray="4 3" strokeWidth="1.5" vectorEffect="non-scaling-stroke"/>)}
+      </g>
+    </svg>
+    <p className="caption">Синій — вгору; помаранчевий — вниз. Габарити не округлюються в геометричному ядрі.</p>
+  </div>;
+}
