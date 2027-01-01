@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createBendDraft, createPerimeterDraft, parsePerimeterDraft } from "../core/perimeter-draft";
 import type { BendDraft, DimensionDraft, TrimDraft } from "../core/perimeter-draft";
 import type { EndpointReference } from "../core/perimeter-normalization";
@@ -11,6 +11,9 @@ import PerimeterCutoutFields, { parseCutoutDrafts } from "./PerimeterCutoutField
 import type { CutoutDraft } from "./PerimeterCutoutFields";
 import { serializeCuttingDxf } from "../geometry/cutting-dxf";
 import { serializePerimeterDrawingSvg } from "../geometry/perimeter-drawing-svg";
+import { createPerimeterProject } from "../core/perimeter-project";
+import type { PerimeterProject } from "../core/perimeter-project";
+import { createIndexedDbPerimeterProjectRepository } from "../storage/perimeter-project-repository";
 import "./perimeter-calculator.css";
 
 const edges = ["bottom", "right", "top", "left"] as const;
@@ -40,6 +43,62 @@ export default function PerimeterCalculator() {
   const [draft, setDraft] = useState(createPerimeterDraft);
   const [cutoutDrafts, setCutoutDrafts] = useState<CutoutDraft[]>([]);
   const [exportError, setExportError] = useState("");
+  const [projects, setProjects] = useState<PerimeterProject[]>([]);
+  const [projectId, setProjectId] = useState<string | null>(null);
+  const [projectName, setProjectName] = useState("");
+  const [savedSignature, setSavedSignature] = useState(() => JSON.stringify({ name: "", draft: createPerimeterDraft(), cutouts: [] }));
+  const [storageMessage, setStorageMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [repository] = useState(() => {
+    try { return createIndexedDbPerimeterProjectRepository(); }
+    catch { return null; }
+  });
+  const signature = JSON.stringify({ name: projectName, draft, cutouts: cutoutDrafts });
+  const dirty = signature !== savedSignature;
+  useEffect(() => {
+    let active = true;
+    if (!repository) { setStorageMessage("IndexedDB недоступна. Збереження вимкнено."); return; }
+    repository.list().then(items => { if (active) setProjects(items); })
+      .catch(cause => { if (active) setStorageMessage(String(cause)); });
+    return () => { active = false; };
+  }, [repository]);
+  function openProject(project: PerimeterProject) {
+    if (dirty && !window.confirm("Відкрити іншу деталь без збереження поточних змін?")) return;
+    setDraft(structuredClone(project.draft));
+    setCutoutDrafts(structuredClone(project.cutouts));
+    setProjectId(project.id);
+    setProjectName(project.name);
+    setSavedSignature(JSON.stringify({ name: project.name, draft: project.draft, cutouts: project.cutouts }));
+    setStorageMessage("Деталь відкрито. Геометрію перераховано.");
+    setExportError("");
+  }
+  async function saveProject(asNew: boolean) {
+    if (!repository || busy) return;
+    setBusy(true); setStorageMessage("");
+    try {
+      const id = !asNew && projectId ? projectId :
+        globalThis.crypto?.randomUUID?.() ?? "part-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+      const project = createPerimeterProject(id, projectName, draft, cutoutDrafts);
+      await repository.save(project);
+      setProjectId(id);
+      setProjectName(current => current === projectName ? project.name : current);
+      setSavedSignature(JSON.stringify({ name: project.name, draft: project.draft, cutouts: project.cutouts }));
+      setStorageMessage("Параметри збережено локально.");
+      setProjects(await repository.list());
+    } catch (cause) { setStorageMessage(cause instanceof Error ? cause.message : String(cause)); }
+    finally { setBusy(false); }
+  }
+  async function deleteProject(project: PerimeterProject) {
+    if (!repository || busy || !window.confirm("Видалити збережену деталь «" + project.name + "»?")) return;
+    setBusy(true); setStorageMessage("");
+    try {
+      await repository.delete(project.id);
+      if (project.id === projectId) { setProjectId(null); setSavedSignature(""); }
+      setProjects(await repository.list());
+      setStorageMessage("Запис видалено. Поточні введені параметри не змінено.");
+    } catch (cause) { setStorageMessage(cause instanceof Error ? cause.message : String(cause)); }
+    finally { setBusy(false); }
+  }
   function update(edge: PerimeterEdge, index: number, value: BendDraft) {
     setDraft(current => ({ ...current, edges: { ...current.edges, [edge]: current.edges[edge].map((bend, i) => i === index ? value : bend) } }));
   }
@@ -84,6 +143,22 @@ export default function PerimeterCalculator() {
   return <section className="card perimeter-calculator">
     <div className="section-heading"><div><p className="eyebrow">ПАРАМЕТРИЧНА ДЕТАЛЬ</p><h2>Згини по периметру</h2></div><span className="mode-badge">Preview</span></div>
     <p className="section-help">Введіть розміри основи та послідовність згинів кожної сторони від основи назовні. Початкові числа — демонстраційні, не розміри деталі «Дно».</p>
+    <div className="perimeter-edge">
+      <h3>Локальні деталі</h3>
+      <label className="form-field"><span>Назва деталі</span><input value={projectName} onChange={e => setProjectName(e.target.value)}/></label>
+      <p className="caption">{dirty ? "Є незбережені зміни." : projectId ? "Параметри відповідають збереженій версії." : "Нова деталь."} Зберігається навіть незавершена чернетка; експорт потребує коректної геометрії.</p>
+      <div className="perimeter-actions">
+        <button type="button" className="primary-button" disabled={!repository || busy || !projectName.trim()} onClick={() => void saveProject(false)}>Зберегти</button>
+        <button type="button" className="secondary-button" disabled={!repository || busy || !projectName.trim()} onClick={() => void saveProject(true)}>Зберегти як нову</button>
+      </div>
+      {projects.map(project => <div key={project.id} className="perimeter-actions">
+        <strong>{project.name}{project.id === projectId ? " · відкрита" : ""}</strong>
+        <button type="button" className="secondary-button" disabled={busy} onClick={() => openProject(project)}>Відкрити</button>
+        <button type="button" className="text-button danger" disabled={busy} onClick={() => void deleteProject(project)}>Видалити</button>
+      </div>)}
+      {storageMessage && <p role="status">{storageMessage}</p>}
+      <p className="caption">Дані зберігаються в IndexedDB цього браузера, без хмарної синхронізації. Очищення даних сайту видалить записи.</p>
+    </div>
     <Num label="Товщина листа, мм" value={draft.thickness} change={thickness => setDraft(current => ({ ...current, thickness }))}/>
     <Dimension label="Основа X" value={draft.baseWidth} startLabel="Лівий край" endLabel="Правий край" change={baseWidth => setDraft(current => ({ ...current, baseWidth }))}/>
     <Dimension label="Основа Y" value={draft.baseHeight} startLabel="Нижній край" endLabel="Верхній край" change={baseHeight => setDraft(current => ({ ...current, baseHeight }))}/>
@@ -112,7 +187,7 @@ export default function PerimeterCalculator() {
       <button type="button" className="primary-button" disabled={!result.value} onClick={() => exportFile("dxf")}>DXF для порізки</button>
     </div>
     {exportError && <div className="alert error-box" role="alert">{exportError}</div>}
-    <p className="caption">DXF: тільки номінальні контури різу та отвори, мм, 1:1, без компенсації. SVG: контури, осі BA, кути та напрями згинів. Перед виробництвом перевірте DXF у CAD/CAM. Збереження параметрів та перевірка зіткнень під час згинання ще не реалізовані.</p>
+    <p className="caption">DXF: тільки номінальні контури різу та отвори, мм, 1:1, без компенсації. SVG: контури, осі BA, кути та напрями згинів. Перед виробництвом перевірте DXF у CAD/CAM. Перевірка зіткнень під час згинання ще не реалізована.</p>
   </section>;
 }
 
