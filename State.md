@@ -1,6 +1,6 @@
 # Bend-Cut — Project State / Handoff
 
-**Last updated:** 2026-12-31  
+**Last updated:** 2027-01-01  
 **Repository:** `Anton-dot911/bend-cut`  
 **Default branch:** `main`  
 **Production URL:** https://bend-cut.vercel.app/
@@ -19,7 +19,7 @@ All drawings and DXF files produced by Bend-Cut represent and preserve the **nom
 
 - Current application behavior does not generate cutting toolpaths.
 - Current application behavior does not apply kerf compensation or offset contours.
-- Future DXF export must contain nominal 1:1 geometry in millimetres, with no kerf compensation.
+- DXF export must contain nominal 1:1 geometry in millimetres, with no kerf compensation.
 - Toolpath generation, cutting-side selection, lead-in/lead-out, and kerf compensation are separate future CAM-stage concerns.
 - If external CAM applies compensation, the DXF from Bend-Cut must remain nominal and uncompensated to prevent double compensation.
 
@@ -48,7 +48,7 @@ All drawings and DXF files produced by Bend-Cut represent and preserve the **nom
 - PR #60 merged on 2026-12-31 (merge commit `a9dad24755e977d86283e5a7eff52f5eefc843f2`): saved-document UI provides V3 contour and segment selection, numeric LINE endpoint and ARC center/radius/angle/direction editing, validated candidate application, explicit recompute, and a separate save action enabled only for `VALID` status.
 
 ## 4. Current development position
-PRs #53 and #55–#61 are merged (PR #61 is the documentation handoff after PR #60). Verify the current main head before implementation. PR #60 is complete; its V3 contour editor UI is part of `main`. The canonical drawing-document layer supports three explicit schema versions:
+PR #74 is merged (verified merge commit `c8c08cb819975468cd8ad6b967a61231ff5d86e9`). Vercel commit status reports success; no GitHub Actions runs were returned for the PR head. This does not establish real-device or CAD/CAM acceptance. PR #60 is complete; its V3 contour editor UI is part of `main`. The canonical drawing-document layer supports three explicit schema versions:
 - V1: polygon contours and drawing-only entities.
 - V2: V1 plus exact circular holes.
 - V3: exact analytic LINE/ARC contours, exact circular holes, and validated analytic cutting geometry.
@@ -71,24 +71,24 @@ No claim is made here that the full test suite, local production workflow, or ex
 - Manufacturing geometry remains exact. SVG tessellation is display-only and must never be used as cutting geometry or topology certification.
 - Coordinates and analytic parameters are preserved; no coordinate snapping, normalization, or silent repair.
 - V1/V2 documents remain unchanged and are not automatically migrated. V3 is a separate schema with `analyticContourSet`; it does not synthesize polygon contours.
-- DXF export is not implemented. Future output must preserve nominal dimensions and native LINE/ARC/CIRCLE entities, without kerf compensation.
+- Perimeter DXF export is implemented (PR #71). Output must preserve nominal dimensions and native LINE/ARC/CIRCLE entities, without kerf compensation.
 
 ## 6. Not implemented
 - Graphical point/handle manipulation, undo/redo, and broader mobile editor interactions. PR #60 adds numeric V3 segment editing and explicit recompute/save controls; stale records remain readable and visibly flagged, and no automatic repair is performed.
 - Broader representative production engineering test cases covering multiple real-part profiles, varied holes/cutouts/radii, and manufacturing clearance boundary conditions. The current rounded-plate fixture is synthetic and does not replace validation against an actual production drawing.
-- General production flat-pattern generation with bend reliefs and bend-aware edge treatment.
+- General production flat-pattern geometry beyond supported rectangular-base stepped bands and explicit trims.
 - Full mobile 2D editor: pan/zoom, selection, numeric editing, dimensions, notes, explicit bend lines, undo/redo.
-- Nominal cutting DXF serialization and external AutoCAD/CAM validation.
+- External AutoCAD/CAM validation of the implemented nominal DXF.
 - Cutting toolpath generation and kerf compensation.
-- Finished/bent-part drawing.
+- Complete visibility-classified, dimensioned finished-part drawing; physical sections and wireframe views are implemented.
 - Full press-brake process planning, bend sequencing, collision analysis, tooling simulation, CNC G-code.
 - Cloud sync and drawing-document backup/export.
 
-## 7. Next development sequence (after the approved perimeter-flange milestone below)
+## 7. Next development sequence
 1. Expand representative geometry tests using actual, approved part dimensions and documented clearance/tolerance assumptions. The current synthetic rounded-plate fixture is only a baseline regression case.
 2. Add mobile viewport pan/zoom and graphical selection/inspection while preserving exact source geometry; keep SVG tessellation strictly display-only.
 3. Add graphical point/handle manipulation and undo/redo with immutable edit candidates, explicit recompute, and VALID-only persistence.
-4. Implement nominal cutting-only DXF serialization with native LINE/ARC/CIRCLE entities and strict exclusion of drawing-only entities.
+4. Verify the implemented nominal cutting-only DXF serialization and address failures found during acceptance.
 5. Validate DXF dimensions, units, scale, and entity semantics in AutoCAD/CAM using representative production parts.
 
 ## 8. Engineering conventions and safeguards
@@ -101,20 +101,17 @@ No claim is made here that the full test suite, local production workflow, or ex
 - User reviews and merges PRs manually; never merge without explicit approval.
 - Do not claim tests/build/deployment passed unless verified.
 
-## Approved next milestone — parameter-driven perimeter flanges
+## Perimeter workflow — implementation through PR #74
 
-User approved the limited rectangular-base perimeter-flange MVP on 2026-12-31. The user must be able to reproduce a real sheet-metal drawing manually on iPhone, without importing the drawing. The drawing is a reference for independent verification.
+- PR #62–#65: perimeter source contract, independent multi-bend chains, tangent normalization with explicit endpoint references.
+- PR #66 reverted #65 accidentally; PR #68 restored it. PR #67 added stepped flat bands and explicit corner trims.
+- PR #69: mobile manual perimeter input and live flat preview.
+- PR #70: circular holes and rounded rectangular openings in developed XY, with validated analytic V3 projection.
+- PR #71: separate flat bending SVG and nominal cutting DXF (provisional R2000, native LINE/ARC/CIRCLE, mm, no drawing-only entities).
+- PR #72: versioned named source drafts, save/copy/reopen/delete in a separate IndexedDB store.
+- PR #73: physical formed central sections XZ/YZ, actual R and R+t; K affects development only.
+- PR #74: three formed orthographic wireframe views, including cutouts lying completely on one planar patch.
 
-Use one formed-part parameter model as source of truth, not two independent profiles or a precomputed flat blank. Profiles are optional derived cross-sections. Start with a rectangular base and up to four independently enabled edge flanges, one bend per edge. Shared thickness; per-bend internal radius, K-factor, bend angle and direction; explicit flange dimensions and dimension reference convention. Define the base reference convention and bend-angle convention before implementing calculations. Do not assume outside dimensions equal tangent lengths. Explicit corner relief geometry and clearance inputs are required where adjacent flanges meet; reject unsupported or ambiguous combinations rather than silently repairing them. No automatic bend sequencing or collision certification.
+The perimeter workflow is implemented for the stated supported cases, not yet accepted for production. Generated bending axes remain separate derived drawing metadata; the parametric project is the editable source of truth. Full visibility-classified dimensioned formed drawings, features crossing bend zones, automatic formed-coordinate preservation of cutouts after parameter changes, general reliefs, forming feasibility and external CAD/CAM validation remain outstanding.
 
-Derive nominal flat-pattern geometry deterministically from the formed-part parameters, using existing bend calculations where compatible. Project into validated DrawingDocument V3 with exact LINE/ARC/CIRCLE geometry; drawing-only bend axes must be explicitly defined by the new model and kept separate from cutting entities. Preserve existing V1–V3 records and workflows; do not silently migrate or overwrite manual edits. Define source/derived ownership and stale handling before persistence integration.
-
-Target sequence (approximately 5–8 implementation PRs, preliminary estimate, not a deadline):
-1. Audit existing calculation and geometry modules; define versioned formed-part parameter contract, supported cases, dimension conventions, corner rules and independent test matrix.
-2. Implement deterministic per-edge development and validation with unit tests.
-3. Construct exact flat contour and explicit corner reliefs; validate topology and integrate V3 projection.
-4. Add mobile manual input for base, thickness, enabled edges, flange dimensions, per-bend parameters and corner reliefs.
-5. Add preview, explicit calculate/recalculate, validation and local save/reopen with clear source/derived ownership.
-6. Validate against a real user-provided drawing, including parameter variations and comparison of expected dimensions. Add regression tests. Split PRs as needed.
-
-Acceptance: user can enter all required parameters directly in the app, obtain one unified flat pattern, change individual bend parameters, recalculate and compare against the drawing. Unsupported geometry must be clearly rejected. Real drawing dimensions and corner conventions have not yet been supplied; do not invent them. Use explicitly synthetic fixtures until supplied. General multi-bend flanges, arbitrary base shapes, full 3D, and process simulation remain deferred. After this milestone resume mobile editor enhancements and cutting-only DXF, with external CAD/CAM verification.
+**Current priority:** practical acceptance, not expansion of features. See [Дно reference acceptance](./docs/dno-acceptance.md). The partial A-A check has an independently calculated expected original flat X of 1031.349114556 mm (drawing: 1031.35 mm) and modified X of 1033.089380099 mm, assuming the stated outside-sharp references. The complete part is not yet reproduced.
