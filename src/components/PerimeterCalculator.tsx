@@ -16,6 +16,8 @@ import type { PerimeterProject } from "../core/perimeter-project";
 import { createIndexedDbPerimeterProjectRepository } from "../storage/perimeter-project-repository";
 import { buildFormedPerimeterSections } from "../geometry/formed-perimeter";
 import { serializeFormedSectionsSvg } from "../geometry/formed-perimeter-svg";
+import { buildFormedWireframe } from "../geometry/formed-wireframe";
+import { serializeFormedWireframeSvg } from "../geometry/formed-wireframe-svg";
 import "./perimeter-calculator.css";
 
 const edges = ["bottom", "right", "top", "left"] as const;
@@ -131,18 +133,27 @@ export default function PerimeterCalculator() {
       return { svg: "", error: cause instanceof Error ? cause.message : "Не вдалося побудувати перерізи" };
     }
   }, [result]);
-  function exportFile(format: "dxf" | "svg" | "formed") {
+  const viewsDrawing = useMemo(() => {
+    if (!result.value) return { svg: "", error: "" };
+    try {
+      const { normalized, trims, cutouts } = result.value;
+      return { svg: serializeFormedWireframeSvg(buildFormedWireframe(normalized, trims, cutouts)), error: "" };
+    } catch (cause) {
+      return { svg: "", error: cause instanceof Error ? cause.message : "Не вдалося побудувати проєкції" };
+    }
+  }, [result]);
+  function exportFile(format: "dxf" | "svg" | "formed" | "views") {
     setExportError("");
     if (!result.value) return;
     try {
       const { document, perimeter } = result.value;
-      const text = format === "dxf" ? serializeCuttingDxf(document) : format === "formed" ? formedDrawing.svg : serializePerimeterDrawingSvg(document, perimeter.bendAxes);
+      const text = format === "dxf" ? serializeCuttingDxf(document) : format === "formed" ? formedDrawing.svg : format === "views" ? viewsDrawing.svg : serializePerimeterDrawingSvg(document, perimeter.bendAxes);
       if (!text) throw new Error("Креслення недоступне");
       const blob = new Blob([text], { type: format === "dxf" ? "application/dxf" : "image/svg+xml;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const anchor = window.document.createElement("a");
       anchor.href = url;
-      anchor.download = format === "dxf" ? "bend-cut-cutting.dxf" : format === "formed" ? "bend-cut-formed-sections.svg" : "bend-cut-bending.svg";
+      anchor.download = format === "dxf" ? "bend-cut-cutting.dxf" : format === "formed" ? "bend-cut-formed-sections.svg" : format === "views" ? "bend-cut-formed-views.svg" : "bend-cut-bending.svg";
       window.document.body.appendChild(anchor);
       try { anchor.click(); } finally {
         anchor.remove();
@@ -204,6 +215,13 @@ export default function PerimeterCalculator() {
       {formedDrawing.svg && <img src={"data:image/svg+xml;charset=utf-8," + encodeURIComponent(formedDrawing.svg)} alt="Центральні перерізи готової деталі XZ і YZ" style={{ width: "100%", height: "auto", display: "block" }}/>}
       {formedDrawing.error && <p role="alert" className="error">{formedDrawing.error}</p>}
       <button type="button" className="secondary-button" disabled={!formedDrawing.svg} onClick={() => exportFile("formed")}>Перерізи готової деталі · SVG</button>
+    </details>
+    <details className="perimeter-edge">
+      <summary>Готова деталь · проєкції XY / XZ / YZ</summary>
+      <p className="caption">Каркасні види згори, спереду та збоку в єдиному масштабі. Показано всі ребра, включно з прихованими, та дотичні шви. Отвори й вирізи мають лежати повністю в межах однієї прямої ділянки. Це не повне виробниче креслення.</p>
+      {viewsDrawing.svg && <img src={"data:image/svg+xml;charset=utf-8," + encodeURIComponent(viewsDrawing.svg)} alt="Каркасні ортогональні проєкції готової деталі" style={{ width: "100%", height: "auto", display: "block" }}/>}
+      {viewsDrawing.error && <p role="alert" className="error">{viewsDrawing.error}</p>}
+      <button type="button" className="secondary-button" disabled={!viewsDrawing.svg} onClick={() => exportFile("views")}>Три проєкції · SVG</button>
     </details>
     {exportError && <div className="alert error-box" role="alert">{exportError}</div>}
     <p className="caption">DXF: тільки номінальні контури різу та отвори, мм, 1:1, без компенсації. SVG: контури, осі BA, кути та напрями згинів. Перед виробництвом перевірте DXF у CAD/CAM. Перевірка зіткнень під час згинання ще не реалізована.</p>
