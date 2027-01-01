@@ -3,6 +3,7 @@ import { calculateBendAllowance } from "./core/bend";
 import type { SheetMetalProcessProfile, FormingMethod, ParameterSource, ProfileStatus } from "./core/process-profile";
 import { createIndexedDbProcessProfileRepository } from "./storage/process-profile-repository";
 import FlatPatternCalculator from "./components/FlatPatternCalculator";
+import PerimeterCalculator from "./components/PerimeterCalculator";
 import DrawingDocumentsPanel from "./components/DrawingDocumentsPanel";
 import KFactorCalibrationPanel from "./components/KFactorCalibrationPanel";
 import { createProcessProfileExport, parseProcessProfileImport } from "./core/process-profile-transfer";
@@ -221,6 +222,7 @@ export default function App() {
         <p className="caption">Результат математичної моделі. Не є підтвердженим виробничим значенням без калібрування.</p>
       </div>
     </section>
+    <PerimeterCalculator />
     <DrawingDocumentsPanel />
     <FlatPatternCalculator thickness={thickness} insideRadius={radius} kFactor={k}/>
     <KFactorCalibrationPanel profile={profiles.find(profile => profile.id === selectedId)} repository={repository} onSaved={async () => { await refreshProfiles(); const updated = profiles.find(profile => profile.id === selectedId); if (updated) { const latest = await repository?.get(updated.id); if (latest) { setThickness(latest.thickness); setRadius(latest.insideRadius); setK(latest.kFactor); } } }}/>

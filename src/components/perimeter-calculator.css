@@ -1,0 +1,12 @@
+.perimeter-calculator { margin-block: 16px; min-width: 0; }
+.perimeter-fieldset { min-width: 0; border: 1px solid #94a3b866; border-radius: 8px; padding: 10px; margin: 12px 0; }
+.perimeter-fieldset legend { padding: 0 5px; font-size: .85rem; }
+.perimeter-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); gap: 10px; }
+.perimeter-fields input, .perimeter-fields select { min-width: 0; width: 100%; box-sizing: border-box; }
+.perimeter-edge { border: 1px solid #94a3b866; border-radius: 8px; padding: 12px; margin: 10px 0; }
+.perimeter-edge summary { cursor: pointer; font-weight: 600; }
+.perimeter-bend { border-top: 1px solid #94a3b866; padding-top: 10px; margin-top: 12px; }
+.perimeter-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+.perimeter-preview { margin-top: 16px; }
+.perimeter-svg { width: 100%; height: auto; max-height: 360px; display: block; }
+.perimeter-preview .metric strong { overflow-wrap: anywhere; font-size: clamp(1rem, 4vw, 1.65rem); }
