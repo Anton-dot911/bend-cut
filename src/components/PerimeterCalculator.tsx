@@ -9,6 +9,8 @@ import { buildPerimeterCutoutDocument } from "../geometry/perimeter-cutouts";
 import type { PerimeterCutout } from "../geometry/perimeter-cutouts";
 import PerimeterCutoutFields, { parseCutoutDrafts } from "./PerimeterCutoutFields";
 import type { CutoutDraft } from "./PerimeterCutoutFields";
+import { serializeCuttingDxf } from "../geometry/cutting-dxf";
+import { serializePerimeterDrawingSvg } from "../geometry/perimeter-drawing-svg";
 import "./perimeter-calculator.css";
 
 const edges = ["bottom", "right", "top", "left"] as const;
@@ -37,6 +39,7 @@ function Trim({ label, value, change }: { label: string; value: TrimDraft; chang
 export default function PerimeterCalculator() {
   const [draft, setDraft] = useState(createPerimeterDraft);
   const [cutoutDrafts, setCutoutDrafts] = useState<CutoutDraft[]>([]);
+  const [exportError, setExportError] = useState("");
   function update(edge: PerimeterEdge, index: number, value: BendDraft) {
     setDraft(current => ({ ...current, edges: { ...current.edges, [edge]: current.edges[edge].map((bend, i) => i === index ? value : bend) } }));
   }
@@ -53,11 +56,31 @@ export default function PerimeterCalculator() {
       const perimeter = buildSteppedPerimeter(normalized, trims);
       const cutouts = parseCutoutDrafts(cutoutDrafts);
       const validated = buildPerimeterCutoutDocument(perimeter, cutouts);
-      return { value: { perimeter, cutouts, netArea: validated.netArea }, error: "" };
+      return { value: { perimeter, cutouts, netArea: validated.netArea, document: validated.document }, error: "" };
     } catch (cause) {
       return { value: null, error: cause instanceof Error ? cause.message : "Не вдалося побудувати розгортку" };
     }
   }, [draft, cutoutDrafts]);
+  function exportFile(format: "dxf" | "svg") {
+    setExportError("");
+    if (!result.value) return;
+    try {
+      const { document, perimeter } = result.value;
+      const text = format === "dxf" ? serializeCuttingDxf(document) : serializePerimeterDrawingSvg(document, perimeter.bendAxes);
+      const blob = new Blob([text], { type: format === "dxf" ? "application/dxf" : "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const anchor = window.document.createElement("a");
+      anchor.href = url;
+      anchor.download = format === "dxf" ? "bend-cut-cutting.dxf" : "bend-cut-bending.svg";
+      window.document.body.appendChild(anchor);
+      try { anchor.click(); } finally {
+        anchor.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+      }
+    } catch (cause) {
+      setExportError(cause instanceof Error ? cause.message : "Не вдалося експортувати файл");
+    }
+  }
   return <section className="card perimeter-calculator">
     <div className="section-heading"><div><p className="eyebrow">ПАРАМЕТРИЧНА ДЕТАЛЬ</p><h2>Згини по периметру</h2></div><span className="mode-badge">Preview</span></div>
     <p className="section-help">Введіть розміри основи та послідовність згинів кожної сторони від основи назовні. Початкові числа — демонстраційні, не розміри деталі «Дно».</p>
@@ -84,7 +107,12 @@ export default function PerimeterCalculator() {
     </details>)}
     <PerimeterCutoutFields drafts={cutoutDrafts} change={setCutoutDrafts}/>
     {result.value ? <Preview value={result.value.perimeter} cutouts={result.value.cutouts} netArea={result.value.netArea}/> : <div className="alert error-box" role="alert">{result.error}</div>}
-    <p className="caption">Попередній перегляд номінальної розгортки. Не перевіряє зіткнення під час згинання. Збереження параметрів та експорт з цього розділу ще не реалізовані. Штрихові лінії — осі BA, не вектори різу.</p>
+    <div className="perimeter-actions">
+      <button type="button" className="secondary-button" disabled={!result.value} onClick={() => exportFile("svg")}>Креслення згинання · SVG</button>
+      <button type="button" className="primary-button" disabled={!result.value} onClick={() => exportFile("dxf")}>DXF для порізки</button>
+    </div>
+    {exportError && <div className="alert error-box" role="alert">{exportError}</div>}
+    <p className="caption">DXF: тільки номінальні контури різу та отвори, мм, 1:1, без компенсації. SVG: контури, осі BA, кути та напрями згинів. Перед виробництвом перевірте DXF у CAD/CAM. Збереження параметрів та перевірка зіткнень під час згинання ще не реалізовані.</p>
   </section>;
 }
 
